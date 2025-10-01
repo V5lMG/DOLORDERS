@@ -14,11 +14,10 @@ Livrables : APK Android, code source complet (Android Studio), tests unitaires J
   - MUNIER-GENIE Valentin, valentin.munier-genie@iut-rodez.fr, V5lMG<br>
   - THIERRY Erwan, erwan.thierry@iut-rodez.fr, thierry-erwan<br>
 <br>
-**Lien vers le board** :
 
-
-https://github.com/users/V5lMG/projects/5
+**Lien vers le board :** https://github.com/users/V5lMG/projects/5
 <br>
 <br>
-**Lien vers Google Drive** : https://drive.google.com/drive/u/1/folders/1U6PCMJrhsLd6EV0lBw_8xa2UgffktzFk
+
+**Lien vers Google Drive :** https://drive.google.com/drive/u/1/folders/1U6PCMJrhsLd6EV0lBw_8xa2UgffktzFk
 <br>
