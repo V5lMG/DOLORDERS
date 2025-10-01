@@ -13,7 +13,8 @@ Livrables : APK Android, code source complet (Android Studio), tests unitaires J
 **Membre de l'équipe :**<br>
   - XAVIER TABORDA Rodrigo, rodrigo.xaviertaborda@iut-rodez.fr, XTRodrigo<br>
   - MUNIER-GENIE Valentin, valentin.munier-genie@iut-rodez.fr, V5lMG<br>
-  - THIERRY Erwan, erwan.thierry@iut-rodez.fr<br><br>
+  - THIERRY Erwan, erwan.thierry@iut-rodez.fr<br>
+<br>
 **Lien vers le board :**<br>
 https://github.com/users/V5lMG/projects/5<br><br>
 **Lien vers Google Drive :**<br>
