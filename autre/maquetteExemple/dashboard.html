@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord DolOrders</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --secondary: #28a745;
+            --bg: #f8f9fa;
+            --text: #343a40;
+            --radius: 8px;
+            --padding: 15px;
+        }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: var(--text); }
+        .container { padding: var(--padding); }
+        header { background-color: var(--secondary); color: white; padding: var(--padding); text-align: center; }
+        h1 { margin: 0; font-size: 1.5em; }
+        .status-bar { background-color: #ffc107; color: var(--text); padding: 8px; text-align: center; font-weight: bold; margin-bottom: 20px; border-radius: var(--radius); }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .action-card { background: white; padding: 25px; border-radius: var(--radius); box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; text-decoration: none; color: var(--text); transition: transform 0.2s; }
+        .action-card:hover { transform: translateY(-3px); }
+        .action-card .icon { font-size: 3em; margin-bottom: 10px; }
+        .action-card h3 { margin: 0; font-size: 1.1em; }
+        .utility-btn { background-color: var(--primary); color: white; padding: 12px; border: none; border-radius: var(--radius); width: 100%; font-size: 1em; margin-bottom: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧭 DolOrders</h1>
+    </header>
+
+    <div class="container">
+        <div class="status-bar">
+            🟢 Mode **Connecté** | Utilisateur : J. Dupont
+        </div>
+        
+        <div class="action-grid">
+            
+            <a href="new_customer.html" class="action-card" style="border-top: 5px solid #17a2b8;">
+                <div class="icon">👤</div>
+                <h3>Nouveau Client</h3>
+            </a>
+            
+            <a href="new_order.html" class="action-card" style="border-top: 5px solid var(--secondary);">
+                <div class="icon">📝</div>
+                <h3>Nouvelle Commande</h3>
+            </a>
+        </div>
+
+        <h2>Synchronisation & Utilitaires</h2>
+        <button class="utility-btn" onclick="location.href='pending_data.html'">
+            📤 Voir 5 Clients / 12 Commandes en attente d'envoi [cite: 127]
+        </button>
+        <button class="utility-btn" style="background-color: #6c757d;">
+            ⬇️ Mettre à jour Articles / Clients (Manuel) [cite: 111]
+        </button>
+        <button class="utility-btn" style="background-color: #dc3545;">
+            🔒 Déconnexion / Changement d'utilisateur [cite: 105]
+        </button>
+
+    </div>
+</body>
+</html>

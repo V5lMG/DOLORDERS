@@ -1,0 +1,223 @@
+# products_data.py
+
+def generate_products():
+    """
+    Génère 500 produits FourniRest à partir d’une base de produits types.
+    Les références sont en minuscules avec des underscores.
+    """
+
+    base_products = [
+        {
+            "ref": "coca_33cl",
+            "label": "Coca-Cola 33 cl",
+            "price_ttc": 2.60,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Boisson gazeuse - Fournirest",
+        },
+        {
+            "ref": "coca_zero_33cl",
+            "label": "Coca-Cola Zéro 33 cl",
+            "price_ttc": 2.60,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Boisson gazeuse sans sucre - Fournirest",
+        },
+        {
+            "ref": "eau_plate_50cl",
+            "label": "Eau plate 50 cl",
+            "price_ttc": 1.00,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Eau minérale plate - Fournirest",
+        },
+        {
+            "ref": "eau_gazeuse_50cl",
+            "label": "Eau gazeuse 50 cl",
+            "price_ttc": 1.20,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Eau minérale gazeuse - Fournirest",
+        },
+        {
+            "ref": "jus_orange_1l",
+            "label": "Jus d’orange 1 L",
+            "price_ttc": 3.20,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Jus de fruit 100% pur jus - Fournirest",
+        },
+        {
+            "ref": "jus_pomme_1l",
+            "label": "Jus de pomme 1 L",
+            "price_ttc": 3.10,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Jus de fruit 100% pur jus - Fournirest",
+        },
+        {
+            "ref": "biere_blonde_25cl",
+            "label": "Bière blonde 25 cl",
+            "price_ttc": 2.80,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Bière bouteille - Fournirest",
+        },
+        {
+            "ref": "biere_blanche_25cl",
+            "label": "Bière blanche 25 cl",
+            "price_ttc": 2.90,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Bière bouteille - Fournirest",
+        },
+        {
+            "ref": "chips_nature_45g",
+            "label": "Chips nature 45 g",
+            "price_ttc": 1.50,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack salé - Fournirest",
+        },
+        {
+            "ref": "chips_bbq_45g",
+            "label": "Chips barbecue 45 g",
+            "price_ttc": 1.60,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack salé - Fournirest",
+        },
+        {
+            "ref": "cacahuetes_salee_100g",
+            "label": "Cacahuètes salées 100 g",
+            "price_ttc": 1.80,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack apéritif - Fournirest",
+        },
+        {
+            "ref": "mix_fruits_secs_100g",
+            "label": "Mélange fruits secs 100 g",
+            "price_ttc": 2.20,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack apéritif - Fournirest",
+        },
+        {
+            "ref": "barre_cereales_choc",
+            "label": "Barre de céréales chocolat",
+            "price_ttc": 1.20,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack sucré - Fournirest",
+        },
+        {
+            "ref": "barre_cereales_miel",
+            "label": "Barre de céréales miel",
+            "price_ttc": 1.20,
+            "tva_tx": 20,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Snack sucré - Fournirest",
+        },
+        {
+            "ref": "sandwich_jambon_beurre",
+            "label": "Sandwich jambon-beurre",
+            "price_ttc": 3.50,
+            "tva_tx": 10,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Sandwich frais - Fournirest",
+        },
+        {
+            "ref": "sandwich_poulet_crudites",
+            "label": "Sandwich poulet crudités",
+            "price_ttc": 3.80,
+            "tva_tx": 10,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Sandwich frais - Fournirest",
+        },
+        {
+            "ref": "salade_pates_thon",
+            "label": "Salade de pâtes au thon",
+            "price_ttc": 4.50,
+            "tva_tx": 10,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Salade repas - Fournirest",
+        },
+        {
+            "ref": "muffin_chocolat",
+            "label": "Muffin chocolat",
+            "price_ttc": 2.00,
+            "tva_tx": 10,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Pâtisserie individuelle - Fournirest",
+        },
+        {
+            "ref": "cookie_pepites_choc",
+            "label": "Cookie pépites de chocolat",
+            "price_ttc": 1.80,
+            "tva_tx": 10,
+            "type": 0,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Biscuit individuel - Fournirest",
+        },
+        {
+            "ref": "cafe_long",
+            "label": "Café long",
+            "price_ttc": 1.50,
+            "tva_tx": 10,
+            "type": 1,
+            "status": 1,
+            "status_buy": 1,
+            "note_public": "Boisson chaude - Fournirest",
+        },
+    ]
+
+    # 20 produits de base x 25 variantes = 500 produits
+    products = []
+    for variante in range(1, 26):
+        for base in base_products:
+            prod = base.copy()
+            prod["ref"] = f"{base['ref']}_p{variante:02d}"
+            prod["label"] = f"{base['label']} - Point {variante}"
+            
+            # on garde le même prix pour toutes les variantes 
+            products.append(prod)
+
+    return products

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie Nouvelle Commande</title>
+    <style>
+        :root {
+            --secondary: #28a745;
+            --bg: #f8f9fa;
+            --text: #343a40;
+            --radius: 8px;
+            --padding: 15px;
+        }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: var(--text); }
+        .container { padding: var(--padding); }
+        header { background-color: var(--secondary); color: white; padding: var(--padding); text-align: center; }
+        h1 { margin: 0; font-size: 1.5em; }
+        .card { background: white; padding: var(--padding); border-radius: var(--radius); box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; }
+        .btn-add { background-color: #ffc107; color: var(--text); padding: 10px; border: none; border-radius: var(--radius); width: 100%; cursor: pointer; margin-top: 10px; }
+        .btn-submit { background-color: var(--secondary); color: white; padding: 15px; border: none; border-radius: var(--radius); width: 100%; font-size: 1.2em; cursor: pointer; margin-top: 20px; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .item-row p { margin: 0; font-weight: bold; }
+        .item-row small { display: block; color: #6c757d; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📝 Prise de Commande</h1>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>Client concerné</h2>
+            <div class="form-group">
+                <label for="client_search">Rechercher Client (ID, Nom, Ville, Tél...)</label>
+                <input type="text" id="client_search" placeholder="Saisir critère de recherche..." onkeyup="filterClients(this.value)">
+            </div>
+            <div class="form-group">
+                <label for="selected_client">Client Sélectionné</label>
+                <input type="text" id="selected_client" value="ID 123 - Le Relais Occitan (Toulouse)" disabled>
+            </div>
+            <p>Date de la commande: **21/11/2025**</p>
+        </div>
+
+        <div class="card">
+            <h2>Ajout d'Article</h2>
+            <div class="form-group">
+                <label for="article_search">Rechercher Article (ID, Désignation)</label>
+                <input type="text" id="article_search" placeholder="Saisir Code ou Désignation article..." onkeyup="filterArticles(this.value)">
+            </div>
+            
+            <div class="form-group">
+                <label for="quantity">Quantité commandée</label>
+                <input type="number" id="quantity" value="1" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Prix Unitaire</label>
+                <input type="number" id="price" value="15.00" step="0.01" required>
+                <small>* Le prix peut être personnalisé pour le client[cite: 140].</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="discount">Remise (%)</label>
+                <input type="number" id="discount" value="0" min="0" max="100">
+            </div>
+            
+            <button class="btn-add">➕ Ajouter au Panier</button>
+        </div>
+
+        <div class="card">
+            <h2>Détail de la Commande (Panier)</h2>
+            <div id="cart-items">
+                <div class="item-row">
+                    <div>
+                        <p>1x ARTICLE_A | Bière IPA (50cl)</p>
+                        <small>Prix: 4.50 € | Remise: 0%</small>
+                    </div>
+                    <button style="background:none; border:none; color: #dc3545; font-weight: bold;">[X]</button>
+                </div>
+                <div class="item-row">
+                    <div>
+                        <p>5x ARTICLE_B | Bouteille de Vin Rouge</p>
+                        <small>Prix: 10.00 € | Remise: 5%</small>
+                    </div>
+                    <button style="background:none; border:none; color: #dc3545; font-weight: bold;">[X]</button>
+                </div>
+            </div>
+            <h3>Total Commande: **54.50 €**</h3>
+        </div>
+
+        <button class="btn-submit">✔️ SAUVEGARDER COMMANDE (Locale/Serveur)</button>
+        
+        <small class="text-center">* L'envoi des données (Commande + Lignes) se fait en une seule fois[cite: 111].</small>
+
+    </div>
+</body>
+</html>
