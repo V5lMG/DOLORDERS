@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:stretchColumns="1"
+    android:background="@color/blanc" >
+
+    <!-- LOGO -->
+    <TableRow>
+        <ImageView
+            android:id="@+id/logoEntreprise"
+            android:layout_span="2"
+            android:layout_width="@dimen/logo_taille"
+            android:layout_height="135dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/tres_petite_marge"
+            android:scaleType="centerInside"
+            android:src="@drawable/logoDolOrders" />
+    </TableRow>
+
+    <!-- BIENVENUE -->
+    <TableRow>
+        <!-- TODO : Arrondir les angles avec des shape -->
+        <TextView
+            android:id="@+id/idTxtBienvenue"
+            android:layout_span="2"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/petite_marge"
+            android:layout_marginBottom="@dimen/petite_marge"
+            android:layout_marginRight="@dimen/tres_petite_marge"
+            android:layout_marginLeft="@dimen/tres_petite_marge"
+            android:gravity="center"
+            android:text="@string/txtBienvenue"
+            android:textColor="@color/blanc"
+            android:textSize="24sp"
+            android:background="@color/bleu_roi" />
+    </TableRow>
+
+    <!-- IDENTIFIANT -->
+    <TableRow
+        android:paddingStart="@dimen/tres_petite_marge"
+        android:paddingEnd="@dimen/tres_petite_marge" >
+        <TextView
+            android:text="@string/identifiant"
+            android:textSize="@dimen/petite_police"
+            android:textColor="@color/noir"/>
+
+        <EditText
+            android:id="@+id/inputIdentifiant"
+            android:layout_height="@dimen/grande_marge" />
+    </TableRow>
+
+    <!-- MOT DE PASSE -->
+    <TableRow
+        android:layout_marginTop="@dimen/tres_petite_marge"
+        android:paddingStart="@dimen/tres_petite_marge"
+        android:paddingEnd="@dimen/tres_petite_marge" >
+        <TextView
+            android:text="@string/motDePasse"
+            android:textSize="@dimen/petite_police"
+            android:textColor="@color/noir"/>
+
+        <EditText
+            android:id="@+id/inputPassword"
+            android:layout_height="@dimen/grande_marge"
+            android:inputType="textPassword"/>
+    </TableRow>
+
+    <!-- URL API -->
+    <TableRow
+        android:layout_marginTop="@dimen/tres_petite_marge"
+        android:paddingStart="@dimen/tres_petite_marge"
+        android:paddingEnd="@dimen/tres_petite_marge" >
+        <TextView
+            android:text="@string/urlApi"
+            android:textSize="@dimen/petite_police"
+            android:textColor="@color/noir"/>
+
+        <Spinner
+            android:id="@+id/spinnerApiUrl"
+            android:layout_height="@dimen/grande_marge"/>
+    </TableRow>
+
+    <!-- BOUTON -->
+    <TableRow>
+        <Button
+            android:id="@+id/btnConnexion"
+            android:layout_height="@dimen/grande_marge"
+            android:layout_span="2"
+            android:layout_marginTop="@dimen/petite_marge"
+            android:text="@string/btnConnexion"
+            android:textAllCaps="true"
+            android:textSize="@dimen/moyenne_police"
+            android:backgroundTint="@color/bleu_roi"
+            android:layout_marginRight="@dimen/tres_petite_marge"
+            android:layout_marginLeft="@dimen/tres_petite_marge" />
+    </TableRow>
+
+    <!-- ESPACE FLEXIBLE POUR POUSSER LE FOOTER EN BAS -->
+    <TableRow android:layout_height="0dp" android:layout_weight="1"/>
+
+    <!-- FOOTER  -->
+    <TableRow>
+        <TextView
+            android:id="@+id/aideTexte"
+            android:layout_height="@dimen/tres_grande_marge"
+            android:layout_span="2"
+            android:text="@string/aide"
+            android:textColor="@color/blanc"
+            android:textSize="@dimen/petite_police"
+            android:gravity="center"
+            android:background="@color/bleu_roi" />
+    </TableRow>
+
+</TableLayout>

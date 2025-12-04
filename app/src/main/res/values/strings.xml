@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">DolOrders</string>
+
+    <!-- Page de connexion -->
+    <string name="txtBienvenue">Bienvenue\nsur l’application\nAndroid</string>
+    <string name="identifiant">Identifiant :</string>
+    <string name="motDePasse">Mot de passe :</string>
+    <string name="urlApi">URL API :</string>
+    <string name="btnConnexion">Se connecter</string>
+    <string name="aide">Besoin d\'aide ?</string>
 </resources>
