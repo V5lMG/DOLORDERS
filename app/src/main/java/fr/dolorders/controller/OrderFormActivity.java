@@ -1,4 +1,4 @@
-package fr.dolorders.view;
+package fr.dolorders.controller;
 
 public class OrderFormActivity {
 }

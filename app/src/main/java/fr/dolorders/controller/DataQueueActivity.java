@@ -1,4 +1,4 @@
 package fr.dolorders.controller;
 
-public class ClientController {
+public class DataQueueActivity {
 }
