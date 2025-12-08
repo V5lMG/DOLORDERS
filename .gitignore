@@ -1,0 +1,66 @@
+# === Android Studio / IntelliJ ===
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# === Build ===
+/build/
+/app/build/
+/*/build/
+
+# Gradle
+.gradle/
+local.properties
+gradle-app.setting
+
+# Kotlin / Java generated
+out/
+
+# === Android ===
+# Fichiers générés automatiquement par l'outil de build
+captures/
+output.json
+
+# === Logs ===
+*.log
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+
+# === APK / Bundles ===
+*.apk
+*.ap_
+*.aab
+
+# === Keystore (⚠ à garder privé absolument) ===
+*.jks
+*.keystore
+
+# === NDK ===
+obj/
+
+# === Cache ===
+.cxx/
+.externalNativeBuild/
+
+# === Lint ===
+lint/intermediates/
+lint/generated/
+lint/outputs/
+
+# === IntelliJ plugin files ===
+/android/annotations/
+
+# === Crashlytics / Firebase ===
+crashlytics-build.properties
+fabric.properties
+
+# === Local properties ===
+google-services.json
+*.hprof
+
+# === Misc ===
+*.orig
+*.rej
