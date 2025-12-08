@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  AndroidManifest.xml — Déclaration des composants principaux de l'application DolOrders.
+  Contient la configuration générale, les activités et les règles de sauvegarde.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -6,20 +11,27 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DolOrders">
+
+        <!--
+          MainActivity : point d'entrée principal de l'application.
+          - exportée car elle doit être accessible par le launcher Android
+          - contient l'intent-filter permettant de lancer l'app depuis l'icône
+        -->
         <activity
             android:name=".controller.MainActivity"
             android:exported="true">
+
+            <!-- Déclare que cette activité est le point de lancement de l'application -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
     </application>
-
 </manifest>
