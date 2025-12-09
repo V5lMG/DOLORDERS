@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <!-- LOGO -->
-    <dimen name="logo_taille">135dp</dimen>
+    <dimen name="logo_taille">200dp</dimen>
 
     <!-- Marge globale -->
-    <dimen name="tres_petite_marge">12dp</dimen>
-    <dimen name="petite_marge">24dp</dimen>
-    <dimen name="moyenne_marge">36dp</dimen>
-    <dimen name="grande_marge">48dp</dimen>
-    <dimen name="tres_grande_marge">60dp</dimen>
+    <dimen name="tres_petite_marge">24dp</dimen>
+    <dimen name="petite_marge">36dp</dimen>
+    <dimen name="moyenne_marge">48dp</dimen>
+    <dimen name="grande_marge">60dp</dimen>
+    <dimen name="tres_grande_marge">72dp</dimen>
 
     <!-- Taille texte -->
-    <dimen name="petite_police">14sp</dimen>
-    <dimen name="moyenne_police">18sp</dimen>
-    <dimen name="grande_police">22sp</dimen>
+    <dimen name="petite_police">18sp</dimen>
+    <dimen name="moyenne_police">22sp</dimen>
+    <dimen name="grande_police">26sp</dimen>
 
 </resources>

@@ -2,5 +2,6 @@
 <resources>
     <color name="noir">#000000</color>
     <color name="blanc">#FFFFFF</color>
+    <color name="gris_clair">#F0F0F0</color>
     <color name="bleu_roi">#18334A</color>
 </resources>

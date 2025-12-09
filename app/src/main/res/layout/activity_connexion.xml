@@ -1,115 +1,154 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:stretchColumns="1"
-    android:background="@color/blanc" >
+    android:background="@color/gris_clair"
+    android:id="@+id/connexion"
+    android:gravity="center">
 
-    <!-- LOGO -->
-    <TableRow>
-        <ImageView
-            android:id="@+id/logoEntreprise"
-            android:layout_span="2"
-            android:layout_width="@dimen/logo_taille"
-            android:layout_height="135dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="@dimen/tres_petite_marge"
-            android:scaleType="centerInside"
-            android:src="@drawable/logoDolOrders" />
-    </TableRow>
+    <LinearLayout
+        android:layout_width="1200dp"
+        android:layout_height="2000dp"
+        android:background="@color/bleu_roi"
+        android:layout_marginTop="-1000dp"
+        android:rotation="-45" />
 
-    <!-- BIENVENUE -->
-    <TableRow>
-        <!-- TODO : Arrondir les angles avec des shape -->
-        <TextView
-            android:id="@+id/idTxtBienvenue"
-            android:layout_span="2"
+    <TableLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:stretchColumns="1"
+        android:paddingBottom="60dp"
+        android:gravity="center">
+
+        <TableRow
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/petite_marge"
-            android:layout_marginBottom="@dimen/petite_marge"
-            android:layout_marginRight="@dimen/tres_petite_marge"
-            android:layout_marginLeft="@dimen/tres_petite_marge"
-            android:gravity="center"
-            android:text="@string/txtBienvenue"
-            android:textColor="@color/blanc"
-            android:textSize="24sp"
-            android:background="@color/bleu_roi" />
-    </TableRow>
+            android:layout_weight="1" />
 
-    <!-- IDENTIFIANT -->
-    <TableRow
-        android:paddingStart="@dimen/tres_petite_marge"
-        android:paddingEnd="@dimen/tres_petite_marge" >
-        <TextView
-            android:text="@string/identifiant"
-            android:textSize="@dimen/petite_police"
-            android:textColor="@color/noir"/>
+        <TableRow
+            android:gravity="center">
 
-        <EditText
-            android:id="@+id/inputIdentifiant"
-            android:layout_height="@dimen/grande_marge" />
-    </TableRow>
+            <androidx.cardview.widget.CardView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/petite_marge"
+                android:layout_span="2"
+                app:cardCornerRadius="@dimen/moyenne_marge"
+                app:cardElevation="12dp">
 
-    <!-- MOT DE PASSE -->
-    <TableRow
-        android:layout_marginTop="@dimen/tres_petite_marge"
-        android:paddingStart="@dimen/tres_petite_marge"
-        android:paddingEnd="@dimen/tres_petite_marge" >
-        <TextView
-            android:text="@string/motDePasse"
-            android:textSize="@dimen/petite_police"
-            android:textColor="@color/noir"/>
+                <TableLayout
+                    android:id="@+id/formulaire_connexion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stretchColumns="1"
+                    android:padding="@dimen/tres_petite_marge">
 
-        <EditText
-            android:id="@+id/inputPassword"
-            android:layout_height="@dimen/grande_marge"
-            android:inputType="textPassword"/>
-    </TableRow>
+                    <!-- LOGO ENTREPRISE -->
+                    <TableRow android:gravity="center_horizontal">
+                        <ImageView
+                            android:id="@+id/logoEntreprise"
+                            android:layout_span="2"
+                            android:layout_width="@dimen/logo_taille"
+                            android:layout_height="@dimen/logo_taille"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/logo_dol_orders"
+                            android:contentDescription="Logo de l'entreprise Fournirest"
+                            android:paddingBottom="@dimen/tres_petite_marge" />
+                    </TableRow>
 
-    <!-- URL API -->
-    <TableRow
-        android:layout_marginTop="@dimen/tres_petite_marge"
-        android:paddingStart="@dimen/tres_petite_marge"
-        android:paddingEnd="@dimen/tres_petite_marge" >
-        <TextView
-            android:text="@string/urlApi"
-            android:textSize="@dimen/petite_police"
-            android:textColor="@color/noir"/>
+                    <!-- IDENTIFIANT -->
+                    <TableRow
+                        android:gravity="center_vertical">
+                        <ImageView
+                            android:layout_width="@dimen/moyenne_marge"
+                            android:layout_height="@dimen/moyenne_marge"
+                            android:src="@drawable/icone_user"
+                            android:contentDescription="Icône Identifiant"
+                            android:layout_gravity="center_vertical" />
 
-        <Spinner
-            android:id="@+id/spinnerApiUrl"
-            android:layout_height="@dimen/grande_marge"/>
-    </TableRow>
+                        <EditText
+                            android:id="@+id/inputIdentifiant"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/identifiant"
+                            android:inputType="textEmailAddress"
+                            android:minHeight="@dimen/grande_marge"
+                            android:textSize="@dimen/grande_police"
+                            />
+                    </TableRow>
 
-    <!-- BOUTON -->
-    <TableRow>
-        <Button
-            android:id="@+id/btnConnexion"
-            android:layout_height="@dimen/grande_marge"
-            android:layout_span="2"
-            android:layout_marginTop="@dimen/petite_marge"
-            android:text="@string/btnConnexion"
-            android:textAllCaps="true"
-            android:textSize="@dimen/moyenne_police"
-            android:backgroundTint="@color/bleu_roi"
-            android:layout_marginRight="@dimen/tres_petite_marge"
-            android:layout_marginLeft="@dimen/tres_petite_marge" />
-    </TableRow>
+                    <!-- MOT DE PASSE -->
+                    <TableRow
+                        android:gravity="center_vertical">
 
-    <!-- ESPACE FLEXIBLE POUR POUSSER LE FOOTER EN BAS -->
-    <TableRow android:layout_height="0dp" android:layout_weight="1"/>
+                        <ImageView
+                            android:layout_width="@dimen/moyenne_marge"
+                            android:layout_height="@dimen/moyenne_marge"
+                            android:src="@drawable/icone_lock"
+                            android:contentDescription="Icône Mot de passe"
+                            android:layout_gravity="center_vertical" />
 
-    <!-- FOOTER  -->
-    <TableRow>
-        <TextView
-            android:id="@+id/aideTexte"
-            android:layout_height="@dimen/tres_grande_marge"
-            android:layout_span="2"
-            android:text="@string/aide"
-            android:textColor="@color/blanc"
-            android:textSize="@dimen/petite_police"
-            android:gravity="center"
-            android:background="@color/bleu_roi" />
-    </TableRow>
+                        <EditText
+                            android:id="@+id/inputPassword"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/motDePasse"
+                            android:inputType="textPassword"
+                            android:minHeight="@dimen/grande_marge"
+                            android:textSize="@dimen/grande_police" />
+                    </TableRow>
 
-</TableLayout>
+                    <!-- URL API -->
+                    <TableRow
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="@dimen/moyenne_marge"
+                            android:layout_height="@dimen/moyenne_marge"
+                            android:src="@drawable/icone_link"
+                            android:contentDescription="Icône URL API"
+                            android:layout_gravity="center_vertical" />
+
+                        <Spinner
+                            android:id="@+id/spinnerApiUrl"
+                            android:layout_height="wrap_content"
+                            android:minHeight="@dimen/grande_marge"
+                            android:textSize="@dimen/grande_police"
+                            android:hint="@string/motDePasse" />
+                    </TableRow>
+
+                    <!-- BOUTON -->
+                    <TableRow android:gravity="center">
+                        <Button
+                            android:id="@+id/btnConnexion"
+                            android:layout_span="2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/btnConnexion"
+                            android:textSize="@dimen/grande_police"
+                            android:backgroundTint="@color/bleu_roi"
+                            android:textColor="@color/blanc"
+                            android:paddingTop="@dimen/tres_petite_marge"
+                            android:paddingBottom="@dimen/tres_petite_marge" />
+                    </TableRow>
+
+                </TableLayout>
+            </androidx.cardview.widget.CardView>
+        </TableRow>
+
+        <TableRow
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+    </TableLayout>
+
+    <TextView
+        android:id="@+id/aideTexte"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tres_grande_marge"
+        android:layout_alignParentBottom="true"
+        android:text="@string/aide"
+        android:textColor="@color/blanc"
+        android:textSize="@dimen/grande_police"
+        android:gravity="center"
+        android:background="@color/bleu_roi"/>
+
+</RelativeLayout>
