@@ -1,183 +1,57 @@
-📱 DolOrders — SAE S5.D.01
+<!-- Banner -->
 
-Application Android de gestion commerciale pour FOURNIREST
+<img src="/autre/bannier_dolorders.png" alt="DolOrders Banner"/>
 
-<p align="center"> <img src="https://raw.githubusercontent.com/V5lMG/DolOrders/main/banner.svg" alt="DolOrders banner" /> </p> <p align="center"> <img src="https://img.shields.io/github/languages/top/V5lMG/DolOrders?logo=java&logoColor=white" /> <img src="https://img.shields.io/badge/Android-Studio-3DDC84?logo=android&logoColor=white" /> <img src="https://img.shields.io/badge/status-en%20cours-orange" /> <img src="https://img.shields.io/github/contributors/V5lMG/DolOrders?color=blueviolet" /> <img src="https://img.shields.io/github/last-commit/V5lMG/DolOrders" /> </p>
-📚 Table of Contents
 
-Introduction
+# 📦 SAE_S5.D.01 – DolOrders
+Application Android professionnelle pour FOURNIREST, destinée à digitaliser la création de clients et la prise de commandes avec synchronisation Dolibarr (API REST).
 
-Features
+---
 
-Architecture
+## 📝 Description du projet
+DolOrders est une application Android permettant aux commerciaux de FOURNIREST de travailler **en mode connecté** (synchronisation Dolibarr en temps réel) ou **déconnecté** (stockage local, envoi différé).
 
-Installation
+### ✨ Fonctionnalités principales
+- Création de nouveaux clients (fiche complète).
+- Saisie de commandes avec articles, quantités et prix.
+- Recherche multicritères (clients et articles).
+- Gestion des données locales (modification, suppression, envoi).
+- Paramétrage technique (URL API, clé cryptée, ID utilisateur).
+- Transmission automatique des données vers Dolibarr en brouillon.
+- Livrables : **APK**, **code source Android Studio**, **tests JUnit**, **manuel utilisateur**.
 
-Usage
+---
 
-Project Structure
+## 👥 Équipe projet
+| Nom | Email | GitHub |
+|-----|--------|--------|
+| Xavier Taborda Rodrigo | rodrigo.xaviertaborda@iut-rodez.fr | XTRodrigo |
+| Munier-Genie Valentin | valentin.munier-genie@iut-rodez.fr | V5lMG |
+| Thierry Erwan | erwan.thierry@iut-rodez.fr | thierry-erwan |
 
-Roadmap
+---
 
-Team
+## 🔗 Liens utiles
+[![Board GitHub](https://img.shields.io/badge/Board%20GitHub-1F6FEB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/users/V5lMG/projects/5)  
+[![Google Drive](https://img.shields.io/badge/Google%20Drive-34A853?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/drive/u/1/folders/1U6PCMJrhsLd6EV0lBw_8xa2UgffktzFk)
 
-Links
+---
 
-License
+## 🛠️ Stack technique
+**Client Android :** Java, Android Studio, XML  
+**Backend consommé :** Dolibarr REST API  
+**Stockage :** SQLite (local), API distante
 
-📖 Introduction
+---
 
-DolOrders est une application Android développée dans le cadre de la SAE S5.D.01.
-Elle modernise la gestion commerciale de FOURNIREST en permettant aux commerciaux de saisir, consulter et synchroniser les données de leurs clients et de leurs commandes.
+## 🚀 Installation locale
 
-L'application supporte le mode connecté (API REST Dolibarr) et le mode déconnecté (stockage local), avec transmission différée vers Dolibarr au siège.
+Cloner le projet :
+```bash
+git clone https://github.com/V5lMG/SAE_S5.D.01-DolOrders
+```
 
-✨ Features
-🧑‍💼 Client Management
-
-Création et modification de clients
-
-Suppression locale
-
-Enregistrement hors-ligne + synchronisation ultérieure
-
-Recherche multicritère
-
-🛒 Order Management
-
-Création de commandes détaillées
-
-Association client / articles
-
-Stockage local des commandes avant synchronisation
-
-Envoi en mode "brouillon" vers Dolibarr
-
-🔁 Offline Mode
-
-Stockage local lorsque la connexion n’est pas disponible
-
-Récupération automatique en file d'attente
-
-💾 Sync Queue
-
-Liste des données non envoyées
-
-Synchronisation manuelle
-
-⚙️ Settings
-
-URL API Dolibarr
-
-Clé API cryptée
-
-Identifiant utilisateur
-
-🏗 Architecture
-
-DolOrders repose sur une architecture MVC simple et maîtrisable :
-
-controller/      → activités Android (logique de contrôle)
-model/           → entités métier (User, Client, Order) + Api
-res/layout/      → vues XML
-tests/           → tests unitaires et instrumentés
-
-
-Technologies :
-
-Android Studio (Java)
-
-XML (layouts)
-
-Dolibarr REST API
-
-Stockage local prévu pour offline
-
-⚙️ Installation
-1. Cloner le dépôt
-   git clone https://github.com/V5lMG/DolOrders.git
-   cd DolOrders
-
-2. Ouvrir le projet
-
-Ouvrir dans Android Studio → le projet se configure automatiquement (Gradle Sync).
-
-3. Configurer l’API Dolibarr dans l’app
-
-URL du serveur
-
-Clé API
-
-Identifiant utilisateur
-
-▶️ Usage
-
-Lancer l’application via Android Studio
-
-Se connecter via l’écran de login
-
-Ajouter / consulter / modifier des clients
-
-Créer des commandes
-
-Accéder à la Data Queue pour synchroniser les données
-
-📁 Project Structure
-DolOrders/
-├── controller/
-│    ├── LoginActivity.java
-│    ├── ClientFormActivity.java
-│    ├── OrderFormActivity.java
-│    └── DataQueueActivity.java
-│
-├── model/
-│    ├── Api.java
-│    ├── User.java
-│    ├── Client.java
-│    └── Order.java
-│
-├── res/
-│    ├── layout/
-│    ├── values/
-│    └── drawable/
-│
-└── tests/
-
-📅 Roadmap
-
-Analyse du besoin FOURNIREST
-
-Création des modules DolOrders et DolCustomers
-
-Intégration API Dolibarr
-
-Interface Android complète
-
-Création/édition clients
-
-Création/édition commandes
-
-File de synchronisation offline
-
-Tests unitaires
-
-Documentation finale SAE
-
-👥 Team
-Name	Role	Contact
-Rodrigo TABORDA	Backend Dolibarr / API	rodrigo.xaviertaborda@iut-rodez.fr
-
-Valentin MUNIER-GENIE	Android / Architecture	valentin.munier-genie@iut-rodez.fr
-
-Erwan THIERRY	Android / Tests	erwan.thierry@iut-rodez.fr
-🔗 Links
-
-GitHub Project (Kanban)
-https://github.com/users/V5lMG/projects/5
-
-Google Drive (documentation)
-https://drive.google.com/drive/u/1/folders/1U6PCMJrhsLd6EV0IBw_8xa2UgfftIzFk
-
-📄 License
-
-Aucune licence — projet pédagogique SAE S5.D.01 (IUT de Rodez).
+Site :
+```http
+https://dolorders.fr
+```
