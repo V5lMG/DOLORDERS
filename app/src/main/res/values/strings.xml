@@ -1,3 +1,57 @@
 <resources>
-    <string name="app_name">DolOrders</string>
+    <!--====================== ====================== ======================-->
+    <!--====================== Global                 ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="nom_app">DolOrders</string>
+    <string name="page_aide">Besoin d\'aide ?</string>
+
+
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Page menu              ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant de faciliter la saisie des commandes et des clients de votre entreprise !</string>
+
+    <string name="acc_btn_creer_client">Créer un client</string>
+    <string name="acc_btn_creer_commande">Créer une commande</string>
+    <string name="acc_btn_envoyer_donnees">Envoyer les données</string>
+    <string name="acc_btn_recharger_donnees">Recharger les données</string>
+
+
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Page création client   ======================-->
+    <!--====================== ====================== ======================-->
+    <!-- Titres -->
+    <string name="creation_client_titre">Création Client</string>
+
+    <!-- Icon -->
+    <string name="creation_client_icon_ajout">Icon pour la page de création d\'un client</string>
+
+    <!-- Labels -->
+    <string name="creation_client_label_nom">Nom du client</string>
+    <string name="creation_client_label_adresse">Adresse</string>
+    <string name="creation_client_label_ville">Ville</string>
+    <string name="creation_client_label_code_postal">Code Postal</string>
+    <string name="creation_client_label_telephone">Téléphone</string>
+    <string name="creation_client_label_mail">Mail</string>
+
+    <!-- Bouton -->
+    <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
+
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Page de recherche d'une commande ============-->
+    <!--====================== ====================== ======================-->
+    <string name="rech_commande_titre">Recherche du client</string>
+    <string name="rech_commande_instruction">Veuillez rechercher le client souhaité :</string>
+
+    <string name="rech_commande_label_id">ID Client</string>
+    <string name="rech_commande_label_nom">Nom</string>
+    <string name="rech_commande_label_adresse">Adresse</string>
+    <string name="rech_commande_label_cp">Code Postal</string>
+    <string name="rech_commande_label_ville">Ville</string>
+    <string name="rech_commande_label_tel">Téléphone</string>
+
+    <string name="rech_commande_btn_filtrer">Filtrer les clients</string>
 </resources>

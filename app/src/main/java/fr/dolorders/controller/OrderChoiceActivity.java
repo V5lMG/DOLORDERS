@@ -27,7 +27,7 @@ import fr.dolorders.model.Order;
  *
  * @author TODO
  */
-public class OrderFormActivity extends AppCompatActivity {
+public class OrderChoiceActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
