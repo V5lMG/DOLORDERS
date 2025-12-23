@@ -17,6 +17,24 @@
     <string name="acc_btn_envoyer_donnees">Envoyer les données</string>
     <string name="acc_btn_recharger_donnees">Recharger les données</string>
 
+    <!-- temps -->
+    <string name="acc_titre">DolOrders</string>
+    <string name="acc_sous_titre">Tableau de bord</string>
+
+    <string name="acc_statut_titre">Statut</string>
+    <string name="acc_derniere_synchro">Dernière synchronisation</string>
+    <string name="acc_elements_en_attente">Éléments en attente</string>
+    <string name="acc_connexion">Connexion</string>
+
+    <string name="acc_connexion_ok">En ligne</string>
+    <string name="acc_connexion_ko">Hors ligne</string>
+
+    <!-- Format : valeur dynamiquement insérée -->
+    <string name="acc_valeur_derniere_synchro">%1$s</string>
+    <string name="acc_valeur_elements_en_attente">%1$d</string>
+
+    <string name="acc_snackbar_rechargement">Rechargement des données…</string>
+
 
 
     <!--====================== ====================== ======================-->
