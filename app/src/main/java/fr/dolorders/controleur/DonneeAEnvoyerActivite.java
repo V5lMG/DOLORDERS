@@ -1,14 +1,14 @@
 /*
  * Pas de copyright ni de droit d'auteur      04/12/2025
- * DataQueueActivity.java
+ * DonneeAEnvoyerActivite.java
  */
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
- * DataQueueActivity est l'activité responsable de l'affichage et de la gestion
+ * DonneeAEnvoyerActivite est l'activité responsable de l'affichage et de la gestion
  * de la file d'attente des données non synchronisées dans l'application DolOrders.
  * <p>
  * Cette activité sert de contrôleur pour l'écran où sont listés les clients et
@@ -25,7 +25,7 @@ import androidx.appcompat.app.AppCompatActivity;
  *
  * @author TODO
  */
-public class DataQueueActivity extends AppCompatActivity {
+public class DonneeAEnvoyerActivite extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

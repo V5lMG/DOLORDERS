@@ -1,8 +1,8 @@
 /*
  * Pas de copyright ni de droit d'auteur      04/12/2025
- * HomeActivity.java
+ * AccueilActivite.java
  */
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import fr.dolorders.R;
 
 /**
- * MainActivity est l'activité principale de l'application DolOrders.
+ * AccueilActivite est l'activité principale de l'application DolOrders.
  *
  * <p>Elle utilise la déclaration des Listeners directement dans le fichier XML (layout)
  * pour simplifier le code de la méthode onCreate, conformément aux pratiques
@@ -22,12 +22,12 @@ import fr.dolorders.R;
  *
  * @author Valentin MUNIER-GENIE
  */
-public class HomeActivity extends AppCompatActivity {
+public class AccueilActivite extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.home);
+        setContentView(R.layout.accueil);
     }
 
     /**
@@ -37,7 +37,7 @@ public class HomeActivity extends AppCompatActivity {
      * @param v La vue qui a déclenché l'événement (le bouton)
      */
     public void onClickCreerClient(View v) {
-        Intent intent = new Intent(HomeActivity.this, ClientAddActivity.class);
+        Intent intent = new Intent(AccueilActivite.this, ClientActivite.class);
         startActivity(intent);
     }
 
@@ -48,7 +48,7 @@ public class HomeActivity extends AppCompatActivity {
      * @param v La vue qui a déclenché l'événement
      */
     public void onClickCreerCommande(View v) {
-        Intent intent = new Intent(HomeActivity.this, OrderChoiceActivity.class);
+        Intent intent = new Intent(AccueilActivite.this, CommandeActivite.class);
         startActivity(intent);
     }
 
@@ -59,7 +59,7 @@ public class HomeActivity extends AppCompatActivity {
      * @param v La vue qui a déclenché l'événement
      */
     public void onClickEnvoyerDonnees(View v) {
-        Intent intent = new Intent(HomeActivity.this, DataQueueActivity.class);
+        Intent intent = new Intent(AccueilActivite.this, DonneeAEnvoyerActivite.class);
         startActivity(intent);
     }
 

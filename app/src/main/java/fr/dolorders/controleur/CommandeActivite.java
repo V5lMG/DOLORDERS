@@ -1,8 +1,8 @@
 /*
  * Pas de copyright ni de droit d'auteur      04/12/2025
- * OrderChoiceActivity.java
+ * CommandeActivite.java
  */
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,12 +14,12 @@ import fr.dolorders.R;
  *
  * @author  Valentin MUNIER-GENIE
  */
-public class OrderChoiceActivity extends AppCompatActivity {
+public class CommandeActivite extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.order_client_choice);
+        setContentView(R.layout.liste_client_pour_commande);
 
     }
 }

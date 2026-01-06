@@ -1,8 +1,8 @@
 /*
  * Pas de copyright ni de droit d'auteur      04/12/2025
- * ClientAddActivity.java
+ * ClientActivite.java
  */
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,12 +14,12 @@ import fr.dolorders.R;
  *
  * @author  Valentin MUNIER-GENIE
  */
-public class ClientAddActivity extends AppCompatActivity {
+public class ClientActivite extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.client_add);
+        setContentView(R.layout.ajout_client);
 
     }
 }

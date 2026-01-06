@@ -1,14 +1,14 @@
 /*
  * Pas de copyright ni de droit d'auteur      04/12/2025
- * LoginActivity.java
+ * PortailConnexionActivite.java
  */
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
 /**
- * LoginActivity est l'activité responsable de l'affichage et de la gestion
+ * PortailConnexionActivite est l'activité responsable de l'affichage et de la gestion
  * de l'écran de connexion de l'application DolOrders.
  * <p>
  * Cette activité sert de contrôleur pour permettre à l'utilisateur de saisir
@@ -26,7 +26,7 @@ import androidx.appcompat.app.AppCompatActivity;
  *
  * @author TODO
  */
-public class LoginActivity extends AppCompatActivity {
+public class PortailConnexionActivite extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

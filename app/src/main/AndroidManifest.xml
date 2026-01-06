@@ -6,14 +6,14 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/logo_android"
         android:label="@string/nom_app"
-        android:roundIcon="@drawable/ic_launcher_round"
+        android:roundIcon="@drawable/logo_android_arrondi"
         android:supportsRtl="true"
         android:theme="@style/Theme.DolOrders">
 
         <activity
-            android:name=".controller.HomeActivity"
+            android:name=".controleur.AccueilActivite"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -22,15 +22,15 @@
         </activity>
 
         <activity
-            android:name=".controller.ClientAddActivity"
+            android:name=".controleur.ClientActivite"
             android:exported="false" />
 
         <activity
-            android:name=".controller.OrderChoiceActivity"
+            android:name=".controleur.CommandeActivite"
             android:exported="false" />
 
         <activity
-            android:name=".controller.DataQueueActivity"
+            android:name=".controleur.DonneeAEnvoyerActivite"
             android:exported="false" />
     </application>
 </manifest>

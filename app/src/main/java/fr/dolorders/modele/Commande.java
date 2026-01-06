@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Order.java
  */
-package fr.dolorders.model;
+package fr.dolorders.modele;
 
 /**
  * Order représente l'entité métier correspondant à une commande dans
@@ -15,7 +15,7 @@ package fr.dolorders.model;
  *
  * @author TODO
  */
-public class Order {
+public class Commande {
 
     // TODO : Déclarer les attributs de la commande (id, clientId, date, items, montant, etc.)
     // TODO : Générer constructeurs, getters et setters
