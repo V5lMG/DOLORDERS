@@ -39,8 +39,8 @@ DolOrders est une application Android permettant aux commerciaux de FOURNIREST d
 
 ## 🛠️ Stack technique
 **Client Android :** Java, Android Studio, XML  
-**Backend consommé :** Dolibarr REST API  
-**Stockage :** SQLite (local), API distante
+**Backend consommé :** Dolibarr REST API
+**Stockage :** Fichier Json (local)
 
 ---
 
