@@ -52,7 +52,7 @@
     <string name="creation_client_label_ville">Ville</string>
     <string name="creation_client_label_code_postal">Code Postal</string>
     <string name="creation_client_label_telephone">Téléphone</string>
-    <string name="creation_client_label_mail">Mail</string>
+    <string name="creation_client_label_mail">E-Mail</string>
 
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>

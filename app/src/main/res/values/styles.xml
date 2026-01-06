@@ -96,20 +96,20 @@
     </style>
 
     <!-- ========================================================= -->
-    <!--  HEADER                                                   -->
+    <!--  ENTETE                                                   -->
     <!-- ========================================================= -->
-    <style name="Widget.Dol.HeaderBar">
+    <style name="Widget.Dol.Entete">
         <item name="android:background">@color/primary_blue</item>
         <item name="android:gravity">center</item>
-        <item name="android:elevation">4dp</item>
+        <item name="android:elevation">6dp</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
     </style>
 
     <!-- ========================================================= -->
-    <!--  FOOTER                                                   -->
+    <!--  PIED DE PAGE                                             -->
     <!-- ========================================================= -->
-    <style name="Widget.Dol.Footer">
+    <style name="Widget.Dol.PiedDePage">
         <item name="android:layout_width">match_parent</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/text_footer</item>
