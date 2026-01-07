@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">DolOrders</string>
+
+    <!-- ========================================================= -->
+    <!--  Toolbar                                                  -->
+    <!-- ========================================================= -->
+
+    <string name="tool_bar_utilisateur_co">Nom Utilisateur</string>
+    <string name="tool_bar_action_se_deconnecter">Se déconnecter</string>
+
+    <!-- menu -->
+    <string name="tool_bar_item_menu_clients">Créer un client</string>
+    <string name="tool_bar_item_menu_commandes">Créer une commande</string>
+    <string name="tool_bar_item_menu_envoi_données">Envoyer les données</string>
+    <string name="tool_bar_item_menu_synchro_donnees">Recharger les données</string>
+
+    <!-- ========================================================= -->
+    <!--  Page de recherche d'un client (Création commande)        -->
+    <!-- ========================================================= -->
+
+    <!-- Recherche du client -->
+    <string name="titre_recherche_client">Recherche du client</string>
 </resources>
