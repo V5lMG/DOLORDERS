@@ -1,4 +1,4 @@
-package fr.dolorders.controller;
+package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.view.MenuItem;
@@ -128,19 +128,19 @@ public abstract class ToolbarMereActivite extends AppCompatActivity implements N
         String pageName = "";
 
         if (id == R.id.nav_clients) {
-            // targetActivity = (nom de la classe avec l'extention .class); // TODO
+            targetActivity = ClientActivite.class;
             pageName = "Créer un client";
         }
         else if (id == R.id.nav_commandes) {
-            targetActivity = OrderFormActivity.class;
+            targetActivity = CommandeActivite.class;
             pageName = "Créer une commande";
         }
-        else if (id == R.id.nav_envoi_données) {
-            // targetActivity = (nom de la classe avec l'extention .class); // TODO
+        else if (id == R.id.nav_envoi_donnees) {
+            targetActivity = DonneeAEnvoyerActivite.class;
             pageName = "Envoyer les données";
         }
-        else if (id == R.id.nav_synchro_données) {
-            // targetActivity = (nom de la classe avec l'extention .class); // TODO
+        else if (id == R.id.nav_synchro_donnees) {
+            //targetActivity = DonneeASynchroActivite.class; FIXME pas d'activité mais un Toast
             pageName = "Recharger les données";
         }
 
