@@ -86,6 +86,25 @@
     <string name="tool_bar_item_menu_envoi_données">Envoyer les données</string>
     <string name="tool_bar_item_menu_synchro_donnees">Recharger les données</string>
 
+    <string name="tool_bar_section_synchronisation">Synchronisation</string>
+
+
+
+    <string name="toolbar_utilisateur_demo">Rodrigo</string>
+    <string name="menu_clients">Clients</string>
+    <string name="menu_commandes">Commandes</string>
+    <string name="menu_section_synchro">Synchronisation</string>
+    <string name="menu_envoi_donnees">Envoyer les données</string>
+    <string name="menu_synchro_donnees">Recharger les données</string>
+    <string name="action_deconnexion">Se déconnecter</string>
+
+    <string name="desc_menu_hamburger">Ouvrir le menu</string>
+    <string name="desc_statut_wifi">État de la connexion</string>
+    <string name="desc_logo">Logo entreprise</string>
+    <string name="desc_logo_page">Icône de la page</string>
+    <string name="desc_fleche_user">Menu utilisateur</string>
+
+
     <!-- ========================================================= -->
     <!--  Page de recherche d'un client (Création commande)        -->
     <!-- ========================================================= -->

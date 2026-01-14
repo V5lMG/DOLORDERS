@@ -1,4 +1,4 @@
-package fr.dolorders.utilitaires;
+package fr.dolorders.utilitaire;
 
 import android.content.Context;
 import android.net.ConnectivityManager;

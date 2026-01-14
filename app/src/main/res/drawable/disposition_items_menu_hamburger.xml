@@ -5,5 +5,6 @@
     android:insetTop="@dimen/nav_marge_verticale_boutons"
     android:insetBottom="@dimen/nav_marge_verticale_boutons">
     <shape android:shape="rectangle">
-        <solid android:color="@color/bleu_clair_menu_hamburger"/> <corners android:radius="@dimen/nav_arrondissement_coin_btn"/> </shape>
+        <solid android:color="@color/bleu_clair_menu_hamburger"/> <corners android:radius="@dimen/nav_arrondissement_coin_btn"/>
+    </shape>
 </inset>

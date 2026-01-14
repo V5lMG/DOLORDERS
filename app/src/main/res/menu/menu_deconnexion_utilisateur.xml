@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+
     <item
         android:id="@+id/action_deconnexion"
-        android:title="@string/tool_bar_action_se_deconnecter" />
+        android:icon="@android:drawable/ic_lock_power_off"
+        android:title="@string/action_deconnexion" />
+
 </menu>
