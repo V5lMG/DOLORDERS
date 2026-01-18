@@ -5,7 +5,6 @@
 package fr.dolorders.controleur;
 
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 
 import fr.dolorders.R;
 
@@ -14,12 +13,16 @@ import fr.dolorders.R;
  *
  * @author  Valentin MUNIER-GENIE
  */
-public class ClientActivite extends AppCompatActivity {
+public class ClientActivite extends BaseActivity {
+
+    @Override
+    protected int getLayoutContenu() {
+        return R.layout.ajout_client_contenu; // nouveau layout content
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.ajout_client);
-
+        configurerEntete(R.string.menu_clients, R.mipmap.ic_account_circle, true); // TODO
     }
 }

@@ -52,7 +52,7 @@
     <string name="creation_client_label_ville">Ville</string>
     <string name="creation_client_label_code_postal">Code Postal</string>
     <string name="creation_client_label_telephone">Téléphone</string>
-    <string name="creation_client_label_mail">E-Mail</string>
+    <string name="creation_client_label_mail">E-mail</string>
 
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
@@ -91,9 +91,10 @@
 
 
     <string name="toolbar_utilisateur_demo">Rodrigo</string>
-    <string name="menu_clients">Clients</string>
+    <string name="menu_clients">Création Client</string>
     <string name="menu_commandes">Commandes</string>
     <string name="menu_section_synchro">Synchronisation</string>
+    <string name="menu_section_action">Actions</string>
     <string name="menu_envoi_donnees">Envoyer les données</string>
     <string name="menu_synchro_donnees">Recharger les données</string>
     <string name="action_deconnexion">Se déconnecter</string>
@@ -111,5 +112,16 @@
 
     <!-- Recherche du client -->
     <string name="titre_recherche_client">Recherche du client</string>
+
+
+    <!-- ========================================================= -->
+    <!--  Page de queue pour les données non synchro               -->
+    <!-- ========================================================= -->
+
+    <string name="queue_message_vide">Aucun client en attente\nde synchronisation.</string>
+    <string name="queue_btn_synchroniser">Synchroniser les clients</string>
+
+    <string name="queue_commande_vide">Aucune commande en attente\nde synchronisation.</string>
+    <string name="queue_btn_synchroniser_cmd">Synchroniser les commandes</string>
 
 </resources>

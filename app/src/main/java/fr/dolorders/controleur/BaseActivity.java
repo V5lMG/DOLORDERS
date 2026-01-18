@@ -15,6 +15,7 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
@@ -35,6 +36,15 @@ public abstract class BaseActivity extends AppCompatActivity implements Navigati
     protected TextView widgetTitrePage;
     protected LinearLayout widgetMenuUtilisateur;
 
+    // Éléments du Header Bas (Standard)
+    protected View containerHeaderBas;
+    protected View containerTitreStandard;
+
+    // Éléments du Header Bas (Onglets Synchro)
+    protected View containerOngletsSynchro;
+    protected TextView btnOngletClients;
+    protected TextView btnOngletCommandes;
+
     @LayoutRes
     protected abstract int getLayoutContenu(); // layout spécifique (sans header/footer/drawer)
 
@@ -53,68 +63,159 @@ public abstract class BaseActivity extends AppCompatActivity implements Navigati
         container.addView(contenu);
     }
 
-    protected void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader) {
+    // TODO SharedPreferences pour le nom utilisateur connecte
+    // TODO le réseau
+    /**
+     * Configure l'entête de la page.
+     *
+     * @param titrePage Le titre (R.string.x) ou 0
+     * @param idIcone L'icône (R.drawable.x) ou 0
+     * @param afficherBasHeader true pour afficher la ligne du bas, false pour la cacher
+     * @param actionClients (Optionnel) Action au clic sur l'onglet Clients.
+     * @param actionCommandes (Optionnel) Action au clic sur l'onglet Commandes.
+     */
+    protected void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader,
+                                    @Nullable View.OnClickListener actionClients,
+                                    @Nullable View.OnClickListener actionCommandes) {
+
+        // --- 1. Binding des vues communes ---
         widgetTiroir = findViewById(R.id.drawer_layout);
         widgetMenu = findViewById(R.id.nav_view);
-
         widgetIconeMenu = findViewById(R.id.menu_hamburger);
         widgetLogoEntreprise = findViewById(R.id.logo_entreprise);
         widgetIconeStatutWifi = findViewById(R.id.statut_wifi);
         widgetNomUtilisateurCo = findViewById(R.id.utilisateur_connecte);
         widgetMenuUtilisateur = findViewById(R.id.container_user_dropdown);
 
-        // --- Partie basse du header (bloc complet recommandé)
-        View headerBas = findViewById(R.id.header_bas);
+        // --- 2. Binding des vues Header Bas ---
+        containerHeaderBas = findViewById(R.id.header_bas);
+        containerTitreStandard = findViewById(R.id.container_titre_standard);
         widgetIconePage = findViewById(R.id.page_logo);
         widgetTitrePage = findViewById(R.id.page_titre);
 
-        // Affichage / masquage
-        if (headerBas != null) {
-            headerBas.setVisibility(afficherBasHeader ? View.VISIBLE : View.GONE);
-        } else {
-            // fallback si tu n'as pas encore créé header_bas
-            if (widgetIconePage != null) widgetIconePage.setVisibility(afficherBasHeader ? View.VISIBLE : View.GONE);
-            if (widgetTitrePage != null) widgetTitrePage.setVisibility(afficherBasHeader ? View.VISIBLE : View.GONE);
+        containerOngletsSynchro = findViewById(R.id.container_onglets_synchro);
+        btnOngletClients = findViewById(R.id.btn_onglet_clients);
+        btnOngletCommandes = findViewById(R.id.btn_onglet_commandes);
+
+        // --- 3. Gestion de l'affichage global du bas ---
+        if (containerHeaderBas != null) {
+            containerHeaderBas.setVisibility(afficherBasHeader ? View.VISIBLE : View.GONE);
         }
 
-        // Si on affiche la partie basse, on la configure
+        // SI ON CACHE LE BAS, ON S'ARRÊTE LÀ POUR LE BAS (Pas de crash sur les IDs 0)
         if (afficherBasHeader) {
-            if (widgetTitrePage != null) widgetTitrePage.setText(titrePage);
-            if (widgetIconePage != null) widgetIconePage.setImageResource(idIcone);
+
+            // --- 4. Choix du mode : Standard ou Onglets ? ---
+            boolean modeOnglets = (actionClients != null && actionCommandes != null);
+
+            if (modeOnglets) {
+                // MODE ONGLETS ACTIF
+                if (containerTitreStandard != null) containerTitreStandard.setVisibility(View.GONE);
+                if (containerOngletsSynchro != null) containerOngletsSynchro.setVisibility(View.VISIBLE);
+
+                // Configuration des clics
+                if (btnOngletClients != null) {
+                    btnOngletClients.setOnClickListener(v -> {
+                        majStyleOnglets(true); // Visuel
+                        actionClients.onClick(v);   // Logique
+                    });
+                }
+
+                if (btnOngletCommandes != null) {
+                    btnOngletCommandes.setOnClickListener(v -> {
+                        majStyleOnglets(false); // Visuel
+                        actionCommandes.onClick(v);   // Logique
+                    });
+                }
+
+                // Par défaut, on sélectionne Clients
+                majStyleOnglets(true);
+
+            } else {
+                // MODE STANDARD (Titre + Logo)
+                if (containerOngletsSynchro != null) containerOngletsSynchro.setVisibility(View.GONE);
+                if (containerTitreStandard != null) containerTitreStandard.setVisibility(View.VISIBLE);
+
+                // SÉCURITÉ : On ne set le texte/image que si l'ID est valide (différent de 0)
+                if (widgetTitrePage != null && titrePage != 0) {
+                    widgetTitrePage.setText(titrePage);
+                }
+
+                if (widgetIconePage != null && idIcone != 0) {
+                    widgetIconePage.setImageResource(idIcone);
+                }
+            }
         }
 
-        // User
-        widgetNomUtilisateurCo.setText(R.string.toolbar_utilisateur_demo); // TODO SharedPreferences
+        // --- 5. Reste de la configuration (User, Wifi, Drawer) ---
+        if (widgetNomUtilisateurCo != null) {
+            widgetNomUtilisateurCo.setText(R.string.toolbar_utilisateur_demo);
+        }
 
-        // Dropdown user
-        widgetMenuUtilisateur.setOnClickListener(v -> {
-            PopupMenu popup = new PopupMenu(this, widgetMenuUtilisateur);
-            popup.getMenuInflater().inflate(R.menu.menu_deconnexion_utilisateur, popup.getMenu());
-
-            popup.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == R.id.action_deconnexion) {
-                    Toast.makeText(this, "Déconnexion...", Toast.LENGTH_SHORT).show();
-                    return true;
-                }
-                return false;
+        if (widgetMenuUtilisateur != null) {
+            widgetMenuUtilisateur.setOnClickListener(v -> {
+                PopupMenu popup = new PopupMenu(this, widgetMenuUtilisateur);
+                popup.getMenuInflater().inflate(R.menu.menu_deconnexion_utilisateur, popup.getMenu());
+                popup.setOnMenuItemClickListener(item -> {
+                    if (item.getItemId() == R.id.action_deconnexion) {
+                        Toast.makeText(this, "Déconnexion...", Toast.LENGTH_SHORT).show();
+                        return true;
+                    }
+                    return false;
+                });
+                popup.show();
             });
+        }
 
-            popup.setForceShowIcon(true); // au cas ou
-            popup.show();
-        });
-
-        // Réseau TODO le modifier en temps réel
         boolean estConnecte = UtilitaireReseau.estConnecte(this);
-        widgetIconeStatutWifi.setImageResource(estConnecte
-                ? R.mipmap.ic_wifi_on
-                : R.mipmap.ic_wifi_off
-        );
+        if (widgetIconeStatutWifi != null) {
+            widgetIconeStatutWifi.setImageResource(estConnecte ? R.mipmap.ic_wifi_on : R.mipmap.ic_wifi_off);
+        }
 
-        // Menu drawer
-        widgetIconeMenu.setOnClickListener(v -> widgetTiroir.openDrawer(GravityCompat.START));
+        if (widgetIconeMenu != null) {
+            widgetIconeMenu.setOnClickListener(v -> widgetTiroir.openDrawer(GravityCompat.START));
+        }
 
         if (widgetMenu != null) {
             widgetMenu.setNavigationItemSelectedListener(this);
+        }
+    }
+
+    /**
+     * Surcharge pour le cas standard (Juste un titre et une icône).
+     * Redirige vers la méthode principale avec null pour les actions.
+     */
+    protected void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader) {
+        // On appelle la version complète en mettant 'null' pour les listeners
+        configurerEntete(titrePage, idIcone, afficherBasHeader, null, null);
+    }
+
+    /**
+     * Change le style des boutons pour montrer lequel est actif.
+     * @param isClientsActif true si on est sur l'onglet Clients
+     */
+    private void majStyleOnglets(boolean isClientsActif) {
+        if (btnOngletClients == null || btnOngletCommandes == null) return;
+
+        int couleurBlanc = ContextCompat.getColor(this, R.color.white);
+        int couleurBleu = ContextCompat.getColor(this, R.color.primary_blue);
+
+        if (isClientsActif) {
+            // Client Actif (Fond Blanc, Texte Bleu)
+            btnOngletClients.setBackgroundResource(R.drawable.bg_onglet_actif);
+            btnOngletClients.setTextColor(couleurBleu);
+
+            // Commande Inactif (Fond Bleu/Transparent, Texte Blanc)
+            btnOngletCommandes.setBackgroundResource(R.drawable.bg_onglet_inactif);
+            btnOngletCommandes.setTextColor(couleurBlanc);
+        } else {
+            // Client Inactif
+            btnOngletClients.setBackgroundResource(R.drawable.bg_onglet_inactif);
+            btnOngletClients.setTextColor(couleurBlanc);
+
+            // Commande Actif
+            btnOngletCommandes.setBackgroundResource(R.drawable.bg_onglet_actif);
+            btnOngletCommandes.setTextColor(couleurBleu);
         }
     }
 
