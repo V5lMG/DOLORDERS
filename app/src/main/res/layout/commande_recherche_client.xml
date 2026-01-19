@@ -15,7 +15,7 @@
 
         <include
             android:id="@+id/toolbar_include"
-            layout="@layout/toolbar"
+            layout="@layout/barre_outil"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="parent"
@@ -38,6 +38,6 @@
         app:itemIconSize="@dimen/nav_taille_icone"
         app:itemTextAppearance="@style/StyleTexteMenu"
         app:itemBackground="@drawable/disposition_items_menu_hamburger"
-        app:menu="@menu/menu_hamburger" />
+        app:menu="@menu/menu_principal" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

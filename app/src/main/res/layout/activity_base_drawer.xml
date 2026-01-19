@@ -16,7 +16,7 @@
         <!-- HEADER commun -->
         <include
             android:id="@+id/entete_recherche"
-            layout="@layout/toolbar"
+            layout="@layout/barre_outil"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
@@ -56,6 +56,6 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:menu="@menu/menu_hamburger"/>
+        app:menu="@menu/menu_principal"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

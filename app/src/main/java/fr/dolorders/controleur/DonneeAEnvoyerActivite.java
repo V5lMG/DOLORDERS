@@ -12,7 +12,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import fr.dolorders.R;
  * DonneeAEnvoyerActivite gère l'affichage des files d'attente (Clients et Commandes)
  * avant synchronisation avec Dolibarr.
  */
-public class DonneeAEnvoyerActivite extends BaseActivity {
+public class DonneeAEnvoyerActivite extends BaseActivite {
 
     // --- Vues pour les CLIENTS ---
     private RecyclerView recyclerClients;
@@ -41,7 +40,7 @@ public class DonneeAEnvoyerActivite extends BaseActivity {
 
     @Override
     protected int getLayoutContenu() {
-        return R.layout.commande_data_queue_contenu;
+        return R.layout.donnee_stockee_commande;
     }
 
     @Override
@@ -202,7 +201,7 @@ public class DonneeAEnvoyerActivite extends BaseActivity {
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_client_queue, parent, false);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_client, parent, false);
             return new Holder(v);
         }
 
@@ -241,7 +240,7 @@ public class DonneeAEnvoyerActivite extends BaseActivity {
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             // Note: assurez-vous que item_commande_queue.xml existe bien (ou item_order_queue)
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_commande_queue, parent, false);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_commande, parent, false);
             return new Holder(v);
         }
 

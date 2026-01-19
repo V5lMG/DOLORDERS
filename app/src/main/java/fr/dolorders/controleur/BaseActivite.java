@@ -24,7 +24,7 @@ import com.google.android.material.navigation.NavigationView;
 import fr.dolorders.R;
 import fr.dolorders.utilitaire.UtilitaireReseau;
 
-public abstract class BaseActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
+public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     protected DrawerLayout widgetTiroir;
     protected NavigationView widgetMenu;

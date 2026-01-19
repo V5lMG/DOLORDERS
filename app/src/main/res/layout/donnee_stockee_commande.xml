@@ -34,7 +34,7 @@
         android:clipToPadding="false"
         android:visibility="gone"
         tools:visibility="gone"
-        tools:listitem="@layout/item_commande_queue"
+        tools:listitem="@layout/item_commande"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bouton_synchroniser_commandes"
         app:layout_constraintStart_toStartOf="parent"

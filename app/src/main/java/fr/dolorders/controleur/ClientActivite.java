@@ -13,11 +13,11 @@ import fr.dolorders.R;
  *
  * @author  Valentin MUNIER-GENIE
  */
-public class ClientActivite extends BaseActivity {
+public class ClientActivite extends BaseActivite {
 
     @Override
     protected int getLayoutContenu() {
-        return R.layout.ajout_client_contenu; // nouveau layout content
+        return R.layout.client_creation; // nouveau layout content
     }
 
     @Override

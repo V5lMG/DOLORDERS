@@ -7,11 +7,11 @@ import android.widget.Toast;
 
 import fr.dolorders.R;
 
-public class AccueilActivite extends BaseActivity {
+public class AccueilActivite extends BaseActivite {
 
     @Override
     protected int getLayoutContenu() {
-        return R.layout.accueil_contenu; // nouveau layout (contenu uniquement)
+        return R.layout.accueil; // nouveau layout (contenu uniquement)
     }
 
     @Override

@@ -34,7 +34,7 @@
         android:clipToPadding="false"
         android:visibility="gone"
         tools:visibility="gone"
-        tools:listitem="@layout/item_client_queue"
+        tools:listitem="@layout/item_client"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bouton_synchroniser"
         app:layout_constraintStart_toStartOf="parent"

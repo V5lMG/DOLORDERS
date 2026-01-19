@@ -3,11 +3,11 @@ package fr.dolorders.controleur;
 import android.os.Bundle;
 import fr.dolorders.R;
 
-public class CommandeActivite extends BaseActivity {
+public class CommandeActivite extends BaseActivite {
 
     @Override
     protected int getLayoutContenu() {
-        return R.layout.liste_client_pour_commande_contenu; // nouveau layout content
+        return R.layout.commande_selection_client; // nouveau layout content
     }
 
     @Override
