@@ -1,11 +1,12 @@
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/gris_clair"
     android:id="@+id/connexion"
-    android:gravity="center">
+    android:gravity="center"
+    tools:context=".controller.PortailConnexionActivite">
 
     <LinearLayout
         android:layout_width="1200dp"
@@ -63,7 +64,7 @@
                         <ImageView
                             android:layout_width="@dimen/moyenne_marge"
                             android:layout_height="@dimen/moyenne_marge"
-                            android:src="@drawable/icone_user"
+                            android:src="@drawable/ic_user"
                             android:contentDescription="Icône Identifiant"
                             android:layout_gravity="center_vertical" />
 
@@ -84,7 +85,7 @@
                         <ImageView
                             android:layout_width="@dimen/moyenne_marge"
                             android:layout_height="@dimen/moyenne_marge"
-                            android:src="@drawable/icone_lock"
+                            android:src="@drawable/ic_lock"
                             android:contentDescription="Icône Mot de passe"
                             android:layout_gravity="center_vertical" />
 
@@ -104,7 +105,7 @@
                         <ImageView
                             android:layout_width="@dimen/moyenne_marge"
                             android:layout_height="@dimen/moyenne_marge"
-                            android:src="@drawable/icone_link"
+                            android:src="@drawable/ic_link"
                             android:contentDescription="Icône URL API"
                             android:layout_gravity="center_vertical" />
 
@@ -117,6 +118,7 @@
                     </TableRow>
 
                     <!-- BOUTON -->
+                    <!-- TODO : y'a pas l'action -->
                     <TableRow android:gravity="center">
                         <Button
                             android:id="@+id/btnConnexion"
@@ -125,10 +127,11 @@
                             android:layout_height="wrap_content"
                             android:text="@string/btnConnexion"
                             android:textSize="@dimen/grande_police"
-                            android:backgroundTint="@color/bleu_roi"
                             android:textColor="@color/blanc"
+                            android:backgroundTint="@color/bleu_roi"
                             android:paddingTop="@dimen/tres_petite_marge"
-                            android:paddingBottom="@dimen/tres_petite_marge" />
+                            android:paddingBottom="@dimen/tres_petite_marge"
+                            android:onClick="connecterUtilisateur"/>
                     </TableRow>
 
                 </TableLayout>
