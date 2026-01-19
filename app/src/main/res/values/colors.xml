@@ -1,7 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="noir">#000000</color>
-    <color name="blanc">#FFFFFF</color>
+    <!-- ========================================================= -->
+    <!--  Couleurs principales                                     -->
+    <!-- ========================================================= -->
+    <color name="noir">#FF000000</color>
+    <color name="blanc">#FFFFFFFF</color>
+
+    <!-- ========================================================= -->
+    <!--  Charte graphique Dolibarr                                -->
+    <!-- ========================================================= -->
+    <color name="bleu_fonce_dolibarr">#24364C</color>
+
+    <!-- ========================================================= -->
+    <!--  Boutons                                                  -->
+    <!-- ========================================================= -->
+    <color name="bleu_clair_menu_hamburger">#A8C5CB</color>
+
+    <!-- ========================================================= -->
+    <!--  Fonds                                                     -->
+    <!-- ========================================================= -->
+    <color name="beige_fond_ecran">#F5F5F5</color>
+
+    <!-- ========================================================= -->
+    <!--  Textes                                                   -->
+    <!-- ========================================================= -->
+    <color name="gris_texte">#888888</color>
+
+
+<!--    TODO enlever-->
+    <color name="primary_blue">#24364C</color>
+    <color name="primary_dark">#1B2838</color>
+    <color name="primary_ripple">#58799C</color>
+    <color name="background_screen">#F5F7FA</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="welcome_box">#E9ECEF</color>
+    <color name="text_primary">#212529</color>
+    <color name="text_secondary">#4B5563</color>
+    <color name="text_input">#212529</color>
+    <color name="text_footer">#ADB5BD</color>
+    <color name="white">#FFFFFF</color>
+    <color name="border_light">#D9DEE5</color>
     <color name="gris_clair">#F0F0F0</color>
     <color name="bleu_roi">#18334A</color>
 </resources>
