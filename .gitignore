@@ -64,3 +64,4 @@ google-services.json
 # === Misc ===
 *.orig
 *.rej
+/.idea/
