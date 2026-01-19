@@ -7,7 +7,7 @@
     android:background="@color/gris_clair"
     android:id="@+id/connexion"
     android:gravity="center"
-    tools:context=".controller.PortailConnexionActivite">
+    tools:context=".controleur.PortailConnexionActivite">
 
     <LinearLayout
         android:layout_width="1200dp"
@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/petite_marge"
                 android:layout_span="2"
-                app:cardCornerRadius="@dimen/moyenne_marge"
+                app:cardCornerRadius="4dp"
                 app:cardElevation="12dp">
 
                 <TableLayout
@@ -110,31 +110,31 @@
                             android:contentDescription="Icône URL API"
                             android:layout_gravity="center_vertical" />
 
-                        <Spinner
-                            android:id="@+id/spinnerApiUrl"
+                        <AutoCompleteTextView
+                            android:id="@+id/autoCompleteApiUrl"
                             android:layout_height="wrap_content"
+                            android:layout_width="match_parent"
+                            android:hint="URL de l'API ou choisir..."
+                            android:inputType="textUri"
                             android:minHeight="@dimen/grande_marge"
                             android:textSize="@dimen/grande_police"
-                            android:hint="@string/motDePasse" />
+                            android:completionThreshold="0" />
                     </TableRow>
 
                     <!-- BOUTON -->
-                    <!-- TODO : y'a pas l'action -->
                     <TableRow android:gravity="center">
                         <Button
-                            android:id="@+id/btnConnexion"
+                            android:id="@+id/btn_login"
+                            style="@style/Widget.Dol.PrimaryButton"
                             android:layout_span="2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/btnConnexion"
+                            android:text="@string/login_btn_connexion"
                             android:textSize="@dimen/grande_police"
-                            android:textColor="@color/blanc"
-                            android:backgroundTint="@color/bleu_roi"
+                            android:onClick="onClickConnexionUtilisateur"
                             android:paddingTop="@dimen/tres_petite_marge"
-                            android:paddingBottom="@dimen/tres_petite_marge"
-                            android:onClick="connecterUtilisateur"/>
+                            android:paddingBottom="@dimen/tres_petite_marge" />
                     </TableRow>
-
                 </TableLayout>
             </androidx.cardview.widget.CardView>
         </TableRow>

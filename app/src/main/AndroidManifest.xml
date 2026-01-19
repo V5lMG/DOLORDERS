@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- permission servant à interroger le système Android -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
@@ -16,13 +17,17 @@
         android:theme="@style/Theme.DolOrders">
 
         <activity
-            android:name=".controleur.AccueilActivite"
+            android:name=".controleur.PortailConnexionActivite"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".controleur.AccueilActivite"
+            android:exported="false" />
 
         <activity
             android:name=".controleur.ClientActivite"
