@@ -1,43 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.drawerlayout.widget.DrawerLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/drawer_layout"
+    android:id="@+id/scroll_contenu"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".controller.OrderFormActivity">
+    android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
+        android:id="@+id/conteneur_contenu"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/beige_fond_ecran">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <include
-            android:id="@+id/toolbar_include"
-            layout="@layout/barre_outil"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
+            android:hint="@string/commande_recherche_client_label_id"
+            android:layout_marginBottom="15dp">
 
-        <!-- TODO contenu de la page -->
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_id"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
-        android:layout_width="@dimen/nav_largeur_tiroir"
-        android:layout_height="match_parent"
-        android:layout_gravity="start"
-        android:background="@color/bleu_fonce_dolibarr"
-        app:itemTextColor="@color/noir"
-        app:itemIconTint="@color/noir"
-        app:itemHorizontalPadding="@dimen/nav_padding_horizontal_btn"
-        app:itemVerticalPadding="@dimen/nav_padding_horizontal_btn"
-        app:itemIconSize="@dimen/nav_taille_icone"
-        app:itemTextAppearance="@style/StyleTexteMenu"
-        app:itemBackground="@drawable/disposition_items_menu_hamburger"
-        app:menu="@menu/menu_principal" />
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/commande_recherche_client_label_nom"
+            android:layout_marginBottom="15dp">
 
-</androidx.drawerlayout.widget.DrawerLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_nom"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/commande_recherche_client_label_adresse"
+            android:layout_marginBottom="15dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_adresse"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPostalAddress"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/commande_recherche_client_label_cp"
+            android:layout_marginBottom="15dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_cp"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/commande_recherche_client_label_ville"
+            android:layout_marginBottom="15dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_ville"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapWords"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/commande_recherche_client_label_tel"
+            android:layout_marginBottom="15dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/saisie_recherche_tel"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bouton_filtrer_client"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/commande_recherche_client_bouton_filtrer"
+            android:onClick="rechercherClients"
+            app:icon="@android:drawable/ic_menu_search"/>
+
+    </LinearLayout>
+
+</ScrollView>

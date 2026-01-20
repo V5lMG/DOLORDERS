@@ -29,7 +29,11 @@
             android:exported="false" />
 
         <activity
-            android:name=".controleur.CommandeActivite"
+            android:name=".controleur.RechercheClientActivite"
+            android:exported="false" />
+
+        <activity
+            android:name=".controleur.ChoixClientActivite"
             android:exported="false" />
 
         <activity

@@ -59,19 +59,24 @@
 
 
     <!--====================== ====================== ======================-->
-    <!--====================== Page de recherche d'une commande ============-->
+    <!--====================== Pages de création d'une commande  ===========-->
     <!--====================== ====================== ======================-->
-    <string name="rech_commande_titre">Recherche du client</string>
-    <string name="rech_commande_instruction">Veuillez rechercher le client souhaité :</string>
 
-    <string name="rech_commande_label_id">ID Client</string>
-    <string name="rech_commande_label_nom">Nom</string>
-    <string name="rech_commande_label_adresse">Adresse</string>
-    <string name="rech_commande_label_cp">Code Postal</string>
-    <string name="rech_commande_label_ville">Ville</string>
-    <string name="rech_commande_label_tel">Téléphone</string>
+    <!-- commande_recherche_client -->
+    <string name="commande_recherche_client_titre">Recherche du client</string>
+    <string name="commande_recherche_client_instruction">Veuillez rechercher le client souhaité :</string>
 
-    <string name="rech_commande_btn_filtrer">Filtrer les clients</string>
+    <string name="commande_recherche_client_label_id">ID Client</string>
+    <string name="commande_recherche_client_label_nom">Nom</string>
+    <string name="commande_recherche_client_label_adresse">Adresse</string>
+    <string name="commande_recherche_client_label_cp">Code Postal</string>
+    <string name="commande_recherche_client_label_ville">Ville</string>
+    <string name="commande_recherche_client_label_tel">Téléphone</string>
+
+    <string name="commande_recherche_client_bouton_filtrer">Filtrer les clients</string>
+
+    <!-- commande_choix_client -->
+    <string name="commande_choix_client_titre">Sélection du client</string>
 
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->

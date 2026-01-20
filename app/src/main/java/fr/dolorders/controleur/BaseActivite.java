@@ -230,7 +230,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
             targetActivity = ClientActivite.class;
             pageName = "Créer un client";
         } else if (id == R.id.nav_commandes) {
-            targetActivity = CommandeActivite.class;
+            targetActivity = RechercheClientActivite.class;
             pageName = "Créer une commande";
         } else if (id == R.id.nav_envoi_donnees) {
             targetActivity = DonneeAEnvoyerActivite.class;

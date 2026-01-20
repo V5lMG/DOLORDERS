@@ -25,7 +25,7 @@ public class AccueilActivite extends BaseActivite {
     }
 
     public void onClickCreerCommande(View v) {
-        startActivity(new Intent(this, CommandeActivite.class));
+        startActivity(new Intent(this, RechercheClientActivite.class));
     }
 
     public void onClickEnvoyerDonnees(View v) {

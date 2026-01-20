@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Client.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.objet;
 
 /**
  * Client représente l'entité métier correspondant à un client dans
