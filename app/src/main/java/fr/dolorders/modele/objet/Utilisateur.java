@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Utilisateur.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.objet;
 
 /**
  * Utilisateur représente l'utilisateur de l'application DolOrders.

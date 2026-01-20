@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Api.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.objet;
 
 /**
  * Api est la classe responsable de la communication entre l'application DolOrders

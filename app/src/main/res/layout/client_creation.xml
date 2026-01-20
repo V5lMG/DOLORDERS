@@ -66,7 +66,10 @@
                     android:id="@+id/champ_nom_client"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Adresse -->
@@ -81,7 +84,10 @@
                     android:id="@+id/champ_adresse"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="150"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Ville -->
@@ -96,7 +102,10 @@
                     android:id="@+id/champ_ville"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Code Postal -->
@@ -111,7 +120,12 @@
                     android:id="@+id/champ_code_postal"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="5"
+                    android:digits="0123456789"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Téléphone -->
@@ -126,7 +140,12 @@
                     android:id="@+id/champ_telephone"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="phone"
+                    android:maxLength="10"
+                    android:digits="0123456789"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Mail -->
@@ -141,7 +160,11 @@
                     android:id="@+id/champ_mail"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress"
+                    android:maxLength="150"
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"/>
             </com.google.android.material.textfield.TextInputLayout>
 
 
