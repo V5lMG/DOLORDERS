@@ -131,4 +131,13 @@ public class PortailConnexionActivite extends AppCompatActivity {
             }
         });
     }
+
+    /**
+     * Méthode visible uniquement pour les tests.
+     * Permet de remplacer la vraie API par un Mock (fausse API).
+     */
+    @androidx.annotation.VisibleForTesting
+    public void setApi(Api api) {
+        this.monApi = api;
+    }
 }

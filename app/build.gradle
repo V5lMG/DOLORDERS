@@ -47,9 +47,11 @@ dependencies {
     implementation libs.security.crypto
     testImplementation libs.junit
     testImplementation libs.mockito.core
+    androidTestImplementation libs.mockito.android
     testImplementation libs.json
     testImplementation libs.robolectric
     testImplementation libs.test.core
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.espresso.intents
 }
