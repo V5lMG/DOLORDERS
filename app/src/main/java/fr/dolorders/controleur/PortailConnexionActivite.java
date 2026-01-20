@@ -5,32 +5,32 @@
 package fr.dolorders.controleur;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.util.Log;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKeys;
 
-// Import pour connection API
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
-import com.android.volley.toolbox.Volley;
-
-import org.json.JSONException;
-import org.json.JSONObject;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.Api;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 
 /**
  * PortailConnexionActivite est l'activité responsable de l'affichage et de la gestion
@@ -49,30 +49,22 @@ import fr.dolorders.R;
  *     <li>Afficher les messages d'erreur en cas d'échec</li>
  * </ul>
  *
- * @author TODO
+ * @author THIERRY Erwan
  */
 public class PortailConnexionActivite extends AppCompatActivity {
-
-    // TODO : Ajouter méthodes pour gérer la connexion et la validation des saisies
 
     private EditText inputIdentifiant;
     private EditText inputPassword;
     private AutoCompleteTextView autoCompleteApiUrl;
     private TextView aideTexte;
-
     private String urlChoisie;
+    private Api monApi;
 
-    // TODO : Ne pas faire ça comme ça
-    /** URL API Dolibarr */
-    private static final String URL_DOLIBARR = "https://dolorders.fr/htdocs/api/index.php/";
-
-    // Exemple de liste d'URLs
-    private static final String[] URL_SUGGESTIONS = new String[] {
-            "https://api.entreprise-production.fr",
-            "https://api.entreprise-test.fr",
-            "http://192.168.1.50/api",
-            "https://dolorders.fr/htdocs/api/index.php/"
-    };
+    // Constantes pour les SharedPreferences
+    private static final String PREFS_NAME = "DolOrdersPrefs";
+    private static final String KEY_URL_LIST = "url_list";
+    private static final String SECURE_PREFS_NAME = "SecureTokens";
+    private static final String KEY_TOKEN = "api_token";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -85,6 +77,9 @@ public class PortailConnexionActivite extends AppCompatActivity {
         autoCompleteApiUrl = findViewById(R.id.autoCompleteApiUrl);
         aideTexte = findViewById(R.id.aideTexte);
 
+        // Initialisation de l'objet API
+        monApi = new Api(this);
+
         /* Pour page d'aide */
         aideTexte.setClickable(true);
         aideTexte.setFocusable(true);
@@ -94,17 +89,70 @@ public class PortailConnexionActivite extends AppCompatActivity {
         );
         /* Fin pour page d'aide */
 
-        // Création de l'adaptateur avec la liste d'URLs
+        // --- ÉTAPE 1 : Charger la liste des URL au démarrage ---
+        chargerListeUrls();
+    }
+
+    /**
+     * Étape 1 : Charge les URL depuis les SharedPreferences ou utilise les défauts
+     */
+    private void chargerListeUrls() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        // On récupère le Set ou une liste par défaut si vide
+        Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, new HashSet<>());
+
+        List<String> listeUrls = new ArrayList<>(setUrls);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, URL_SUGGESTIONS);
+                android.R.layout.simple_dropdown_item_1line, listeUrls);
 
         autoCompleteApiUrl.setAdapter(adapter);
-
-        // Optionnel : Afficher la liste dès que l'utilisateur clique sur le champ
         autoCompleteApiUrl.setOnTouchListener((v, event) -> {
             autoCompleteApiUrl.showDropDown();
             return false;
         });
+    }
+
+    /**
+     * Étape 2 : Ajoute une nouvelle URL à la liste persistante
+     */
+    private void sauvegarderNouvelleUrl(String nouvelleUrl) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, new HashSet<>());
+
+        // On crée une copie pour pouvoir la modifier (le Set retourné par getStringSet est immuable)
+        Set<String> nouveauSet = new HashSet<>(setUrls);
+
+        if (!nouveauSet.contains(nouvelleUrl)) {
+            nouveauSet.add(nouvelleUrl);
+            // Optionnel : Limiter la taille ici si besoin plus tard
+            prefs.edit().putStringSet(KEY_URL_LIST, nouveauSet).apply();
+
+            // On rafraîchit l'adaptateur visuellement
+            chargerListeUrls();
+        }
+    }
+
+    /**
+     * Étape 3 : Stockage chiffré du token
+     */
+    private void stockerTokenChiffre(String token) {
+        try {
+            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
+
+            SharedPreferences securePrefs = EncryptedSharedPreferences.create(
+                    SECURE_PREFS_NAME,
+                    masterKeyAlias,
+                    this,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+
+            securePrefs.edit().putString(KEY_TOKEN, token).apply();
+            Log.d("SECURITY", "Token stocké de manière chiffrée.");
+
+        } catch (GeneralSecurityException | IOException e) {
+            Log.e("SECURITY_ERROR", "Impossible de stocker le token : " + e.getMessage());
+        }
     }
 
     /**
@@ -148,48 +196,24 @@ public class PortailConnexionActivite extends AppCompatActivity {
 
         Toast.makeText(this, "Connexion en cours...", Toast.LENGTH_SHORT).show();
 
-        // Création de la requête Volley en GET
-        JsonObjectRequest requeteVolley = new JsonObjectRequest(Request.Method.GET, urlComplete, null,
-                new Response.Listener<JSONObject>(){
-                    @Override
-                    public void onResponse(JSONObject reponse) {
-                        try {
-                            // On vérifie si l'objet "success" existe dans le JSON reçu
-                            if (reponse.has("success")) {
-                                JSONObject successObject = reponse.getJSONObject("success");
+        monApi.login(urlComplete, new Api.ApiCallback() {
+            @Override
+            public void onSuccess(String token, String message) {
+                // Log.d("LOGIN", "Token reçu : " + token);
 
-                                int code = successObject.getInt("code");
-                                String token = successObject.getString("token");
-                                String message = successObject.getString("message");
+                sauvegarderNouvelleUrl(urlChoisie);
 
-                                if (code == 200 && !token.isEmpty()) {
-                                    // AUTHENTIFICATION RÉUSSIE
-                                    Log.d("API_SUCCESS", "Token: " + token);
-                                    onLoginSuccess();
-                                } else {
-                                    onLoginError();
-                                }
-                            } else {
-                                onLoginError();
-                            }
-                        } catch (JSONException e) {
-                            Log.e("JSON_ERROR", e.getMessage());
-                            onLoginError();
-                        }
-                    }
-                },
-                new Response.ErrorListener(){
-                    @Override
-                    public void onErrorResponse(VolleyError error){
-                        Log.e("VOLLEY_ERROR", error.toString());
-                        onLoginError();
-                    }
-                });
+                stockerTokenChiffre(token);
 
-        // Envoi de la requête
-        RequestQueue queue = Volley.newRequestQueue(this);
-        queue.add(requeteVolley);
+                onLoginSuccess();
+            }
 
+            @Override
+            public void onError(String errorMessage) {
+                // Log.e("LOGIN_ERROR", errorMessage);
+                onLoginError();
+            }
+        });
     }
 
     /**
@@ -209,5 +233,10 @@ public class PortailConnexionActivite extends AppCompatActivity {
     private void onLoginError() {
         Toast.makeText(this, "Erreur de connexion !!" +
                 "\nVeuillez vérifier vos informations", Toast.LENGTH_LONG).show();
+    }
+
+    // Permet d'injecter une API Mockée pour les tests unitaires
+    public void setApiForTesting(Api api) {
+        this.monApi = api;
     }
 }
