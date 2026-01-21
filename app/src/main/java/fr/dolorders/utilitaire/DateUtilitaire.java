@@ -4,9 +4,8 @@
  */
 package fr.dolorders.utilitaire;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * Utilitaire de gestion des dates.
@@ -17,8 +16,8 @@ import java.util.Locale;
  */
 public final class DateUtilitaire {
 
-    /** Format de date/heure utilisé par Dolibarr. */
-    private static final String FORMAT_DOL_DATETIME = "yyyy-MM-dd HH:mm:ss";
+    /** Formatteur thread-safe pour le format Dolibarr (yyyy-MM-dd HH:mm:ss). */
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      * Constructeur privé pour empêcher l'instanciation.
@@ -27,33 +26,23 @@ public final class DateUtilitaire {
     }
 
     /**
-     * Retourne la date et l'heure actuelles.
-     * La date est formatée selon le format
-     * "yyyy-MM-dd HH:mm:ss".
+     * Retourne la date et l'heure actuelles formatées.
+     * Utilise LocalDateTime pour récupérer l'instant présent
+     * et l'applique au formatteur défini.
      *
-     * @return date courante formatée
+     * @return date courante formatée (ex: 2025-12-04 14:30:00)
      */
     public static String getMaintenantDate() {
-        SimpleDateFormat sdf = new SimpleDateFormat(
-                FORMAT_DOL_DATETIME, Locale.ROOT
-        );
-        return sdf.format(new Date());
+        return LocalDateTime.now().format(FORMATTER);
     }
 
     /**
      * Retourne une date temporaire par défaut.
-     * Cette date correspond au
-     * 01/01/1001 00:00:00 et est utilisée
-     * comme valeur neutre ou non définie.
+     * Cette date est fixée au 01/01/1001 00:00:00.
      *
      * @return date temporaire formatée
      */
     public static String getDateTemporaire() {
-        SimpleDateFormat sdf = new SimpleDateFormat(
-                FORMAT_DOL_DATETIME, Locale.ROOT
-        );
-        return sdf.format(
-                new Date(-30610224000000L)
-        );
+        return "1001-01-01 00:00:00";
     }
 }

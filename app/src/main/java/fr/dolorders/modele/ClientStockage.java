@@ -13,7 +13,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.FichierInterneUtilitaire;
+import fr.dolorders.utilitaire.FichierUtilitaire;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
@@ -87,7 +87,7 @@ public class ClientStockage {
     public void ajouterDansLocal(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
         locaux.put(JsonUtilitaire.ObjetToJsonObject(client));
-        FichierInterneUtilitaire.ecrireFichier(
+        FichierUtilitaire.ecrireFichier(
                 context, fichierLocal, locaux.toString()
         );
     }
@@ -101,7 +101,7 @@ public class ClientStockage {
      * @throws JSONException JSON invalide
      */
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
-        String contenu = FichierInterneUtilitaire.lireFichier(
+        String contenu = FichierUtilitaire.lireFichier(
                 context, nomFichier
         );
         return JsonUtilitaire.ObjetToJsonArray(contenu);

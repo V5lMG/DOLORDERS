@@ -1,6 +1,6 @@
 /*
  * Pas de copyright ni de droit d'auteur           04/12/2025
- * FichierInterneUtilitaire.java
+ * FichierUtilitaire.java
  */
 package fr.dolorders.utilitaire;
 
@@ -19,12 +19,12 @@ import java.io.InputStreamReader;
  * - lecture d'un fichier interne en String
  * - écriture d'un contenu dans un fichier interne
  */
-public final class FichierInterneUtilitaire {
+public final class FichierUtilitaire {
 
     /**
      * Constructeur privé pour empêcher l'instanciation.
      */
-    private FichierInterneUtilitaire() {
+    private FichierUtilitaire() {
     }
 
     /**
