@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * ClientActivite.java
+ */
 package fr.dolorders.controleur;
 
 import android.os.Bundle;
@@ -17,28 +21,69 @@ import fr.dolorders.modele.ClientStockage;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
+/**
+ * Activité de création d’un client.
+ * Cette activité permet de saisir les informations d’un client,
+ * de valider les champs (obligatoiresbet formats), puis
+ * d’enregistrer le client dans le stockage local si celui-ci
+ * n’existe pas déjà.
+ * Un bandeau d’information est utilisé pour afficher les messages
+ * globaux (succès/erreur).
+ * Les erreurs de saisie sont affichées directement
+ * sur les champs via setError().
+ *
+ * @author Valentin Munier-Génie
+ */
 public class ClientActivite extends BaseActivite {
 
+    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
     private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
+
+    /** Nom du fichier contenant les clients importés (référence). */
     private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
+    /** Texte affiché dans le bandeau d’information. */
     private TextView texteBandeau;
+
+    /** Conteneur du bandeau d’information (succès/erreur). */
     private ConstraintLayout bandeauInfo;
 
+    /** Champ de saisie : nom du client. */
     private TextInputEditText champNom;
+
+    /** Champ de saisie : adresse du client. */
     private TextInputEditText champAdresse;
+
+    /** Champ de saisie : ville du client. */
     private TextInputEditText champVille;
+
+    /** Champ de saisie : code postal du client. */
     private TextInputEditText champCodePostal;
+
+    /** Champ de saisie : téléphone du client. */
     private TextInputEditText champTelephone;
+
+    /** Champ de saisie : e-mail du client. */
     private TextInputEditText champMail;
 
+    /** Service de stockage des clients (local + importé). */
     private ClientStockage clientStockage;
 
+    /**
+     * Retourne le layout principal de l’écran de création client.
+     *
+     * @return identifiant du layout
+     */
     @Override
     protected int getLayoutContenu() {
         return R.layout.client_creation;
     }
 
+    /**
+     * Initialise l’activité : entête, vues, services et état initial du bandeau.
+     *
+     * @param savedInstanceState état sauvegardé
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -48,6 +93,9 @@ public class ClientActivite extends BaseActivite {
         masquerBandeau();
     }
 
+    /**
+     * Initialise les vues (champs + bandeau) à partir du layout.
+     */
     private void initialiserVues() {
         champNom = findViewById(R.id.champ_nom_client);
         champAdresse = findViewById(R.id.champ_adresse);
@@ -60,10 +108,22 @@ public class ClientActivite extends BaseActivite {
         texteBandeau = findViewById(R.id.texte_bandeau_info);
     }
 
+    /**
+     * Initialise les services utilisés par l’activité.
+     */
     private void initialiserServices() {
         clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
     }
 
+    /**
+     * Action de sauvegarde déclenchée par le bouton de validation.
+     * Réinitialisation du bandeau et des erreurs
+     * Construction du client depuis les champs
+     * Validation des champs obligatoires et formats
+     * Vérification doublon puis sauvegarde si nécessaire
+     *
+     * @param bouton vue déclenchant l’action (non utilisé)
+     */
     public void enregistrerClient(View bouton) {
         masquerBandeau();
         effacerErreursChamps();
@@ -92,6 +152,11 @@ public class ClientActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Construit un objet Client à partir des valeurs présentes dans le formulaire.
+     *
+     * @return client construit depuis les champs
+     */
     private Client construireClientDepuisFormulaire() {
         Client client = new Client();
 
@@ -110,6 +175,13 @@ public class ClientActivite extends BaseActivite {
         return client;
     }
 
+    /**
+     * Valide les champs obligatoires et place les erreurs sur les champs concernés.
+     * Nom, adresse, ville obligatoires
+     * Code postal obligatoire et composé de 5 chiffres
+     * @param client client à valider
+     * @return true si tous les champs obligatoires sont valides, sinon false
+     */
     private boolean validerChampsObligatoires(Client client) {
         boolean ok = true;
 
@@ -139,6 +211,13 @@ public class ClientActivite extends BaseActivite {
         return ok;
     }
 
+    /**
+     * Valide les formats du téléphone et de l’e-mail
+     * et place les erreurs sur les champs concernés.
+     *
+     * @param client client à valider
+     * @return true si les formats sont valides, sinon false
+     */
     private boolean validerFormats(Client client) {
         boolean ok = true;
 
@@ -157,24 +236,40 @@ public class ClientActivite extends BaseActivite {
         return ok;
     }
 
+    /**
+     * Affiche un bandeau de succès.
+     *
+     * @param message message à afficher
+     */
     private void afficherSuccesGlobal(String message) {
         bandeauInfo.setBackgroundResource(R.drawable.bg_bandeau_succes);
         texteBandeau.setText(message);
         bandeauInfo.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Affiche un bandeau d’erreur.
+     *
+     * @param message message à afficher
+     */
     private void afficherErreurGlobal(String message) {
         bandeauInfo.setBackgroundResource(R.drawable.bg_bandeau_erreur);
         texteBandeau.setText(message);
         bandeauInfo.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Masque le bandeau d’information si celui-ci est initialisé.
+     */
     private void masquerBandeau() {
         if (bandeauInfo != null) {
             bandeauInfo.setVisibility(View.GONE);
         }
     }
 
+    /**
+     * Supprime toutes les erreurs affichées sur les champs du formulaire.
+     */
     private void effacerErreursChamps() {
         champNom.setError(null);
         champAdresse.setError(null);
@@ -184,6 +279,12 @@ public class ClientActivite extends BaseActivite {
         champMail.setError(null);
     }
 
+    /**
+     * Lit le texte d’un champ de saisie.
+     *
+     * @param editText champ à lire
+     * @return texte saisi ou chaîne vide si null
+     */
     private String lire(TextInputEditText editText) {
         if (editText.getText() == null) {
             return "";
@@ -191,6 +292,12 @@ public class ClientActivite extends BaseActivite {
         return editText.getText().toString();
     }
 
+    /**
+     * Convertit un code d’erreur téléphone en message utilisateur.
+     *
+     * @param code code retourné par Client.validerTelephone()
+     * @return message associé
+     */
     private String messageErreurTelephone(String code) {
         String message = getString(R.string.erreur_telephone_invalide);
 
@@ -205,6 +312,12 @@ public class ClientActivite extends BaseActivite {
         return message;
     }
 
+    /**
+     * Convertit un code d’erreur e-mail en message utilisateur.
+     *
+     * @param code code retourné par Client.validerEmail()
+     * @return message associé
+     */
     private String messageErreurMail(String code) {
         String message = getString(R.string.erreur_mail_invalide);
 

@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * ClientStockage.java
+ */
 package fr.dolorders.modele;
 
 import android.content.Context;
@@ -12,21 +16,57 @@ import fr.dolorders.modele.objet.Client;
 import fr.dolorders.utilitaire.FichierInterneUtilitaire;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
+/**
+ * Stockage des clients sur fichiers internes.
+ * Gère :
+ * - lecture des fichiers local et importé
+ * - détection de doublon (nom + mail)
+ * - ajout d'un client dans le fichier local
+ *
+ * @author Valentin Munier-Génie
+ */
 public class ClientStockage {
 
+    /** Clé JSON pour le nom du client. */
     private static final String CLE_JSON_NOM = "nom_client";
+
+    /** Clé JSON pour le mail du client. */
     private static final String CLE_JSON_MAIL = "email";
 
+    /** Contexte Android pour l'accès aux fichiers. */
     private final Context context;
+
+    /** Nom du fichier des clients locaux. */
     private final String fichierLocal;
+
+    /** Nom du fichier des clients importés. */
     private final String fichierImporte;
 
-    public ClientStockage(Context context, String fichierLocal, String fichierImporte) {
+    /**
+     * Construit le service de stockage.
+     *
+     * @param context contexte Android
+     * @param fichierLocal nom du fichier local
+     * @param fichierImporte nom du fichier importé
+     */
+    public ClientStockage(Context context, String fichierLocal,
+                          String fichierImporte) {
         this.context = context;
         this.fichierLocal = fichierLocal;
         this.fichierImporte = fichierImporte;
     }
 
+    /**
+     * Vérifie si un client est déjà présent.
+     * Un client est considéré comme identique si :
+     * - nom identique
+     * - mail identique
+     *
+     * @param client client à vérifier
+     * @return true si présent en local ou importé
+     * @throws IOException erreur de lecture fichier
+     * @throws JSONException erreur de parsing JSON
+     */
     public boolean clientExisteDeja(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
         JSONArray importes = chargerTableau(fichierImporte);
@@ -37,17 +77,47 @@ public class ClientStockage {
         return presentLocal || presentImporte;
     }
 
+    /**
+     * Ajoute un client dans le fichier local.
+     *
+     * @param client client à ajouter
+     * @throws IOException erreur d'écriture fichier
+     * @throws JSONException erreur de conversion JSON
+     */
     public void ajouterDansLocal(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
-        locaux.put(JsonUtilitaire.toJsonObject(client));
-        FichierInterneUtilitaire.ecrireFichier(context, fichierLocal, locaux.toString());
+        locaux.put(JsonUtilitaire.ObjetToJsonObject(client));
+        FichierInterneUtilitaire.ecrireFichier(
+                context, fichierLocal, locaux.toString()
+        );
     }
 
+    /**
+     * Charge un fichier et le convertit en JSONArray.
+     *
+     * @param nomFichier fichier à lire
+     * @return tableau JSON des clients
+     * @throws IOException erreur de lecture fichier
+     * @throws JSONException JSON invalide
+     */
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
-        String contenu = FichierInterneUtilitaire.lireFichier(context, nomFichier);
-        return JsonUtilitaire.toJsonArray(contenu);
+        String contenu = FichierInterneUtilitaire.lireFichier(
+                context, nomFichier
+        );
+        return JsonUtilitaire.ObjetToJsonArray(contenu);
     }
 
+    /**
+     * Indique si un tableau contient déjà le client.
+     * La comparaison est faite sur :
+     * - nom_client
+     * - email
+     *
+     * @param tableau tableau JSON à parcourir
+     * @param nouveau client recherché
+     * @return true si présent
+     * @throws JSONException accès JSON invalide
+     */
     private boolean contientClient(JSONArray tableau, Client nouveau) throws JSONException {
         String nomNouveau = nouveau.getNom();
         String mailNouveau = nouveau.getMail();
