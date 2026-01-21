@@ -27,6 +27,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import fr.dolorders.modele.objet.Utilisateur;
+
 /**
  * Gestionnaire centralisé des communications réseau avec l'ERP Dolibarr.
  * <p>

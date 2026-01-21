@@ -54,6 +54,35 @@
     <string name="creation_client_label_telephone">Téléphone</string>
     <string name="creation_client_label_mail">E-mail</string>
 
+    <!-- Message d'erreur -->
+    <string name="erreur_nom_obligatoire">Le nom est obligatoire</string>
+    <string name="erreur_adresse_obligatoire">L’adresse est obligatoire</string>
+    <string name="erreur_ville_obligatoire">La ville est obligatoire</string>
+
+
+    <string name="erreur_code_postal_obligatoire">Le code postal est obligatoire</string>
+    <string name="erreur_code_postal_5_chiffres">Le code postal doit contenir exactement 5 chiffres (ex : 31000)</string>
+
+    <string name="erreur_telephone_invalide">Numéro de téléphone invalide</string>
+    <string name="erreur_telephone_obligatoire">Le numéro de téléphone est obligatoire</string>
+    <string name="erreur_telephone_10_chiffres">Le téléphone doit contenir 10 chiffres (ex : 0612345678)</string>
+    <string name="erreur_telephone_commence_par_0">Le téléphone doit commencer par 0</string>
+
+    <string name="erreur_mail_invalide">Adresse e-mail invalide</string>
+    <string name="erreur_mail_obligatoire">L’adresse e-mail est obligatoire</string>
+    <string name="erreur_mail_sans_arobase">L’adresse e-mail doit contenir un @</string>
+    <string name="erreur_mail_arobase_position">L’arobase (@) est mal placée dans l’adresse e-mail</string>
+    <string name="erreur_mail_domaine_invalide">Le domaine de l’e-mail est invalide (ex : exemple@domaine.fr)</string>
+    <string name="erreur_mail_format">Format d’e-mail invalide (ex : exemple@domaine.fr)</string>
+
+    <string name="erreur_formulaire">Veuillez corriger les erreurs du formulaire</string>
+    <string name="erreur_sauvegarde">Erreur lors de l’enregistrement du client</string>
+    <string name="erreur_client_deja_existant">Ce client existe déjà</string>
+
+    <string name="info_placeholder">Information</string>
+    <string name="client_ajoute_succes">Client ajouté avec succès : %1$s</string>
+    <string name="client_enregistre">Client enregistré avec succès</string>
+
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
 

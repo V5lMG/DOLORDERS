@@ -29,7 +29,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
-
     testOptions {
         unitTests {
             returnDefaultValues = true
@@ -38,6 +37,7 @@ android {
 }
 
 dependencies {
+    implementation libs.gson
     implementation libs.core
     implementation libs.appcompat
     implementation libs.material
@@ -45,6 +45,7 @@ dependencies {
     implementation libs.constraintlayout
     implementation libs.volley
     implementation libs.security.crypto
+    implementation libs.espresso.intents
     testImplementation libs.junit
     testImplementation libs.mockito.core
     androidTestImplementation libs.mockito.android

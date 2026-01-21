@@ -34,7 +34,7 @@ Thumbs.db
 *.ap_
 *.aab
 
-# === Keystore (⚠ à garder privé absolument) ===
+# === Keystore (à garder privé absolument) ===
 *.jks
 *.keystore
 
