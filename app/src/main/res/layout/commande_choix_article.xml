@@ -1,6 +1,210 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:padding="15dp">
+
+    <TextView
+        android:id="@+id/txt_titre_page"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="15dp"
+        android:text="Recherchez un article, sélectionnez-le et définissez la quantité :"
+        android:textSize="20sp"
+        android:textColor="@color/noir"
+        android:fontFamily="sans-serif-medium"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <LinearLayout
+        android:id="@+id/zone_filtres"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp"
+        android:background="@color/blanc"
+        android:padding="10dp"
+        app:layout_constraintTop_toBottomOf="@id/txt_titre_page"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Désignation : "
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
+
+        <EditText
+            android:id="@+id/input_recherche_article"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Ex: Coca-cola..."
+            android:inputType="text"/>
+
+        <ImageButton
+            android:id="@+id/btn_lancer_recherche"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_loupe"
+            app:tint="@color/noir"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_header_tableau"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:background="@color/header_background"
+        android:orientation="horizontal"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
+        app:layout_constraintTop_toBottomOf="@id/zone_filtres"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="Libellé Article"
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Prix Unitaire (€)"
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.5"
+            android:gravity="center"
+            android:text="Choix"
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/listview_articles"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:divider="@android:color/darker_gray"
+        android:dividerHeight="1dp"
+        android:listSelector="@android:color/transparent"
+        app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
+        app:layout_constraintBottom_toTopOf="@id/zone_details_prix"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <LinearLayout
+        android:id="@+id/zone_details_prix"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="#EEEEEE"
+        app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ajout article :"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="@color/noir"
+            android:layout_marginBottom="5dp"/>
+
+        <TextView
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="Quantité"
+            android:textColor="@color/noir"/>
+        <EditText
+            android:id="@+id/input_quantite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:text="1"
+            android:background="@android:drawable/edit_text"/>
+
+        <TextView
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="Prix unitaire :"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/noir" />
+
+        <EditText
+            android:id="@+id/input_prix_unitaire"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:background="#D3D3D3"
+            android:textColor="@color/gris_texte"
+            android:padding="5dp"/>
+
+        <TextView
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:text="Prix total :"
+            android:layout_marginTop="5dp"
+            android:textColor="@color/noir"/>
+
+        <EditText
+            android:id="@+id/input_prix_total"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:background="#D3D3D3"
+            android:textStyle="bold"
+            android:textColor="@color/noir"
+            android:padding="5dp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_boutons_bas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingTop="5dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_retour"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:onClick="retourEtapePrecedente"
+            android:text="Retour" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_ajouter_article"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:layout_width="0dp"
+            android:layout_height="60dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:onClick="ajouterArticleAuPanier"
+            android:text="Ajouter l'article" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

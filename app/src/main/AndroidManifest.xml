@@ -37,6 +37,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".controleur.ChoixArticleActivite"
+            android:exported="false" />
+
+        <activity
             android:name=".controleur.DonneeAEnvoyerActivite"
             android:exported="false" />
     </application>

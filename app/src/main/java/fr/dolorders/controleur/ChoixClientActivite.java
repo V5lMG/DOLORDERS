@@ -1,6 +1,7 @@
 package fr.dolorders.controleur;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -20,15 +21,14 @@ import java.util.List;
 
 import fr.dolorders.R;
 
-// NOTE : On n'importe pas fr.dolorders.modele.Client pour l'instant
-// car on utilise la classe interne définie tout en bas.
+/**
+ * TODO faire doc (@author...)
+ */
 
 public class ChoixClientActivite extends BaseActivite {
 
     private ListView listView;
     private ArrayAdapter<Client> adapter;
-
-    // Mémorise la ligne sélectionnée (-1 = aucune sélection)
     private int selectedPosition = -1;
 
     @Override
@@ -39,19 +39,19 @@ public class ChoixClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.commande_recherche_client_titre, R.mipmap.ic_caddie,true);
+        configurerEntete(R.string.commande_choix_client_titre, R.mipmap.ic_caddie,true);
 
         listView = findViewById(R.id.listview_clients);
 
-        // --- 1. Création des données de test (Mock) ---
+        // Création des données de test (Mock)
         List<Client> mockClients = new ArrayList<>();
-        mockClients.add(new Client("01", "Jacques", "12 Rue de la Paix", "11111", "Bordeaux", "0601010101"));
+        mockClients.add(new Client("01927", "La petit roulhoute du 12", "11 Rue du Maréchal Leclerc de hautecloque", "11111", "Bordeaux", "0601010101"));
         mockClients.add(new Client("02", "Julien", "Av. des Lilas", "22222", "Bayonne", "0602020202"));
         mockClients.add(new Client("03", "Marie", "Bd du Nord", "33333", "Pau", "0603030303"));
         mockClients.add(new Client("04", "Paul", "Impasse Sud", "44444", "Tarbes", "0604040404"));
         mockClients.add(new Client("05", "Sophie", "Place Centrale", "55555", "Agen", "0605050505"));
 
-        // --- 2. Configuration de l'ArrayAdapter ---
+        // TODO explication du fonctionnement de l'adapter
         adapter = new ArrayAdapter<Client>(this, R.layout.item_client_recherche, mockClients) {
             @NonNull
             @Override
@@ -61,76 +61,74 @@ public class ChoixClientActivite extends BaseActivite {
                     convertView = getLayoutInflater().inflate(R.layout.item_client_recherche, parent, false);
                 }
 
-                // Récupération du client pour cette ligne
                 Client client = getItem(position);
 
                 // Liaison des champs (Binding)
-                TextView txtId = convertView.findViewById(R.id.col_id);
                 TextView txtNom = convertView.findViewById(R.id.col_nom);
                 TextView txtAdresse = convertView.findViewById(R.id.col_adresse);
-                TextView txtCp = convertView.findViewById(R.id.col_cp);
                 TextView txtVille = convertView.findViewById(R.id.col_ville);
-                TextView txtTel = convertView.findViewById(R.id.col_tel);
                 RadioButton radio = convertView.findViewById(R.id.radio_selection);
 
                 // Remplissage avec les données
                 if (client != null) {
-                    txtId.setText(client.getId());
                     txtNom.setText(client.getNom());
                     txtAdresse.setText(client.getAdresse());
-                    txtCp.setText(client.getCp());
                     txtVille.setText(client.getVille());
-                    txtTel.setText(client.getTel());
                 }
 
-                // --- GESTION DE LA SELECTION ---
-                // Si l'index de cette ligne correspond à ce qu'on a cliqué
+                // GESTION DE LA SELECTION
                 if (position == selectedPosition) {
                     radio.setChecked(true);
-                    convertView.setBackgroundColor(Color.parseColor("#E8F5E9")); // Vert clair
+                    // SI SÉLECTIONNÉ : On met le bouton en VERT
+                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
                 } else {
                     radio.setChecked(false);
-                    convertView.setBackgroundColor(Color.WHITE); // Blanc normal
+                    // SINON : On met le bouton en NOIR
+                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.noir)));
                 }
+
+                convertView.setBackgroundColor(getResources().getColor(R.color.background_screen));
 
                 return convertView;
             }
         };
 
-        // --- 3. Branchement ---
+        // Branchement
         listView.setAdapter(adapter);
 
-        // --- 4. Gestion du Clic sur une ligne ---
+        // Gestion du Clic sur une ligne
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            selectedPosition = position; // On mémorise la nouvelle position
-            adapter.notifyDataSetChanged(); // On redessine la liste pour mettre à jour les couleurs
+            selectedPosition = position;
+            adapter.notifyDataSetChanged();
         });
     }
 
-    // --- Gestion du clic "Retour" ---
+    // TODO javadoc
     public void retourEtapePrecedente(View v) {
         finish();
     }
 
     // --- Gestion du clic "Valider" ---
-//    public void validerClientSelectionne(View v) {
-//        if (selectedPosition == -1) {
-//            Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
-//        } else {
-//            // On récupère l'objet sélectionné
-//            Client clientChoisi = adapter.getItem(selectedPosition);
-//
-//            // Juste pour confirmer
-//            Toast.makeText(this, "Client choisi : " + clientChoisi.getNom(), Toast.LENGTH_SHORT).show();
-//
-//            Intent intent = new Intent(this, ChoixClientActivite.class);
-//            startActivity(intent);
-//        }
-//    }
+    public void validerClientSelectionne(View v) {
+        if (selectedPosition == -1) {
+            Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
+        } else {
+            // On simule la récupération du client (on l'utilisera plus tard pour la vraie commande)
+            // Client clientChoisi = adapter.getItem(selectedPosition);
+
+            // On lance la page des articles
+
+            // Confirmation de l'action
+            //Toast.makeText(this, "Client choisi : " + clientChoisi.getNom(), Toast.LENGTH_SHORT).show();
+
+            Intent intent = new Intent(this, ChoixArticleActivite.class);
+            startActivity(intent);
+        }
+    }
 
     // =========================================================================
     // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER MODELE
-    // A SUPPRIMER DEMAIN APRES LE MERGE
+    // A SUPPRIMER APRES LE MERGE
     // =========================================================================
     public static class Client {
         private String id;

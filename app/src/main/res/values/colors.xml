@@ -15,11 +15,13 @@
     <!--  Boutons                                                  -->
     <!-- ========================================================= -->
     <color name="bleu_clair_menu_hamburger">#A8C5CB</color>
+    <color name="commande_choix_client_vert_radio">#4CAF50</color>
 
     <!-- ========================================================= -->
     <!--  Fonds                                                     -->
     <!-- ========================================================= -->
-    <color name="beige_fond_ecran">#F5F5F5</color>
+    <color name="background_screen">#F5F7FA</color>
+    <color name="header_background">#E0E0E0</color>
 
     <!-- ========================================================= -->
     <!--  Textes                                                   -->
@@ -31,7 +33,6 @@
     <color name="primary_blue">#24364C</color>
     <color name="primary_dark">#1B2838</color>
     <color name="primary_ripple">#58799C</color>
-    <color name="background_screen">#F5F7FA</color>
     <color name="card_background">#FFFFFF</color>
     <color name="welcome_box">#E9ECEF</color>
     <color name="text_primary">#212529</color>

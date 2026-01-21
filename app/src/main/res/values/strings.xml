@@ -64,7 +64,7 @@
 
     <!-- commande_recherche_client -->
     <string name="commande_recherche_client_titre">Recherche du client</string>
-    <string name="commande_recherche_client_instruction">Veuillez rechercher le client souhaité :</string>
+    <string name="commande_recherche_client_instruction">Saisissez au moins un critère pour retrouver le compte client</string>
 
     <string name="commande_recherche_client_label_id">ID Client</string>
     <string name="commande_recherche_client_label_nom">Nom</string>
@@ -77,6 +77,18 @@
 
     <!-- commande_choix_client -->
     <string name="commande_choix_client_titre">Sélection du client</string>
+    <string name="commande_choix_client_instruction">Parmi les résultats ci-dessous, cochez le client concerné par la commande</string>
+
+    <string name="commande_choix_client_tab_id">ID</string>
+    <string name="commande_choix_client_tab_nom">Nom</string>
+    <string name="commande_choix_client_tab_adresse">Adresse</string>
+    <string name="commande_choix_client_tab_cp">Code Postal</string>
+    <string name="commande_choix_client_tab_ville">Ville</string>
+    <string name="commande_choix_client_tab_tel">Téléphone</string>
+    <string name="commande_choix_client_tab_choix">Choix</string>
+
+    <!-- commande_choix_article -->
+    <string name="commande_choix_article_titre">Choix de l'article</string>
 
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->
@@ -100,7 +112,7 @@
     <string name="menu_commandes">Commandes</string>
     <string name="menu_section_synchro">Synchronisation</string>
     <string name="menu_section_action">Actions</string>
-    <string name="menu_envoi_donnees">Envoyer les données</string>
+    <string name="menu_afficher_donnees">Envoyer les données</string>
     <string name="menu_synchro_donnees">Recharger les données</string>
     <string name="action_deconnexion">Se déconnecter</string>
 

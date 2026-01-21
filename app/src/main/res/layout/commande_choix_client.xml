@@ -7,12 +7,14 @@
 
     <TextView
         android:id="@+id/txt_titre_page"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Résultats de la recherche"
-        android:textSize="20sp"
+        android:text="@string/commande_choix_client_instruction"
+        android:textSize="18sp"
         android:textStyle="bold"
+        android:gravity="center_horizontal"
+        android:textColor="@color/noir"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -21,10 +23,13 @@
         android:id="@+id/layout_header_tableau"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
-        android:background="#DDDDDD"
+        android:layout_marginTop="30dp"
+        android:background="@color/header_background"
         android:orientation="horizontal"
-        android:padding="5dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/txt_titre_page">
@@ -32,61 +37,50 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="0.5"
-            android:text="ID"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="2"
+            android:paddingEnd="5dp"
+            android:gravity="center_vertical|start"
             android:text="Nom"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="2"
+            android:layout_weight="3"
+            android:paddingEnd="5dp"
+            android:gravity="center_vertical|start"
             android:text="Adresse"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="CP"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1.5"
+            android:paddingEnd="5dp"
+            android:gravity="center_vertical|start"
             android:text="Ville"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.5"
-            android:text="Tél."
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="0.5"
+            android:layout_weight="0.8"
             android:gravity="center"
             android:text="Choix"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="@color/noir"/>
     </LinearLayout>
 
     <ListView
         android:id="@+id/listview_clients"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="#FAFAFA"
         android:divider="@android:color/darker_gray"
         android:dividerHeight="1dp"
+        android:listSelector="@android:color/transparent"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

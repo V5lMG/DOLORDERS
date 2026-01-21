@@ -8,6 +8,9 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import fr.dolorders.R;
 
+/**
+ * TODO faire doc (@author...)
+ */
 public class RechercheClientActivite extends BaseActivite {
 
     private TextInputEditText champSaisieId;
