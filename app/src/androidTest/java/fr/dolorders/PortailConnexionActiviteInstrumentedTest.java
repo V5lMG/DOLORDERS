@@ -53,7 +53,7 @@ public class PortailConnexionActiviteInstrumentedTest {
             // On déclenche le succès !
             listener.onResultat(true, fakeUser, "Connexion Mockée OK");
             return null;
-        }).when(mockApi).login(anyString(), anyString(), anyString(), any());
+        }).when(mockApi).seConnecter(anyString(), anyString(), anyString(), any());
 
         // 4. On lance l'activité et on lui injecte notre fausse API
         scenario = ActivityScenario.launch(PortailConnexionActivite.class);

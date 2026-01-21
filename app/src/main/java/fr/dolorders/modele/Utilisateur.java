@@ -31,26 +31,22 @@ public class Utilisateur implements Serializable {
     // Constructeur depuis le JSON de l'API Dolibarr
     public Utilisateur(JSONObject json) {
         try {
-            this.id = json.optString("id", "0");
-            this.login = json.optString("login", "");
-            this.nom = json.optString("lastname", "");
+            this.id     = json.optString("id", "0");
+            this.login  = json.optString("login", "");
+            this.nom    = json.optString("lastname", "");
             this.prenom = json.optString("firstname", "");
-            this.email = json.optString("email", "");
-            this.admin = "1".equals(json.optString("admin", "0"));
+            this.email  = json.optString("email", "");
+            this.admin  = "1".equals(json.optString("admin", "0"));
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     // Getters
-    public String getNomComplet() {
-        return prenom + " " + nom;
-    }
-
     public String getId() { return id; }
     public String getLogin() { return login; }
-
     public String getPrenom() { return prenom; }
+    public String getNom() { return nom; }
     public String getEmail() { return email; }
     public boolean isAdmin() { return admin; }
 }

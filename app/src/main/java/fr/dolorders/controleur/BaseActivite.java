@@ -161,7 +161,15 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
         // --- 5. Reste de la configuration (User, Wifi, Drawer) ---
         if (widgetNomUtilisateurCo != null) {
-            widgetNomUtilisateurCo.setText(R.string.toolbar_utilisateur_demo);
+            Api api = Api.getInstance(this);
+            String prenom = api.getPrenomEnregistre();
+            String nom = api.getNomEnregistre();
+
+            if (!prenom.isEmpty() || !nom.isEmpty()) {
+                widgetNomUtilisateurCo.setText(prenom + " " + nom);
+            } else {
+                widgetNomUtilisateurCo.setText(R.string.toolbar_utilisateur_demo); // Valeur par défaut
+            }
         }
 
         if (widgetMenuUtilisateur != null) {
@@ -171,6 +179,17 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                 popup.setOnMenuItemClickListener(item -> {
                     if (item.getItemId() == R.id.action_deconnexion) {
                         Toast.makeText(this, "Déconnexion...", Toast.LENGTH_SHORT).show();
+
+                        Api.getInstance(this).seDeconnecter();
+
+                        // Redirection vers l'écran de connexion
+                        Intent intent = new Intent(this, PortailConnexionActivite.class);
+
+                        // IMPORTANT : On vide la pile d'activités pour empêcher le retour arrière
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+                        startActivity(intent);
+                        finish();
                         return true;
                     }
                     return false;
