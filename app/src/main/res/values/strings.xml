@@ -88,7 +88,7 @@
     <string name="commande_choix_client_tab_choix">Choix</string>
 
     <!-- commande_choix_article -->
-    <string name="commande_choix_article_titre">Choix de l'article</string>
+    <string name="commande_choix_article_titre">Choix de l\'article</string>
 
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->
@@ -112,7 +112,7 @@
     <string name="menu_commandes">Commandes</string>
     <string name="menu_section_synchro">Synchronisation</string>
     <string name="menu_section_action">Actions</string>
-    <string name="menu_afficher_donnees">Envoyer les données</string>
+    <string name="menu_envoi_donnees">Envoyer les données</string>
     <string name="menu_synchro_donnees">Recharger les données</string>
     <string name="action_deconnexion">Se déconnecter</string>
 

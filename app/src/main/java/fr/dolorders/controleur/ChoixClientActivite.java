@@ -43,7 +43,7 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView = findViewById(R.id.listview_clients);
 
-        // Création des données de test (Mock)
+        // Clients de test
         List<Client> mockClients = new ArrayList<>();
         mockClients.add(new Client("01927", "La petit roulhoute du 12", "11 Rue du Maréchal Leclerc de hautecloque", "11111", "Bordeaux", "0601010101"));
         mockClients.add(new Client("02", "Julien", "Av. des Lilas", "22222", "Bayonne", "0602020202"));
@@ -76,14 +76,12 @@ public class ChoixClientActivite extends BaseActivite {
                     txtVille.setText(client.getVille());
                 }
 
-                // GESTION DE LA SELECTION
+                // Gestion de la selection et de la couleur du radio
                 if (position == selectedPosition) {
                     radio.setChecked(true);
-                    // SI SÉLECTIONNÉ : On met le bouton en VERT
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
                 } else {
                     radio.setChecked(false);
-                    // SINON : On met le bouton en NOIR
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.noir)));
                 }
 
@@ -93,7 +91,6 @@ public class ChoixClientActivite extends BaseActivite {
             }
         };
 
-        // Branchement
         listView.setAdapter(adapter);
 
         // Gestion du Clic sur une ligne

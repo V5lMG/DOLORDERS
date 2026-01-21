@@ -43,16 +43,14 @@ public class ChoixArticleActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Titre de l'entête global (Header commun)
         configurerEntete(R.string.commande_choix_article_titre, R.mipmap.ic_caddie, true);
 
-        // Liaison des vues
         listView = findViewById(R.id.listview_articles);
         inputQuantite = findViewById(R.id.input_quantite);
         inputPrixUnitaire = findViewById(R.id.input_prix_unitaire);
         inputPrixTotal = findViewById(R.id.input_prix_total);
 
-        // --- 1. MOCK DATA (Articles de test) ---
+        // Articles de test
         List<Article> mockArticles = new ArrayList<>();
         mockArticles.add(new Article("0101", "Bière IPA (500L)", 15.00));
         mockArticles.add(new Article("0202", "Coca-Cola (25cl)", 4.00));
@@ -60,7 +58,7 @@ public class ChoixArticleActivite extends BaseActivite {
         mockArticles.add(new Article("0404", "Chips Nature", 2.00));
         mockArticles.add(new Article("0505", "Saucisson Sec", 8.90));
 
-        // --- 2. ADAPTER ---
+        // TODO explication du fonctionnement de l'adapter
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, mockArticles) {
             @NonNull
             @Override
@@ -81,7 +79,7 @@ public class ChoixArticleActivite extends BaseActivite {
                     txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", article.getPrix()));
                 }
 
-                // GESTION COULEUR RADIO
+                // Gestion de la selection et de la couleur du radio
                 if (position == selectedPosition) {
                     radio.setChecked(true);
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio))); // Vert
@@ -96,19 +94,18 @@ public class ChoixArticleActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
-        // --- 3. CLIC SUR UNE LIGNE (Mise à jour du prix) ---
+        // Gestion du Clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
 
-            // Mise à jour des champs en bas
             Article selected = mockArticles.get(position);
             inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", selected.getPrix()));
 
-            calculerTotal(); // On recalcule le total
+            calculerTotal();
         });
 
-        // --- 4. CHANGEMENT DE QUANTITE (Recalcul automatique) ---
+        // Changement de quantité de l'article (Recalcul du total)
         inputQuantite.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -121,25 +118,19 @@ public class ChoixArticleActivite extends BaseActivite {
         });
     }
 
-    // Méthode pour calculer Prix * Quantité
+    // TODO javadoc
     private void calculerTotal() {
         if (selectedPosition == -1) return; // Si pas d'article sélectionné, on fait rien
 
         try {
-            // 1. Récupérer le prix de l'article sélectionné
             Article article = adapter.getItem(selectedPosition);
             double prix = article.getPrix();
-
-            // 2. Récupérer la quantité saisie (si vide, on met 0)
             String qteStr = inputQuantite.getText().toString();
             int qte = qteStr.isEmpty() ? 0 : Integer.parseInt(qteStr);
 
-            // 3. Calcul
             double total = prix * qte;
 
-            // 4. Affichage
             inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
-
         } catch (Exception e) {
             inputPrixTotal.setText("0.00 €");
         }
