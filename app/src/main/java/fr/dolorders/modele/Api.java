@@ -6,6 +6,8 @@ package fr.dolorders.modele;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.util.Log;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKeys;
@@ -39,9 +41,13 @@ public class Api {
     private Context context;
     private RequestQueue queue;
 
+    private static Api instance;
+
     // Constantes déplacées ici pour alléger le contrôleur
     private static final String PREFS_NAME = "DolOrdersPrefs";
     private static final String KEY_URL_LIST = "url_list";
+    private static final String KEY_CURRENT_URL = "current_url"; // AJOUT : Pour savoir sur quelle URL on est connecté
+
     private static final String SECURE_PREFS_NAME = "SecureTokens";
     private static final String KEY_TOKEN = "api_token";
 
@@ -50,6 +56,18 @@ public class Api {
      */
     public interface ConnexionListener {
         void onResultat(boolean succes, Utilisateur utilisateur, String message);
+    }
+
+    public interface LogoListener {
+        void onLogoRecu(Bitmap bitmap); // On renvoie l'image décodée
+        void onError(String message);
+    }
+
+    public static synchronized Api getInstance(Context context) {
+        if (instance == null) {
+            instance = new Api(context);
+        }
+        return instance;
     }
 
     public Api(Context context) {
@@ -75,30 +93,30 @@ public class Api {
         Log.d("API", "Tentative de connexion à l'URL : " + urlComplete);
 
         JsonObjectRequest requeteVolley = new JsonObjectRequest(Request.Method.GET, urlComplete, null,
-            response -> {
-                try {
-                    if (response.has("success")) {
-                        JSONObject successObject = response.getJSONObject("success");
-                        int code = successObject.getInt("code");
-                        String token = successObject.getString("token");
-                        String message = successObject.getString("message");
+                response -> {
+                    try {
+                        if (response.has("success")) {
+                            JSONObject successObject = response.getJSONObject("success");
+                            int code = successObject.getInt("code");
+                            String token = successObject.getString("token");
+                            String message = successObject.getString("message");
 
-                        if (code == 200 && !token.isEmpty()) {
-                            // LOGIQUE MÉTIER DÉPLACÉE ICI
-                            sauvegarderNouvelleUrl(url);
-                            stockerTokenChiffre(token);
+                            if (code == 200 && !token.isEmpty()) {
+                                // LOGIQUE MÉTIER DÉPLACÉE ICI
+                                // On sauvegarde TOUT (Historique + URL Actuelle + Token)
+                                sauvegarderSession(url, token);
 
-                            recupererInfosUtilisateur(url, token, identifiant, listener);
+                                recupererInfosUtilisateur(url, token, identifiant, listener);
+                            } else {
+                                listener.onResultat(false, null, "Code d'erreur : " + code);
+                            }
                         } else {
-                            listener.onResultat(false, null, "Code d'erreur : " + code);
+                            listener.onResultat(false, null, "Format de réponse invalide");
                         }
-                    } else {
-                        listener.onResultat(false, null, "Format de réponse invalide");
+                    } catch (JSONException e) {
+                        listener.onResultat(false, null, "Erreur parsing Login");
                     }
-                } catch (JSONException e) {
-                    listener.onResultat(false, null, "Erreur parsing Login");
-                }
-            },
+                },
                 error -> listener.onResultat(false, null, "Erreur Réseau Login : " + error.getMessage())
         );
 
@@ -126,7 +144,7 @@ public class Api {
                             // Création de l'objet Java
                             Utilisateur user = new Utilisateur(userJson);
 
-                            Log.i("DOL_DEBUG", "API : Utilisateur trouvé -> " + user.toString());
+                            // Log.i("DOL_DEBUG", "API : Utilisateur trouvé -> " + user.toString());
 
                             // Succès !
                             listener.onResultat(true, user, "Connexion et récupération OK");
@@ -151,18 +169,109 @@ public class Api {
         queue.add(requeteUser);
     }
 
+    public void recupererLogoEntreprise(String baseUrl, String token, final LogoListener listener) {
+        // 1. D'abord on demande le nom du fichier
+        String urlSetup = baseUrl + "setup/company";
+
+        JsonObjectRequest requestSetup = new JsonObjectRequest(Request.Method.GET, urlSetup, null,
+                response -> {
+                    try {
+                        String logoFilename = response.optString("logo", null);
+                        if (logoFilename != null && !logoFilename.isEmpty()) {
+                            // 2. Si on a le nom, on lance le téléchargement du contenu
+                            telechargerContenuLogo(baseUrl, token, logoFilename, listener);
+                        } else {
+                            listener.onError("Aucun logo configuré");
+                        }
+                    } catch (Exception e) {
+                        listener.onError("Erreur parsing setup: " + e.getMessage());
+                    }
+                },
+                error -> listener.onError("Erreur réseau setup")
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("DOLAPIKEY", token);
+                return headers;
+            }
+        };
+        queue.add(requestSetup);
+    }
+
+    // Méthode privée pour télécharger et décoder l'image
+    private void telechargerContenuLogo(String baseUrl, String token, String filename, final LogoListener listener) {
+
+        String urlDownload = baseUrl + "documents/download"
+                + "?modulepart=mycompany"
+                + "&original_file=logos/" + filename
+                + "&DOLAPIKEY=" + token;
+
+        JsonObjectRequest requestDownload = new JsonObjectRequest(Request.Method.GET, urlDownload, null,
+                response -> {
+                    try {
+                        // C'est ici que la magie opère
+                        String contentBase64 = response.getString("content");
+
+                        // 1. On décode le Base64 en tableau d'octets (byte array)
+                        byte[] decodedString = android.util.Base64.decode(contentBase64, android.util.Base64.DEFAULT);
+
+                        // 2. On transforme les octets en Bitmap (Image)
+                        Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
+
+                        // 3. On renvoie l'image à l'activité
+                        if (decodedByte != null) {
+                            listener.onLogoRecu(decodedByte);
+                        } else {
+                            listener.onError("Impossible de décoder l'image");
+                        }
+
+                    } catch (Exception e) {
+                        Log.e("API", "Erreur décodage Base64", e);
+                        listener.onError("Erreur lecture image");
+                    }
+                },
+                error -> listener.onError("Erreur téléchargement image")
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("DOLAPIKEY", token);
+                return headers;
+            }
+        };
+        queue.add(requestDownload);
+    }
+
+    // --- GESTION DE LA SAUVEGARDE ET RECUPERATION ---
+
     /**
-     * Logique interne : Ajoute une nouvelle URL à la liste persistante
+     * Méthode centrale pour sauvegarder la session (URL + Token)
      */
-    private void sauvegarderNouvelleUrl(String nouvelleUrl) {
+    private void sauvegarderSession(String url, String token) {
+        sauvegarderUrlActuelle(url);
+        stockerTokenChiffre(token);
+    }
+
+    /**
+     * Logique interne : Sauvegarde l'URL actuelle et met à jour l'historique
+     */
+    private void sauvegarderUrlActuelle(String url) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+
+        // 1. Sauvegarder l'URL courante (celle utilisée pour les prochains appels)
+        editor.putString(KEY_CURRENT_URL, url);
+
+        // 2. Mise à jour de l'historique (Set)
         Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, new HashSet<>());
         Set<String> nouveauSet = new HashSet<>(setUrls);
-
-        if (!nouveauSet.contains(nouvelleUrl)) {
-            nouveauSet.add(nouvelleUrl);
-            prefs.edit().putStringSet(KEY_URL_LIST, nouveauSet).apply();
+        if (!nouveauSet.contains(url)) {
+            nouveauSet.add(url);
+            editor.putStringSet(KEY_URL_LIST, nouveauSet);
         }
+
+        editor.apply();
     }
 
     /**
@@ -182,6 +291,36 @@ public class Api {
             Log.d("SECURITY", "Token stocké par l'API.");
         } catch (GeneralSecurityException | IOException e) {
             Log.e("SECURITY_ERROR", "Impossible de stocker le token : " + e.getMessage());
+        }
+    }
+
+    // --- NOUVELLES METHODES PUBLIQUES POUR BASEACTIVITE ---
+
+    /**
+     * Récupère l'URL actuellement enregistrée
+     */
+    public String getUrlEnregistree() {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getString(KEY_CURRENT_URL, null);
+    }
+
+    /**
+     * Récupère le Token chiffré
+     */
+    public String getTokenEnregistre() {
+        try {
+            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
+            SharedPreferences securePrefs = EncryptedSharedPreferences.create(
+                    SECURE_PREFS_NAME,
+                    masterKeyAlias,
+                    context,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+            return securePrefs.getString(KEY_TOKEN, null);
+        } catch (GeneralSecurityException | IOException e) {
+            Log.e("SECURITY_ERROR", "Impossible de lire le token : " + e.getMessage());
+            return null;
         }
     }
 }

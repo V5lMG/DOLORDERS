@@ -2,6 +2,7 @@ package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -18,11 +19,14 @@ import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import android.graphics.Bitmap;
+import android.content.SharedPreferences;
 
 import com.google.android.material.navigation.NavigationView;
 
 import fr.dolorders.R;
 import fr.dolorders.utilitaire.UtilitaireReseau;
+import fr.dolorders.modele.Api;
 
 public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -65,6 +69,8 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
     // TODO SharedPreferences pour le nom utilisateur connecte
     // TODO le réseau
+
+
     /**
      * Configure l'entête de la page.
      *
@@ -83,6 +89,12 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         widgetMenu = findViewById(R.id.nav_view);
         widgetIconeMenu = findViewById(R.id.menu_hamburger);
         widgetLogoEntreprise = findViewById(R.id.logo_entreprise);
+
+        // --- AJOUT : Lancer le chargement du logo ---
+        if (UtilitaireReseau.estConnecte(this)) {
+            chargerLogoDolibarr();
+        }
+
         widgetIconeStatutWifi = findViewById(R.id.statut_wifi);
         widgetNomUtilisateurCo = findViewById(R.id.utilisateur_connecte);
         widgetMenuUtilisateur = findViewById(R.id.container_user_dropdown);
@@ -250,5 +262,35 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
         widgetTiroir.closeDrawer(GravityCompat.START);
         return true;
+    }
+
+    /**
+     * Charge le logo depuis l'API et met à jour l'ImageView.
+     */
+    private void chargerLogoDolibarr() {
+        // 1. On demande à l'API de nous donner les infos stockées
+        fr.dolorders.modele.Api api = fr.dolorders.modele.Api.getInstance(this);
+
+        String baseUrl = api.getUrlEnregistree();
+        String token = api.getTokenEnregistre();
+
+        if (baseUrl == null || token == null) return;
+
+        // 2. Appel à l'API
+        api.recupererLogoEntreprise(baseUrl, token, new fr.dolorders.modele.Api.LogoListener() {
+            @Override
+            public void onLogoRecu(android.graphics.Bitmap bitmap) {
+                runOnUiThread(() -> {
+                    if (widgetLogoEntreprise != null) {
+                        widgetLogoEntreprise.setImageBitmap(bitmap);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                // Gérer l'erreur
+            }
+        });
     }
 }

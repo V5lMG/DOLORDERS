@@ -6,12 +6,14 @@ package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
@@ -126,7 +128,7 @@ public class PortailConnexionActivite extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             } else {
-                Log.e("API", "Erreur lors de la connexion : " + message);
+                // Log.e("API", "Erreur lors de la connexion : " + message);
                 Toast.makeText(this, "Erreur : " + message, Toast.LENGTH_LONG).show();
             }
         });
