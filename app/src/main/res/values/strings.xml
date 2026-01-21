@@ -153,4 +153,14 @@
     <string name="queue_commande_vide">Aucune commande en attente\nde synchronisation.</string>
     <string name="queue_btn_synchroniser_cmd">Synchroniser les commandes</string>
 
+    <!--====================== ====================== ======================-->
+    <!--====================== Page de connexion      ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="txtBienvenue">Bienvenue\nsur l’application\nAndroid</string>
+    <string name="identifiant">Identifiant</string>
+    <string name="motDePasse">Mot de passe</string>
+    <string name="urlApi">URL API :</string>
+    <string name="login_btn_connexion">Se connecter</string>
+    <string name="aide">Besoin d\'aide ?</string>
+
 </resources>
