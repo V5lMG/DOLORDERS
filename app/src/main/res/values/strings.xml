@@ -5,6 +5,8 @@
     <string name="nom_app">DolOrders</string>
     <string name="page_aide">Besoin d\'aide ?</string>
 
+    <string name="btn_commun_retour">Retour</string>
+    <string name="btn_commun_valider">Valider</string>
 
 
     <!--====================== ====================== ======================-->
@@ -79,18 +81,33 @@
     <string name="commande_choix_client_titre">Sélection du client</string>
     <string name="commande_choix_client_instruction">Parmi les résultats ci-dessous, cochez le client concerné par la commande</string>
 
-    <string name="commande_choix_client_tab_id">ID</string>
     <string name="commande_choix_client_tab_nom">Nom</string>
     <string name="commande_choix_client_tab_adresse">Adresse</string>
-    <string name="commande_choix_client_tab_cp">Code Postal</string>
     <string name="commande_choix_client_tab_ville">Ville</string>
-    <string name="commande_choix_client_tab_tel">Téléphone</string>
     <string name="commande_choix_client_tab_choix">Choix</string>
+
+    <string name="commande_choix_client_btn_valider">Valider le client</string>
 
     <!-- commande_choix_article -->
     <string name="commande_choix_article_titre">Choix de l\'article</string>
+    <string name="commande_choix_article_instruction">Sélectionnez l\'article et saisissez la quantité à ajouter</string>
 
+    <string name="commande_choix_article_filtre_libelle">Libellé</string>
+    <string name="commande_choix_article_filtre_id">ID</string>
 
+    <string name="commande_choix_article_tab_libelle">Libellé</string>
+    <string name="commande_choix_article_tab_prix_unitaire">Prix Unitaire (€)</string>
+    <string name="commande_choix_article_tab_choix">Choix</string>
+
+    <string name="commande_choix_article_detail_ajout">Ajout article :</string>
+    <string name="commande_choix_article_detail_qte">Quantité :</string>
+    <string name="commande_choix_article_detail_prix_u">Prix unitaire :</string>
+    <string name="commande_choix_article_detail_total">Prix total :</string>
+
+    <string name="commande_choix_article_btn_ajouter">Ajouter l\'article</string>
+
+    <string name="pagination_precedent">&lt;</string>
+    <string name="pagination_suivant">&gt;</string>
 
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->

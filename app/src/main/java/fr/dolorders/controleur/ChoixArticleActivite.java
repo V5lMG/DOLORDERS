@@ -27,6 +27,8 @@ import fr.dolorders.R;
 
 /**
  * Activité permettant de sélectionner un article à ajouter dans la commande.
+ * Gère une liste paginée d'articles et le calcul du prix total en fonction de la quantité et du
+ * prix unitaire.
  * @author Xavier Taborda Rodrigo
  */
 public class ChoixArticleActivite extends BaseActivite {
@@ -70,7 +72,7 @@ public class ChoixArticleActivite extends BaseActivite {
         // Articles de test
         genererArticlesTest();
 
-        // TODO explication du fonctionnement de l'adapter
+        // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
             @NonNull
             @Override
@@ -87,7 +89,6 @@ public class ChoixArticleActivite extends BaseActivite {
 
                 if (article != null) {
                     txtLibelle.setText(article.getLabel());
-                    // Formatage du prix (ex: 15.00 €)
                     txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", article.getPrix()));
                 }
 
@@ -109,7 +110,7 @@ public class ChoixArticleActivite extends BaseActivite {
         // Afficher la première page
         miseAJourPagination();
 
-        // Gestion du Clic sur une ligne qui met à jour les lignes de prix
+        // Gestion du clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
@@ -120,6 +121,7 @@ public class ChoixArticleActivite extends BaseActivite {
         });
 
         // Changement de quantité de l'article (Recalcul du total)
+        // Utilisation d'un TextWatcher pour recalculer le total en temps réel
         inputQuantite.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -132,6 +134,9 @@ public class ChoixArticleActivite extends BaseActivite {
         });
     }
 
+    /**
+     * Génère des articles factices pour tester la pagination.
+     */
     private void genererArticlesTest() {
         toutLesArticles.clear();
         // Génération de 40 articles pour avoir 3 pages
@@ -141,13 +146,16 @@ public class ChoixArticleActivite extends BaseActivite {
         }
     }
 
-    // TODO javadoc
+    /**
+     * Gère l'affichage de la pagination :
+     * 1. Calcule les articles à afficher pour la page actuelle.
+     * 2. Met à jour la liste de l'adapter.
+     * 3. Met à jour les boutons (Actif/Inactif) et le numéro de page.
+     */
     private void miseAJourPagination() {
-        // Calcul des index
         int debut = pageActuelle * ARTICLES_PAR_PAGE;
         int fin = Math.min(debut + ARTICLES_PAR_PAGE, toutLesArticles.size());
 
-        // Mise à jour de la liste affichée
         articlesAffiches.clear();
         if (debut < toutLesArticles.size()) {
             for (int i = debut; i < fin; i++) {
@@ -176,7 +184,7 @@ public class ChoixArticleActivite extends BaseActivite {
         btnSuivant.setAlpha(aPageSuivante ? 1.0f : 0.5f);
     }
 
-    // Méthodes liées aux boutons XML servant à naviguer dans les pages
+    // --- Méthodes liées aux boutons XML servant à naviguer dans les pages ---
     public void pagePrecedente(View v) {
         if (pageActuelle > 0) {
             pageActuelle--;
@@ -192,7 +200,9 @@ public class ChoixArticleActivite extends BaseActivite {
         }
     }
 
-    // TODO javadoc
+    /**
+     * Calcule le prix total (Prix Unitaire * Quantité) et met à jour le champ.
+     */
     private void calculerTotal() {
         if (selectedPosition == -1) return; // Si pas d'article sélectionné, on fait rien
 
@@ -230,8 +240,7 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     // =========================================================================
-    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER MODELE
-    // A SUPPRIMER APRES LE MERGE
+    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER DEFINISSANT L'OBJET ARTICLE
     // =========================================================================
     public static class Article {
         private String id;

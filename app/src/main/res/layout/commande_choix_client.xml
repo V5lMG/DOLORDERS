@@ -39,7 +39,7 @@
             android:layout_weight="2"
             android:paddingEnd="5dp"
             android:gravity="center_vertical|start"
-            android:text="Nom"
+            android:text="@string/commande_choix_client_tab_nom"
             android:textStyle="bold"
             android:textColor="@color/noir"/>
 
@@ -49,7 +49,7 @@
             android:layout_weight="3"
             android:paddingEnd="5dp"
             android:gravity="center_vertical|start"
-            android:text="Adresse"
+            android:text="@string/commande_choix_client_tab_adresse"
             android:textStyle="bold"
             android:textColor="@color/noir"/>
 
@@ -59,7 +59,7 @@
             android:layout_weight="1.5"
             android:paddingEnd="5dp"
             android:gravity="center_vertical|start"
-            android:text="Ville"
+            android:text="@string/commande_choix_client_tab_ville"
             android:textStyle="bold"
             android:textColor="@color/noir"/>
 
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="0.8"
             android:gravity="center"
-            android:text="Choix"
+            android:text="@string/commande_choix_client_tab_choix"
             android:textStyle="bold"
             android:textColor="@color/noir"/>
     </LinearLayout>
@@ -77,7 +77,7 @@
         android:id="@+id/listview_clients"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:divider="@android:color/darker_gray"
+        android:divider="@color/gris_diviseur"
         android:dividerHeight="1dp"
         android:listSelector="@android:color/transparent"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
@@ -104,7 +104,7 @@
             android:layout_marginEnd="10dp"
             android:layout_weight="1"
             android:onClick="retourEtapePrecedente"
-            android:text="Retour" />
+            android:text="@string/btn_commun_retour" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_valider_client"
@@ -114,7 +114,7 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:onClick="validerClientSelectionne"
-            android:text="Valider le client" />
+            android:text="@string/commande_choix_client_btn_valider" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

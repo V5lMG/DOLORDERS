@@ -22,7 +22,8 @@ import java.util.List;
 import fr.dolorders.R;
 
 /**
- * Activité permettant de sélectionner un client.
+ * Activité permettant d'afficher une liste de clients (résultat de recherche)
+ * et d'en sélectionner un unique pour la commande.
  * @author Xavier Taborda Rodrigo
  */
 
@@ -30,7 +31,7 @@ public class ChoixClientActivite extends BaseActivite {
 
     private ListView listView;
     private ArrayAdapter<Client> adapter;
-    private int selectedPosition = -1;
+    private int selectedPosition = -1; // Position de l'élément sélectionné (-1 = aucun)
 
     @Override
     protected int getLayoutContenu() {
@@ -52,7 +53,9 @@ public class ChoixClientActivite extends BaseActivite {
         mockClients.add(new Client("04", "Paul", "Impasse Sud", "44444", "Tarbes", "0604040404"));
         mockClients.add(new Client("05", "Sophie", "Place Centrale", "55555", "Agen", "0605050505"));
 
-        // TODO explication du fonctionnement de l'adapter
+        // Configuration de l'Adapter
+        // L'Adapter fait le lien entre les données (List<Client>) et l'affichage (ListView).
+        // La méthode getView() est appelée pour chaque ligne à afficher à l'écran.
         adapter = new ArrayAdapter<Client>(this, R.layout.item_client_recherche, mockClients) {
             @NonNull
             @Override
@@ -64,7 +67,7 @@ public class ChoixClientActivite extends BaseActivite {
 
                 Client client = getItem(position);
 
-                // Liaison des champs (Binding)
+                // Liaison des champs
                 TextView txtNom = convertView.findViewById(R.id.col_nom);
                 TextView txtAdresse = convertView.findViewById(R.id.col_adresse);
                 TextView txtVille = convertView.findViewById(R.id.col_ville);
@@ -77,7 +80,7 @@ public class ChoixClientActivite extends BaseActivite {
                     txtVille.setText(client.getVille());
                 }
 
-                // Gestion de la selection et de la couleur du radio
+                // Gestion de la selection et de la couleur du bouton radio
                 if (position == selectedPosition) {
                     radio.setChecked(true);
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
@@ -85,7 +88,6 @@ public class ChoixClientActivite extends BaseActivite {
                     radio.setChecked(false);
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.noir)));
                 }
-
                 convertView.setBackgroundColor(getResources().getColor(R.color.background_screen));
 
                 return convertView;
@@ -94,28 +96,29 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView.setAdapter(adapter);
 
-        // Gestion du Clic sur une ligne
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
         });
     }
 
-    // TODO javadoc
+    /**
+     * Retourne à l'écran de recherche.
+     */
     public void retourEtapePrecedente(View v) {
         finish();
     }
 
-    // --- Gestion du clic "Valider" ---
+    /**
+     * Valide la sélection et passe à l'étape suivante (Choix des articles).
+     * Vérifie qu'un client a bien été coché.
+     */
     public void validerClientSelectionne(View v) {
         if (selectedPosition == -1) {
             Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
         } else {
-            // On simule la récupération du client (on l'utilisera plus tard pour la vraie commande)
             // Client clientChoisi = adapter.getItem(selectedPosition);
-
             // On lance la page des articles
-
             // Confirmation de l'action
             //Toast.makeText(this, "Client choisi : " + clientChoisi.getNom(), Toast.LENGTH_SHORT).show();
 
@@ -125,8 +128,7 @@ public class ChoixClientActivite extends BaseActivite {
     }
 
     // =========================================================================
-    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER MODELE
-    // A SUPPRIMER APRES LE MERGE
+    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER DEFINISSANT L'OBJET CLIENT
     // =========================================================================
     public static class Client {
         private String id;

@@ -9,7 +9,8 @@ import com.google.android.material.textfield.TextInputEditText;
 import fr.dolorders.R;
 
 /**
- * Activité permettant de rechercher un client.
+ * Activité permettant de rechercher un client via plusieurs critères de filtrage.
+ * Cette page est la première étape du processus de création d'une commande.
  * @author Xavier Taborda Rodrigo
  */
 public class RechercheClientActivite extends BaseActivite {
@@ -40,14 +41,16 @@ public class RechercheClientActivite extends BaseActivite {
     }
 
     /**
-     * Méthode appelée par android:onClick="rechercherClients" dans le XML.
+     * Action déclenchée par le bouton "Filtrer les clients".
+     * Récupère les saisies (filtrage) et lance l'activité de sélection.
+     * @param v La vue (bouton) qui a déclenché l'événement.
      */
     public void rechercherClients(View v) {
         // Récupération des données saisies
 
         // Traitement métier
 
-        // ne fois le traitement fini, on change de page
+        // une fois le traitement fini, on change de page
         Intent intention = new Intent(this, ChoixClientActivite.class);
         startActivity(intention);
     }
