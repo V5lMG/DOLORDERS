@@ -22,7 +22,8 @@ import java.util.List;
 import fr.dolorders.R;
 
 /**
- * TODO faire doc (@author...)
+ * Activité permettant de sélectionner un client.
+ * @author Xavier Taborda Rodrigo
  */
 
 public class ChoixClientActivite extends BaseActivite {

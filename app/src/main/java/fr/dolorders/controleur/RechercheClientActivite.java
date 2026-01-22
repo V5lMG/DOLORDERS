@@ -9,7 +9,8 @@ import com.google.android.material.textfield.TextInputEditText;
 import fr.dolorders.R;
 
 /**
- * TODO faire doc (@author...)
+ * Activité permettant de rechercher un client.
+ * @author Xavier Taborda Rodrigo
  */
 public class RechercheClientActivite extends BaseActivite {
 

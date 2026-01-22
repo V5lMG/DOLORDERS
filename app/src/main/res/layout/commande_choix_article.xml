@@ -31,25 +31,42 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Désignation : "
-            android:textStyle="bold"
-            android:textColor="@color/noir"/>
-
-        <EditText
-            android:id="@+id/input_recherche_article"
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="Ex: Coca-cola..."
-            android:inputType="text"/>
+            android:layout_weight="0.8"
+            android:layout_marginEnd="10dp"
+            android:hint="Libellé">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/input_recherche_article"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Dol.InputOutlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.2"
+            android:layout_marginEnd="10dp"
+            android:hint="ID">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/input_recherche_id"
+                style="@style/Widget.Dol.InputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <ImageButton
             android:id="@+id/btn_lancer_recherche"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
             android:src="@drawable/ic_loupe"
             app:tint="@color/noir"/>
     </LinearLayout>
@@ -103,9 +120,55 @@
         android:dividerHeight="1dp"
         android:listSelector="@android:color/transparent"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
-        app:layout_constraintBottom_toTopOf="@id/zone_details_prix"
+        app:layout_constraintBottom_toTopOf="@id/layout_pagination"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
+
+    <LinearLayout
+        android:id="@+id/layout_pagination"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end|center_vertical"
+        android:padding="5dp"
+        android:background="@color/blanc"
+        app:layout_constraintTop_toBottomOf="@id/listview_articles"
+        app:layout_constraintBottom_toTopOf="@id/zone_details_prix"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/btn_page_precedente"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:text="&lt;"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:onClick="pagePrecedente"/>
+
+        <TextView
+            android:id="@+id/txt_pagination"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1 / 1"
+            android:textStyle="bold"
+            android:textColor="@color/noir"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"/>
+
+        <Button
+            android:id="@+id/btn_page_suivante"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:text="&gt;"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:onClick="pageSuivante"/>
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/zone_details_prix"

@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.RadioButton;
@@ -24,11 +25,24 @@ import java.util.Locale;
 
 import fr.dolorders.R;
 
+/**
+ * Activité permettant de sélectionner un article à ajouter au panier.
+ * @author Xavier Taborda Rodrigo
+ */
 public class ChoixArticleActivite extends BaseActivite {
 
     private ListView listView;
     private ArrayAdapter<Article> adapter;
     private int selectedPosition = -1;
+
+    // Pagination
+    private List<Article> toutLesArticles = new ArrayList<>(); // La base de données complète
+    private List<Article> articlesAffiches = new ArrayList<>(); // Seulement les 16 de la page
+    private int pageActuelle = 0;
+    private final int ARTICLES_PAR_PAGE = 16;
+    private TextView txtPagination;
+    private Button btnPrecedent,
+                   btnSuivant;
 
     // Champs de la zone détail
     private EditText inputQuantite;
@@ -49,17 +63,15 @@ public class ChoixArticleActivite extends BaseActivite {
         inputQuantite = findViewById(R.id.input_quantite);
         inputPrixUnitaire = findViewById(R.id.input_prix_unitaire);
         inputPrixTotal = findViewById(R.id.input_prix_total);
+        txtPagination = findViewById(R.id.txt_pagination);
+        btnPrecedent = findViewById(R.id.btn_page_precedente);
+        btnSuivant = findViewById(R.id.btn_page_suivante);
 
         // Articles de test
-        List<Article> mockArticles = new ArrayList<>();
-        mockArticles.add(new Article("0101", "Bière IPA (500L)", 15.00));
-        mockArticles.add(new Article("0202", "Coca-Cola (25cl)", 4.00));
-        mockArticles.add(new Article("0303", "Jus de Pomme Bio", 6.50));
-        mockArticles.add(new Article("0404", "Chips Nature", 2.00));
-        mockArticles.add(new Article("0505", "Saucisson Sec", 8.90));
+        genererArticlesTest();
 
         // TODO explication du fonctionnement de l'adapter
-        adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, mockArticles) {
+        adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -94,14 +106,16 @@ public class ChoixArticleActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
+        // Afficher la première page
+        //miseAJourPagination();
+
         // Gestion du Clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
 
-            Article selected = mockArticles.get(position);
+            Article selected = articlesAffiches.get(position);
             inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", selected.getPrix()));
-
             calculerTotal();
         });
 
@@ -116,6 +130,33 @@ public class ChoixArticleActivite extends BaseActivite {
             @Override
             public void afterTextChanged(Editable s) {}
         });
+    }
+
+    private void genererArticlesTest() {
+        toutLesArticles.clear();
+        // Génération de 40 articles pour avoir 3 pages
+        for (int i = 1; i <= 40; i++) {
+            double prix = 5.0 + (i * 0.5);
+            toutLesArticles.add(new Article(String.format("%04d", i), "Article Test N°" + i, prix));
+        }
+    }
+
+    // TODO méthode miseAJourPagination() pour que la pagination fonctionne
+
+    // Méthodes liées aux boutons XML servant à naviguer dans les pages
+    public void pagePrecedente(View v) {
+        if (pageActuelle > 0) {
+            pageActuelle--;
+            //miseAJourPagination();
+        }
+    }
+
+    public void pageSuivante(View v) {
+        int totalPages = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
+        if (pageActuelle < totalPages - 1) {
+            pageActuelle++;
+            //miseAJourPagination();
+        }
     }
 
     // TODO javadoc
