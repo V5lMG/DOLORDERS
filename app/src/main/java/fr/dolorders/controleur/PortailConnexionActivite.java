@@ -5,7 +5,6 @@
 package fr.dolorders.controleur;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -14,27 +13,30 @@ import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.Api;
+import fr.dolorders.modele.PortailConnexionApi;
+import fr.dolorders.modele.objet.Utilisateur;
+import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**
- * Contrôleur principal de l'écran de connexion.
+ * Contrôleur de l'écran de connexion (Vue).
  * <p>
- * Cette activité gère :
+ * Rôle :
  * <ul>
- * <li>L'authentification manuelle (saisie Login/Mdp).</li>
- * <li>L'auto-connexion au démarrage si une session est déjà active (Mode Offline compatible).</li>
- * <li>La délégation des appels réseau à la couche Modèle (Api).</li>
+ * <li>Gérer les interactions utilisateur (clics, saisies).</li>
+ * <li>Vérifier l'état de la session au démarrage (via FichierUtilitaire).</li>
+ * <li>Déléguer la logique de connexion au Modèle (PortailConnexionApi).</li>
+ * <li>Naviguer vers l'Accueil en cas de succès.</li>
  * </ul>
  * </p>
  *
@@ -42,46 +44,51 @@ import fr.dolorders.modele.Api;
  */
 public class PortailConnexionActivite extends AppCompatActivity {
 
+    // --- Éléments graphiques ---
     private EditText inputIdentifiant;
     private EditText inputPassword;
     private AutoCompleteTextView autoCompleteApiUrl;
     private TextView aideTexte;
-    private Api monApi;
+
+    // --- Modèle métier ---
+    private PortailConnexionApi portailApi;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.portail_connexion);
 
+        // Liaison des vues
         inputIdentifiant = findViewById(R.id.inputIdentifiant);
         inputPassword = findViewById(R.id.inputPassword);
         autoCompleteApiUrl = findViewById(R.id.autoCompleteApiUrl);
         aideTexte = findViewById(R.id.aideTexte);
 
-        // Initialisation de l'API via le Singleton
-        monApi = Api.getInstance(this);
+        // Initialisation du Modèle Métier
+        portailApi = new PortailConnexionApi(this);
 
         // ---------------------------------------------------------
         // GESTION DE L'AUTO-CONNEXION (Persistance Session)
         // ---------------------------------------------------------
-        // On vérifie immédiatement si un token est déjà stocké de manière sécurisée.
-        // Cela permet de supporter le mode "Déconnecté" (Avion) demandé au cahier des charges.
-        String tokenExistant = monApi.getTokenEnregistre();
+        verifierSessionExistante();
+
+        // Si pas de session, on configure l'interface
+        setupUI();
+        chargerHistoriqueUrls();
+    }
+
+    /**
+     * Vérifie si un token est déjà présent (Support Mode Hors-Ligne/Auto-login).
+     * Si oui, redirige immédiatement vers l'accueil.
+     */
+    private void verifierSessionExistante() {
+        // On utilise FichierUtilitaire pour vérifier la présence du token sécurisé
+        String tokenExistant = FichierUtilitaire.lireTokenSecurise(this);
 
         if (tokenExistant != null && !tokenExistant.isEmpty()) {
-            /* Log pour DEBUG : Session trouvée */
-            // Log.d("DOLORDERS", "Token trouvé au démarrage. Redirection automatique vers l'accueil.");
-
-            // On passe directement à l'écran suivant sans demander les identifiants
-            Intent intent = new Intent(this, AccueilActivite.class);
-            startActivity(intent);
-            finish(); // Empêche l'utilisateur de revenir sur l'écran de connexion avec "Précédent"
-            return;   // On arrête l'exécution du onCreate ici
+            Log.d("DOLORDERS", "Auto-login : Token trouvé. Redirection immédiate.");
+            lancerAccueil(null); // null car l'accueil rechargera les infos depuis les préférences
         }
-
-        // Si pas de token, on initialise l'interface pour une connexion manuelle
-        setupUI();
-        chargerListeUrlsVisuel();
     }
 
     /**
@@ -92,6 +99,7 @@ public class PortailConnexionActivite extends AppCompatActivity {
                 Toast.makeText(this, "Contacte ton administrateur", Toast.LENGTH_SHORT).show()
         );
 
+        // Affiche la liste déroulante dès qu'on touche le champ URL
         autoCompleteApiUrl.setOnTouchListener((v, event) -> {
             autoCompleteApiUrl.showDropDown();
             return false;
@@ -99,12 +107,11 @@ public class PortailConnexionActivite extends AppCompatActivity {
     }
 
     /**
-     * Charge uniquement la liste d'historique des URLs pour l'affichage (Auto-complétion).
-     * (Note: On accède aux préférences en lecture seule pour l'UI).
+     * Charge l'historique des URLs depuis FichierUtilitaire pour l'auto-complétion.
      */
-    private void chargerListeUrlsVisuel() {
-        SharedPreferences prefs = getSharedPreferences("DolOrdersPrefs", MODE_PRIVATE);
-        Set<String> setUrls = prefs.getStringSet("url_list", new HashSet<>());
+    private void chargerHistoriqueUrls() {
+        // Appel à la couche Utilitaire (plus de SharedPreferences en direct ici)
+        Set<String> setUrls = FichierUtilitaire.getHistoriqueUrls(this);
         List<String> listeUrls = new ArrayList<>(setUrls);
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
@@ -113,65 +120,67 @@ public class PortailConnexionActivite extends AppCompatActivity {
     }
 
     /**
-     * Gère le clic sur le bouton "SE CONNECTER".
-     * Déclenche la tentative d'authentification auprès de l'API.
+     * Action du bouton "SE CONNECTER".
      *
-     * @param v La vue cliquée (Bouton).
+     * @param v La vue cliquée.
      */
     public void onClickConnexionUtilisateur(View v) {
         String identifiant = inputIdentifiant.getText().toString().trim();
         String password = inputPassword.getText().toString().trim();
-        String url = autoCompleteApiUrl.getText().toString();
+        String url = autoCompleteApiUrl.getText().toString().trim();
 
+        // Validation basique des champs
         if (identifiant.isEmpty() || password.isEmpty() || url.isEmpty()) {
-            Toast.makeText(this, "Champs manquants", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        // Encodage des paramètres (ex: espaces, caractères spéciaux) pour l'URL
         try {
-            // Encodage des paramètres pour l'URL (gestion des caractères spéciaux)
-            identifiant = URLEncoder.encode(identifiant,"UTF-8");
-            password = URLEncoder.encode(password,"UTF-8");
-        } catch (UnsupportedEncodingException e) { return; }
+            identifiant = URLEncoder.encode(identifiant, "UTF-8");
+            password = URLEncoder.encode(password, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            Log.e("Encodage", "Erreur encodage UTF-8", e);
+            return;
+        }
 
-        Toast.makeText(this, "Connexion...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Connexion en cours...", Toast.LENGTH_SHORT).show();
 
-        // Appel API : On attend juste un résultat booléen (Succès ou Echec)
-        monApi.seConnecter(url, identifiant, password, (succes, utilisateur, message) -> {
-            if (succes) {
-                // Tout est déjà sauvegardé par l'API (Token, URL, Identité), on change juste d'écran
-                Toast.makeText(this, "Connexion réussie ✔", Toast.LENGTH_LONG).show();
-                // Toast.makeText(this, "Bienvenue " + utilisateur.getNomComplet(), Toast.LENGTH_LONG).show();
+        // Appel au Modèle pour la connexion
+        portailApi.seConnecter(url, identifiant, password, new PortailConnexionApi.ConnexionListener() {
+            @Override
+            public void onSucces(Utilisateur utilisateur) {
+                // Le modèle a déjà tout sauvegardé (Token, Identité, URL).
+                // On peut lancer l'accueil.
+                Toast.makeText(PortailConnexionActivite.this, "Connexion réussie ✔", Toast.LENGTH_SHORT).show();
+                lancerAccueil(utilisateur);
+            }
 
-                Intent intent = new Intent(this, AccueilActivite.class);
-                // On passe l'objet utilisateur pour l'affichage immédiat, bien que l'API l'ait aussi persisté
-                intent.putExtra("USER_DATA", utilisateur);
-
-                /* Log pour DEBUG l'objet Utilisateur crée */
-                if (utilisateur != null) {
-                    Log.i("DOL_DEBUG", "Id : "     + utilisateur.getId());
-                    Log.i("DOL_DEBUG", "Login : "  + utilisateur.getLogin());
-                    Log.i("DOL_DEBUG", "Nom : "    + utilisateur.getNom());
-                    Log.i("DOL_DEBUG", "Prenom : " + utilisateur.getPrenom());
-                    Log.i("DOL_DEBUG", "Email : "  + utilisateur.getEmail());
-                    Log.i("DOL_DEBUG", "Admin : "  + utilisateur.isAdmin());
-                }
-
-                startActivity(intent);
-                finish(); // Ferme l'activité de connexion pour ne pas qu'elle reste dans la pile
-            } else {
-                // Log.e("API", "Erreur lors de la connexion : " + message);
-                Toast.makeText(this, "Erreur : " + message, Toast.LENGTH_LONG).show();
+            @Override
+            public void onErreur(String message) {
+                // Gestion des erreurs UI
+                Toast.makeText(PortailConnexionActivite.this, message, Toast.LENGTH_LONG).show();
             }
         });
     }
 
     /**
-     * Méthode visible uniquement pour les tests.
-     * Permet de remplacer la vraie API par un Mock (fausse API).
+     * Lance l'activité d'accueil et ferme l'écran de connexion.
+     *
+     * @param utilisateur Les données de l'utilisateur (peut être null en auto-login).
      */
-    @androidx.annotation.VisibleForTesting
-    public void setApi(Api api) {
-        this.monApi = api;
+    private void lancerAccueil(Utilisateur utilisateur) {
+        Intent intent = new Intent(this, AccueilActivite.class);
+
+        // Si on vient de se connecter manuellement, on passe l'objet pour affichage immédiat
+        if (utilisateur != null) {
+            intent.putExtra("USER_DATA", utilisateur);
+
+            // Logs de debug
+            Log.i("DOL_DEBUG", "Connexion User : " + utilisateur.getLogin());
+        }
+
+        startActivity(intent);
+        finish(); // Empêche le retour arrière vers la connexion
     }
 }
