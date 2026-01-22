@@ -55,8 +55,17 @@ public class PortailConnexionApi {
      */
     public PortailConnexionApi(Context context) {
         this.context = context;
-        // On instancie l'objet technique API
-        this.api = new Api(context);
+    }
+
+    /**
+     * Méthode privée pour récupérer l'instance API.
+     * Si elle n'existe pas, on la crée (Singleton local).
+     */
+    private Api getApi() {
+        if (this.api == null) {
+            this.api = new Api(context);
+        }
+        return this.api;
     }
 
     /**
@@ -73,7 +82,7 @@ public class PortailConnexionApi {
         // Endpoint : /login?login=...&password=...
         String parametres = "login?login=" + login + "&password=" + password;
 
-        api.executeRequestJsonObject(url, null, parametres, new Api.ApiJsonListener() {
+        getApi().executeRequestJsonObject(url, null, parametres, new Api.ApiJsonListener() {
             @Override
             public void onSuccess(JSONObject jsonObject) {
                 // 2. Traitement de la réponse du login
@@ -129,7 +138,7 @@ public class PortailConnexionApi {
         // Filtre SQL pour trouver l'utilisateur par son login
         String parametres = "users?sqlfilters=(t.login:=:'" + login + "')";
 
-        api.executeRequestJsonArray(url, token, parametres, new Api.ApiJsonArrayListener() {
+        getApi().executeRequestJsonArray(url, token, parametres, new Api.ApiJsonArrayListener() {
             @Override
             public void onSuccess(JSONArray jsonArray) {
                 try {
@@ -180,7 +189,7 @@ public class PortailConnexionApi {
         String params = "documents/download?modulepart=mycompany&original_file=logos/logo.png";
 
         // On utilise executeRequestJsonObject car Dolibarr renvoie du JSON contenant le Base64, pas l'image brute directe
-        api.executeRequestJsonObject(urlBase, token, params, new Api.ApiJsonListener() {
+        getApi().executeRequestJsonObject(urlBase, token, params, new Api.ApiJsonListener() {
             @Override
             public void onSuccess(JSONObject jsonObject) {
                 try {
