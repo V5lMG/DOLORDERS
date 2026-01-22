@@ -26,7 +26,7 @@ import java.util.Locale;
 import fr.dolorders.R;
 
 /**
- * Activité permettant de sélectionner un article à ajouter au panier.
+ * Activité permettant de sélectionner un article à ajouter dans la commande.
  * @author Xavier Taborda Rodrigo
  */
 public class ChoixArticleActivite extends BaseActivite {
@@ -35,16 +35,16 @@ public class ChoixArticleActivite extends BaseActivite {
     private ArrayAdapter<Article> adapter;
     private int selectedPosition = -1;
 
-    // Pagination
-    private List<Article> toutLesArticles = new ArrayList<>(); // La base de données complète
-    private List<Article> articlesAffiches = new ArrayList<>(); // Seulement les 16 de la page
+    // Pagination du ListView contenant les articles
+    private List<Article> toutLesArticles = new ArrayList<>();
+    private List<Article> articlesAffiches = new ArrayList<>();
     private int pageActuelle = 0;
     private final int ARTICLES_PAR_PAGE = 16;
     private TextView txtPagination;
     private Button btnPrecedent,
                    btnSuivant;
 
-    // Champs de la zone détail
+    // Champs de la zone détail de l'article
     private EditText inputQuantite;
     private EditText inputPrixUnitaire;
     private EditText inputPrixTotal;
@@ -107,7 +107,7 @@ public class ChoixArticleActivite extends BaseActivite {
         listView.setAdapter(adapter);
 
         // Afficher la première page
-        //miseAJourPagination();
+        miseAJourPagination();
 
         // Gestion du Clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
@@ -141,13 +141,46 @@ public class ChoixArticleActivite extends BaseActivite {
         }
     }
 
-    // TODO méthode miseAJourPagination() pour que la pagination fonctionne
+    // TODO javadoc
+    private void miseAJourPagination() {
+        // Calcul des index
+        int debut = pageActuelle * ARTICLES_PAR_PAGE;
+        int fin = Math.min(debut + ARTICLES_PAR_PAGE, toutLesArticles.size());
+
+        // Mise à jour de la liste affichée
+        articlesAffiches.clear();
+        if (debut < toutLesArticles.size()) {
+            for (int i = debut; i < fin; i++) {
+                articlesAffiches.add(toutLesArticles.get(i));
+            }
+        }
+
+        // Réinitialiser la sélection car la liste a changé
+        selectedPosition = -1;
+        inputPrixUnitaire.setText("");
+        inputPrixTotal.setText("");
+        adapter.notifyDataSetChanged();
+
+        // Mise à jour des textes et boutons
+        int totalPages = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
+        if (totalPages == 0) totalPages = 1;
+
+        txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
+
+        // Griser les boutons si nécessaire
+        btnPrecedent.setEnabled(pageActuelle > 0);
+        btnPrecedent.setAlpha(pageActuelle > 0 ? 1.0f : 0.5f);
+
+        boolean aPageSuivante = (pageActuelle + 1) < totalPages;
+        btnSuivant.setEnabled(aPageSuivante);
+        btnSuivant.setAlpha(aPageSuivante ? 1.0f : 0.5f);
+    }
 
     // Méthodes liées aux boutons XML servant à naviguer dans les pages
     public void pagePrecedente(View v) {
         if (pageActuelle > 0) {
             pageActuelle--;
-            //miseAJourPagination();
+            miseAJourPagination();
         }
     }
 
@@ -155,7 +188,7 @@ public class ChoixArticleActivite extends BaseActivite {
         int totalPages = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
         if (pageActuelle < totalPages - 1) {
             pageActuelle++;
-            //miseAJourPagination();
+            miseAJourPagination();
         }
     }
 

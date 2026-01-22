@@ -65,10 +65,10 @@
 
         <ImageButton
             android:id="@+id/btn_lancer_recherche"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="wrap_content"
+            android:layout_height="90dp"
             android:src="@drawable/ic_loupe"
-            app:tint="@color/noir"/>
+            android:background="@android:color/transparent"/>
     </LinearLayout>
 
     <LinearLayout
@@ -194,7 +194,7 @@
         <TextView
             android:layout_height="wrap_content"
             android:layout_width="wrap_content"
-            android:text="Quantité"
+            android:text="Quantité :"
             android:textColor="@color/noir"/>
         <EditText
             android:id="@+id/input_quantite"
