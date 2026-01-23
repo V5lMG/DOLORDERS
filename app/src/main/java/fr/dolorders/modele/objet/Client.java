@@ -5,6 +5,8 @@
 package fr.dolorders.modele.objet;
 
 import com.google.gson.annotations.SerializedName;
+
+import java.io.Serializable;
 import java.util.UUID;
 
 /**
@@ -16,7 +18,7 @@ import java.util.UUID;
  *
  * @author Valentin Munier-Génie
  */
-public class Client {
+public class Client implements Serializable {
 
     /** Code de validation : téléphone obligatoire. */
     public static final String CODE_TEL_OBLIGATOIRE = "TEL_OBLIGATOIRE";

@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * ChoixClientActivite.java
+ */
 package fr.dolorders.controleur;
 
 import android.content.Intent;
@@ -16,10 +20,18 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.Gson;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Client;
+import fr.dolorders.utilitaire.FichierUtilitaire;
+import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
  * Activité permettant d'afficher une liste de clients (résultat de recherche)
@@ -29,10 +41,20 @@ import fr.dolorders.R;
 
 public class ChoixClientActivite extends BaseActivite {
 
+    public static final String EXTRA_CLIENT_SELECTIONNE = "client_selectionne";
+    private static final String NOM_FICHIER_CLIENTS_LOCAL = "clients_local.json";
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients.json";
+
     private ListView listView;
     private ArrayAdapter<Client> adapter;
     private int selectedPosition = -1; // Position de l'élément sélectionné (-1 = aucun)
 
+    private String fId,
+            fNom,
+            fAdresse,
+            fCp,
+            fVille,
+            fTel;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_client;
@@ -45,18 +67,21 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView = findViewById(R.id.listview_clients);
 
-        // Clients de test
-        List<Client> mockClients = new ArrayList<>();
-        mockClients.add(new Client("01927", "La petit roulhoute du 12", "11 Rue du Maréchal Leclerc de hautecloque", "11111", "Bordeaux", "0601010101"));
-        mockClients.add(new Client("02", "Julien", "Av. des Lilas", "22222", "Bayonne", "0602020202"));
-        mockClients.add(new Client("03", "Marie", "Bd du Nord", "33333", "Pau", "0603030303"));
-        mockClients.add(new Client("04", "Paul", "Impasse Sud", "44444", "Tarbes", "0604040404"));
-        mockClients.add(new Client("05", "Sophie", "Place Centrale", "55555", "Agen", "0605050505"));
+        // Récupération des filtres depuis l'Intent
+        Intent intent = getIntent();
+        fId = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ID);
+        fNom = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_NOM);
+        fAdresse = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ADRESSE);
+        fCp = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_CP);
+        fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
+        fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
+
+        List<Client> clientsAffiches = chargerClientsFiltres();
 
         // Configuration de l'Adapter
         // L'Adapter fait le lien entre les données (List<Client>) et l'affichage (ListView).
         // La méthode getView() est appelée pour chaque ligne à afficher à l'écran.
-        adapter = new ArrayAdapter<Client>(this, R.layout.item_client_recherche, mockClients) {
+        adapter = new ArrayAdapter<Client>(this, R.layout.item_client_recherche, clientsAffiches) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -96,10 +121,68 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView.setAdapter(adapter);
 
+        if (clientsAffiches.isEmpty()) {
+            Toast.makeText(this, "Aucun client ne correspond à votre recherche.", Toast.LENGTH_LONG).show();
+        }
+
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
         });
+    }
+
+    /**
+     * Lit les fichiers JSON, convertit en objets Client et applique les filtres.
+     */
+    private List<Client> chargerClientsFiltres() {
+        List<Client> resultats = new ArrayList<>();
+        Gson gson = new Gson();
+
+        try {
+            // Lecture des clients LOCAUX
+            String jsonLocal = FichierUtilitaire.lireFichier(this, NOM_FICHIER_CLIENTS_LOCAL);
+            JSONArray arrayLocal = JsonUtilitaire.ObjetToJsonArray(jsonLocal);
+
+            for (int i = 0; i < arrayLocal.length(); i++) {
+                JSONObject obj = arrayLocal.getJSONObject(i);
+                // Conversion JSON -> Objet Client via GSON
+                Client client = gson.fromJson(obj.toString(), Client.class);
+
+                if (correspondAuxFiltres(client)) {
+                    resultats.add(client);
+                }
+            }
+
+            // Lecture des clients importés (DOLIBARR)
+            // Pour l'instant, le fichier n'existe pas, d'ou l'existance de ces commantaires
+            // String jsonImport = FichierUtilitaire.lireFichier(this, NOM_FICHIER_CLIENTS_IMPORTE);
+            // ... même logique de boucle ...
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(this, "Erreur lors du chargement des clients", Toast.LENGTH_SHORT).show();
+        }
+
+        return resultats;
+    }
+
+    /**
+     * Vérifie si un client correspond à tous les critères saisis (ET logique).
+     * La recherche est insensible à la casse (donc minuscule/majuscule).
+     */
+    private boolean correspondAuxFiltres(Client client) {
+        if (!estVide(fId) && !client.getId().toLowerCase().contains(fId.toLowerCase())) return false;
+        if (!estVide(fNom) && !client.getNom().toLowerCase().contains(fNom.toLowerCase())) return false;
+        if (!estVide(fAdresse) && !client.getAdresse().toLowerCase().contains(fAdresse.toLowerCase())) return false;
+        if (!estVide(fCp) && !client.getCodePostal().contains(fCp)) return false;
+        if (!estVide(fVille) && !client.getVille().toLowerCase().contains(fVille.toLowerCase())) return false;
+        if (!estVide(fTel) && !client.getTelephone().contains(fTel)) return false;
+
+        return true;
+    }
+
+    private boolean estVide(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
     /**
@@ -117,41 +200,11 @@ public class ChoixClientActivite extends BaseActivite {
         if (selectedPosition == -1) {
             Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
         } else {
-            // Client clientChoisi = adapter.getItem(selectedPosition);
-            // On lance la page des articles
-            // Confirmation de l'action
-            //Toast.makeText(this, "Client choisi : " + clientChoisi.getNom(), Toast.LENGTH_SHORT).show();
+            Client clientChoisi = adapter.getItem(selectedPosition);
 
             Intent intent = new Intent(this, ChoixArticleActivite.class);
+            intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientChoisi);
             startActivity(intent);
         }
-    }
-
-    // =========================================================================
-    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER DEFINISSANT L'OBJET CLIENT
-    // =========================================================================
-    public static class Client {
-        private String id;
-        private String nom;
-        private String adresse;
-        private String cp;
-        private String ville;
-        private String tel;
-
-        public Client(String id, String nom, String adresse, String cp, String ville, String tel) {
-            this.id = id;
-            this.nom = nom;
-            this.adresse = adresse;
-            this.cp = cp;
-            this.ville = ville;
-            this.tel = tel;
-        }
-
-        public String getId() { return id; }
-        public String getNom() { return nom; }
-        public String getAdresse() { return adresse; }
-        public String getCp() { return cp; }
-        public String getVille() { return ville; }
-        public String getTel() { return tel; }
     }
 }

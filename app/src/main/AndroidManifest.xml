@@ -18,7 +18,7 @@
         android:theme="@style/Theme.DolOrders">
 
         <activity
-            android:name=".controleur.PortailConnexionActivite"
+            android:name=".controleur.AccueilActivite"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -26,9 +26,9 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".controleur.AccueilActivite"
-            android:exported="false" />
+<!--        <activity-->
+<!--            android:name=".controleur.AccueilActivite"-->
+<!--            android:exported="false" />-->
 
         <activity
             android:name=".controleur.ClientActivite"

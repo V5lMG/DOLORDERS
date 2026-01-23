@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * ChoixArticleActivite.java
+ */
 package fr.dolorders.controleur;
 
 import android.content.Intent;
@@ -24,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Client;
 
 /**
  * Activité permettant de sélectionner un article à ajouter dans la commande.
@@ -32,6 +37,9 @@ import fr.dolorders.R;
  * @author Xavier Taborda Rodrigo
  */
 public class ChoixArticleActivite extends BaseActivite {
+
+    // Client sélectionné à l'étape précédente
+    private Client clientCommande;
 
     private ListView listView;
     private ArrayAdapter<Article> adapter;
@@ -60,6 +68,21 @@ public class ChoixArticleActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_choix_article_titre, R.mipmap.ic_caddie, true);
+
+        // Récupération du client transmis
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
+            clientCommande = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
+
+            // Message de Debug
+            if (clientCommande != null) {
+                Toast.makeText(this, "Client chargé : " + clientCommande.getNom(), Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Erreur : Aucun client sélectionné", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         listView = findViewById(R.id.listview_articles);
         inputQuantite = findViewById(R.id.input_quantite);
@@ -229,14 +252,7 @@ public class ChoixArticleActivite extends BaseActivite {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        // Pour l'instant, on affiche juste un message
-        // Plus tard, on passera à la vue "Résumé"
         Toast.makeText(this, "Article ajouté (Simulation)", Toast.LENGTH_SHORT).show();
-
-        // Code pour aller vers le résumé (à décommenter plus tard)
-        // Intent intent = new Intent(this, ResumeCommandeActivite.class);
-        // startActivity(intent);
     }
 
     // =========================================================================

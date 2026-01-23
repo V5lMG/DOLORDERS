@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Set;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.Api;
+import fr.dolorders.modele.api.Api;
 
 /**
  * Contrôleur principal de l'écran de connexion.
