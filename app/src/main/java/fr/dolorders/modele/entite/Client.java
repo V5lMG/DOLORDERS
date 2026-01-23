@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur           04/12/2025
  * Client.java
  */
-package fr.dolorders.modele.objet;
+package fr.dolorders.modele.entite;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.UUID;

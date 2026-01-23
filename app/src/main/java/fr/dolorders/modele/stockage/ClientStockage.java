@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur           04/12/2025
  * ClientStockage.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.stockage;
 
 import android.content.Context;
 
@@ -12,7 +12,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 
-import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.entite.Client;
 import fr.dolorders.utilitaire.FichierUtilitaire;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 

@@ -1,7 +1,6 @@
 package fr.dolorders.controleur;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -23,9 +22,8 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.navigation.NavigationView;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.PortailConnexionApi;
+import fr.dolorders.modele.stockage.StockageSession;
 import fr.dolorders.utilitaire.FichierUtilitaire;
-import fr.dolorders.utilitaire.UtilitaireReseau;
 
 public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -47,6 +45,9 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     protected View containerOngletsSynchro;
     protected TextView btnOngletClients;
     protected TextView btnOngletCommandes;
+
+    private StockageSession stockageSession;
+
 
     @LayoutRes
     protected abstract int getLayoutContenu(); // layout spécifique (sans header/footer/drawer)
@@ -90,9 +91,9 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         widgetLogoEntreprise = findViewById(R.id.logo_entreprise);
 
         // --- AJOUT : Lancer le chargement du logo ---
-        if (UtilitaireReseau.estConnecte(this)) {
-            chargerLogoDolibarr();
-        }
+//        if (UtilitaireReseau.estConnecte(this)) {
+//            chargerLogoDolibarr();
+//        }
 
         widgetIconeStatutWifi = findViewById(R.id.statut_wifi);
         widgetNomUtilisateurCo = findViewById(R.id.utilisateur_connecte);
@@ -184,7 +185,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                         FichierUtilitaire.effacerTokenSecurise(this);
 
                         // Redirection vers l'écran de connexion
-                        Intent intent = new Intent(this, PortailConnexionActivite.class);
+                        Intent intent = new Intent(this, ConnexionActivite.class);
 
                         // IMPORTANT : On vide la pile d'activités pour empêcher le retour arrière
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -199,10 +200,10 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
             });
         }
 
-        boolean estConnecte = UtilitaireReseau.estConnecte(this);
-        if (widgetIconeStatutWifi != null) {
-            widgetIconeStatutWifi.setImageResource(estConnecte ? R.mipmap.ic_wifi_on : R.mipmap.ic_wifi_off);
-        }
+//        boolean estConnecte = UtilitaireReseau.estConnecte(this);
+//        if (widgetIconeStatutWifi != null) {
+//            widgetIconeStatutWifi.setImageResource(estConnecte ? R.mipmap.ic_wifi_on : R.mipmap.ic_wifi_off);
+//        }
 
         if (widgetIconeMenu != null) {
             widgetIconeMenu.setOnClickListener(v -> widgetTiroir.openDrawer(GravityCompat.START));
@@ -285,32 +286,28 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Charge le logo depuis l'API et met à jour l'ImageView.
+     * Charge le logo depuis l'API Dolibarr et met à jour l'ImageView.
      */
     private void chargerLogoDolibarr() {
-        // MODIFICATION : Utilisation de FichierUtilitaire pour récupérer l'URL stockée
-        String baseUrl = FichierUtilitaire.getUrlCourante(this);
+        //String urlBase = stockageSession.lireUrlCourante(); // via StockageSession (pas FichierUtilitaire direct)
+//        if (urlBase == null || urlBase.trim().isEmpty()) {
+//            return;
+//        }
 
-        if (baseUrl == null) return;
-
-        // MODIFICATION : On utilise PortailConnexionApi qui contient déjà la logique de décodage du logo
-        PortailConnexionApi portailApi = new PortailConnexionApi(this);
-
-        portailApi.recupererLogo(baseUrl, new PortailConnexionApi.LogoListener() {
-            @Override
-            public void onLogoRecu(Bitmap bitmap) {
-                // Mise à jour de l'UI sur le thread principal
-                runOnUiThread(() -> {
-                    if (widgetLogoEntreprise != null) {
-                        widgetLogoEntreprise.setImageBitmap(bitmap);
-                    }
-                });
-            }
-
-            @Override
-            public void onErreur(String message) {
-                // Log l'erreur silencieusement ou mettre une image par défaut
-            }
-        });
+//        serviceEntreprise.recupererLogoEntreprise(urlBase, new ServiceEntreprise.RappelLogo() {
+//            @Override
+//            public void enSucces(Bitmap bitmap) {
+//                if (widgetLogoEntreprise != null) {
+//                    widgetLogoEntreprise.setImageBitmap(bitmap);
+//                }
+//            }
+//
+//            @Override
+//            public void enErreur(String message) {
+//                // Option : image par défaut + log léger (éviter le spam)
+//                // widgetLogoEntreprise.setImageResource(R.drawable.logo_dol_orders);
+//                // Log.w("DOLORDERS", "Logo non chargé : " + message);
+//            }
+//        });
     }
 }

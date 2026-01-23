@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Order.java
  */
-package fr.dolorders.modele.objet;
+package fr.dolorders.modele.entite;
 
 /**
  * Order représente l'entité métier correspondant à une commande dans

@@ -7,7 +7,7 @@
     android:background="@color/gris_clair"
     android:id="@+id/connexion"
     android:gravity="center"
-    tools:context=".controleur.PortailConnexionActivite">
+    tools:context=".controleur.ConnexionActivite">
 
     <LinearLayout
         android:layout_width="1200dp"
@@ -22,11 +22,6 @@
         android:stretchColumns="1"
         android:paddingBottom="60dp"
         android:gravity="center">
-
-        <TableRow
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="1" />
 
         <TableRow
             android:gravity="center">
@@ -47,6 +42,20 @@
                     android:paddingBottom="@dimen/tres_petite_marge"
                     android:scaleType="centerInside"
                     android:src="@drawable/logo_dol_orders" />
+
+                <TextView
+                    android:id="@+id/txtErreurConnexion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="25dp"
+                    android:layout_marginRight="25dp"
+                    android:visibility="gone"
+                    android:background="@drawable/bg_bandeau_erreur"
+                    android:textColor="@android:color/white"
+                    android:textStyle="bold"
+                    android:padding="12dp"
+                    android:gravity="center"
+                    android:text="Erreur de connexion" />
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="wrap_content"
@@ -118,6 +127,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_width="match_parent"
                                 android:hint="URL de l'API ou choisir..."
+                                android:focusable="true"
+                                android:focusableInTouchMode="true"
                                 android:inputType="textUri"
                                 android:minHeight="@dimen/grande_marge"
                                 android:textSize="@dimen/grande_police"
@@ -141,21 +152,5 @@
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
         </TableRow>
-
-        <TableRow
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
     </TableLayout>
-
-    <TextView
-        android:id="@+id/aideTexte"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/tres_grande_marge"
-        android:layout_alignParentBottom="true"
-        android:text="@string/aide"
-        android:textColor="@color/blanc"
-        android:textSize="@dimen/grande_police"
-        android:gravity="center"
-        android:background="@color/bleu_roi"/>
-
 </RelativeLayout>

@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur      04/12/2025
  * Utilisateur.java
  */
-package fr.dolorders.modele.objet;
+package fr.dolorders.modele.entite;
 
 import org.json.JSONObject;
 import java.io.Serializable;
@@ -28,7 +28,6 @@ public class Utilisateur implements Serializable {
     // Constructeur vide
     public Utilisateur() {}
 
-    // Constructeur depuis le JSON de l'API Dolibarr
     public Utilisateur(JSONObject json) {
         try {
             this.id     = json.optString("id", "0");
@@ -42,11 +41,21 @@ public class Utilisateur implements Serializable {
         }
     }
 
-    // Getters
-    public String getId() { return id; }
-    public String getLogin() { return login; }
-    public String getPrenom() { return prenom; }
-    public String getNom() { return nom; }
-    public String getEmail() { return email; }
-    public boolean isAdmin() { return admin; }
+    public String getId() {
+        return id;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    @Override
+    public String toString() {
+        return "Utilisateur{id=" + id + ", login=" + login + ", nom=" + nom +
+                ", prenom=" + prenom + ", email=" + email + ", admin=" + admin + "}";
+    }
 }
