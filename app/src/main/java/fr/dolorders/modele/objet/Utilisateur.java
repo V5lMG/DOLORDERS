@@ -4,6 +4,9 @@
  */
 package fr.dolorders.modele.objet;
 
+import org.json.JSONObject;
+import java.io.Serializable;
+
 /**
  * Utilisateur représente l'utilisateur de l'application DolOrders.
  * <p>
@@ -14,8 +17,36 @@ package fr.dolorders.modele.objet;
  *
  * @author TODO
  */
-public class Utilisateur {
+public class Utilisateur implements Serializable {
+    private String id;
+    private String login;
+    private String nom;
+    private String prenom;
+    private String email;
+    private boolean admin;
 
-    // TODO : Déclarer les attributs de l'utilisateur (id, username, email, role, etc.)
-    // TODO : Générer constructeurs, getters et setters
+    // Constructeur vide
+    public Utilisateur() {}
+
+    // Constructeur depuis le JSON de l'API Dolibarr
+    public Utilisateur(JSONObject json) {
+        try {
+            this.id     = json.optString("id", "0");
+            this.login  = json.optString("login", "");
+            this.nom    = json.optString("lastname", "");
+            this.prenom = json.optString("firstname", "");
+            this.email  = json.optString("email", "");
+            this.admin  = "1".equals(json.optString("admin", "0"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Getters
+    public String getId() { return id; }
+    public String getLogin() { return login; }
+    public String getPrenom() { return prenom; }
+    public String getNom() { return nom; }
+    public String getEmail() { return email; }
+    public boolean isAdmin() { return admin; }
 }

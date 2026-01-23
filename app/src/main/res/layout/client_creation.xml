@@ -6,6 +6,34 @@
     android:layout_height="match_parent"
     android:background="@color/background_screen">
 
+    <!-- ================= BANDEAU INFO ================= -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bandeau_info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="20dp"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/texte_bandeau_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/info_placeholder"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
     <!-- ================= FORMULAIRE ================= -->
     <androidx.cardview.widget.CardView
         android:id="@+id/card_formulaire"
@@ -15,8 +43,8 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:layout_marginTop="20dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="12dp"
+        app:layout_constraintTop_toBottomOf="@id/bandeau_info"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -38,7 +66,10 @@
                     android:id="@+id/champ_nom_client"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Adresse -->
@@ -53,7 +84,10 @@
                     android:id="@+id/champ_adresse"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="150"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Ville -->
@@ -68,7 +102,10 @@
                     android:id="@+id/champ_ville"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"
+                    android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Code Postal -->
@@ -83,7 +120,12 @@
                     android:id="@+id/champ_code_postal"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="5"
+                    android:digits="0123456789"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Téléphone -->
@@ -98,7 +140,12 @@
                     android:id="@+id/champ_telephone"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="phone"
+                    android:maxLength="10"
+                    android:digits="0123456789"
+                    android:imeOptions="actionNext"
+                    android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Mail -->
@@ -113,7 +160,11 @@
                     android:id="@+id/champ_mail"
                     style="@style/Widget.Dol.InputEditText"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress"
+                    android:maxLength="150"
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"/>
             </com.google.android.material.textfield.TextInputLayout>
 
 
@@ -123,7 +174,8 @@
                 style="@style/Widget.Dol.PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/creation_client_bouton_sauvegarder"/>
+                android:text="@string/creation_client_bouton_sauvegarder"
+                android:onClick="enregistrerClient"/>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>
