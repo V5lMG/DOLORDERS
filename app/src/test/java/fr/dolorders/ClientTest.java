@@ -12,7 +12,7 @@ import static org.junit.Assert.assertNull;
 import org.junit.Before;
 import org.junit.Test;
 
-import fr.dolorders.modele.entite.Client;
+import fr.dolorders.modele.objet.Client;
 
 /**
  * Classe de tests unitaires pour le modèle Client.

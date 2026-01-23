@@ -21,7 +21,7 @@ public final class EndpointsDolibarr {
         return "users?sqlfilters=(t.login:=:'" + identifiant + "')";
     }
 
-    public static String telechargementLogoEntreprise() {
-        return "documents/download?modulepart=mycompany&original_file=logos/logo.png";
+    public static String telechargementLogoEntreprise(String logoName) {
+        return "documents/download?modulepart=mycompany&original_file=logos/" + logoName;
     }
 }

@@ -11,7 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fr.dolorders.modele.entite.Utilisateur;
+import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**

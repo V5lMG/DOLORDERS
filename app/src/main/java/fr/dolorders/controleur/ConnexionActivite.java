@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.entite.Utilisateur;
+import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.modele.service.AuthentificationService;
 import fr.dolorders.modele.stockage.StockageSession;
 
