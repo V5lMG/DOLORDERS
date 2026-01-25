@@ -18,7 +18,7 @@ import fr.dolorders.utilitaire.FichierUtilitaire;
  * Accès unique à la persistance de session (URL, token, identité).
  * Responsabilité: lecture/écriture des données de session via FichierUtilitaire.
  */
-public final class StockageSession {
+public class StockageSession {
 
     private final Context contexteApp;
 

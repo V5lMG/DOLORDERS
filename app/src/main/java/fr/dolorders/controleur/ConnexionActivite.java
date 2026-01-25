@@ -82,6 +82,7 @@ public class ConnexionActivite extends AppCompatActivity {
         autoCompleteUrlApi.setAdapter(adapter);
     }
 
+    // Oeuil pour le mot de passe a faire TODO, Pdp, test
     public void onClickConnexionUtilisateur(View v) {
         masquerErreur();
 
