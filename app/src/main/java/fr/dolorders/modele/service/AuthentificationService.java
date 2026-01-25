@@ -6,12 +6,10 @@ package fr.dolorders.modele.service;
 
 import android.content.Context;
 import android.net.Uri;
-import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
@@ -20,7 +18,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import fr.dolorders.modele.objet.Utilisateur;
@@ -31,9 +28,9 @@ public class AuthentificationService {
     private final Context appContext;
     private final StockageSession stockageSession;
 
-    private ApiService apiService;
+    private final ApiService apiService;
 
-    private RequestQueue fileRequete; // singleton "app" via getter
+    private RequestQueue fileRequete;
 
     public AuthentificationService(Context context, StockageSession stockageSession) {
         this.appContext = context.getApplicationContext();
@@ -172,19 +169,11 @@ public class AuthentificationService {
         String token = null;
         JSONObject success = null;
 
-        if (response.has("token")) { // TODO qu'une seule condition
-            token = response.optString("token", null);
-        } else if (response.has("apikey")) {
-            token = response.optString("apikey", null);
-        } else if (response.has("success")) {
+        if (response != null) {
             success = response.optJSONObject("success");
 
             if (success != null) {
-                if (success.has("token")) {
-                    token = success.optString("token", null);
-                } else if (success.has("apikey")) {
-                    token = success.optString("apikey", null);
-                }
+                token = success.optString("token", null);
             }
         }
 

@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
 import androidx.security.crypto.MasterKeys;
 
 import java.io.BufferedReader;
@@ -115,11 +116,8 @@ public final class FichierUtilitaire {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
 
-        // 1. Sauvegarde de l'URL active
         editor.putString(KEY_CURRENT_URL, url);
 
-        // 2. Mise à jour de l'historique (Set<String>)
-        // Note : On doit créer une nouvelle instance de HashSet pour modifier le Set retourné par les prefs
         Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, new HashSet<>());
         Set<String> nouveauSet = new HashSet<>(setUrls);
 
@@ -178,10 +176,7 @@ public final class FichierUtilitaire {
      */
     public static void effacerIdentite(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit()
-                .remove(KEY_USER_NOM)
-                .remove(KEY_USER_PRENOM)
-                .apply();
+        prefs.edit().remove(KEY_USER_NOM).remove(KEY_USER_PRENOM).apply();
     }
 
     // ========================================================================
@@ -240,6 +235,7 @@ public final class FichierUtilitaire {
             return null;
         }
     }
+
 
     /**
      * Supprime le token sécurisé (Déconnexion).
