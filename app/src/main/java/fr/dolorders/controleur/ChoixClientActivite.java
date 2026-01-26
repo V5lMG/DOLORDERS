@@ -6,11 +6,9 @@ package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.RadioButton;
@@ -20,19 +18,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.gson.Gson;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.ChoixClientService;
+import fr.dolorders.modele.service.ChoixClientService;
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.FichierUtilitaire;
-import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
  * Activité permettant d'afficher une liste de clients (résultat de recherche)

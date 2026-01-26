@@ -22,8 +22,6 @@ import fr.dolorders.modele.service.HeaderUiService;
 import fr.dolorders.modele.service.MenuService;
 import fr.dolorders.modele.service.NavigationService;
 import fr.dolorders.modele.service.ReseauService;
-import fr.dolorders.utilitaire.UtilitaireReseau;
-import fr.dolorders.modele.api.Api;
 
 public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 

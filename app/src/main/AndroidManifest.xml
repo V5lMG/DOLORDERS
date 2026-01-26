@@ -26,9 +26,9 @@
             </intent-filter>
         </activity>
 
-<!--        <activity-->
-<!--            android:name=".controleur.AccueilActivite"-->
-<!--            android:exported="false" />-->
+        <activity
+           android:name=".controleur.AccueilActivite"
+           android:exported="false" />
 
         <activity
             android:name=".controleur.ClientActivite"

@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur
  * ChoixArticleService.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.service;
 
 import java.util.ArrayList;
 import java.util.List;

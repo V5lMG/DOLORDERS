@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur
  * RechercheClientService.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.service;
 
 import com.google.android.material.textfield.TextInputEditText;
 

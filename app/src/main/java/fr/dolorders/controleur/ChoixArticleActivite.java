@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.ChoixArticleService;
+import fr.dolorders.modele.service.ChoixArticleService;
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
 

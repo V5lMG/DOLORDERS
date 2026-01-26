@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur
  * ChoixClientService.java
  */
-package fr.dolorders.modele;
+package fr.dolorders.modele.service;
 
 import android.content.Context;
 

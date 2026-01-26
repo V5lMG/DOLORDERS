@@ -11,7 +11,7 @@ import android.view.View;
 import com.google.android.material.textfield.TextInputEditText;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.RechercheClientService;
+import fr.dolorders.modele.service.RechercheClientService;
 /**
  * Activité permettant de rechercher un client via plusieurs critères de filtrage.
  * Cette page est la première étape du processus de création d'une commande.
