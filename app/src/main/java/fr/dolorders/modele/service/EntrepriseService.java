@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           26/01/2026
+ * EntrepriseService.java
+ */
 package fr.dolorders.modele.service;
 
 import static fr.dolorders.utilitaire.SecuriteToken.lireTokenSecurise;
@@ -9,6 +13,7 @@ import android.widget.ImageView;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.ImageRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
@@ -19,19 +24,52 @@ import java.util.Map;
 
 import fr.dolorders.utilitaire.FichierUtilitaire;
 
+/**
+ * Service API pour récupérer le logo de l'entreprise.
+ * Récupère d'abord les infos du logo, puis télécharge
+ * l'image via l'URL retournée.
+ *
+ * @author Valentin Munier-Génie
+ */
 public class EntrepriseService extends ApiService {
 
+    /** File de requêtes Volley pour les appels réseau. */
     private RequestQueue fileRequete;
 
+    /**
+     * Callback pour la récupération du logo entreprise.
+     */
     public interface RappelLogo {
+
+        /**
+         * Appelé lorsque le logo est récupéré.
+         *
+         * @param bitmap image du logo
+         */
         void enSucces(Bitmap bitmap);
+
+        /**
+         * Appelé lorsque la récupération échoue.
+         *
+         * @param message message d'erreur lisible
+         */
         void enErreur(String message);
     }
 
+    /**
+     * Construit le service avec un contexte applicatif.
+     *
+     * @param context contexte Android
+     */
     public EntrepriseService(Context context) {
         super(context.getApplicationContext());
     }
 
+    /**
+     * Retourne la file de requêtes, initialisée au besoin.
+     *
+     * @return RequestQueue Volley
+     */
     private RequestQueue getFileRequete() {
         if (fileRequete == null) {
             fileRequete = Volley.newRequestQueue(appContext);
@@ -39,6 +77,11 @@ public class EntrepriseService extends ApiService {
         return fileRequete;
     }
 
+    /**
+     * Récupère le logo de l'entreprise via l'API.
+     *
+     * @param rappel callback succès/erreur
+     */
     public void recupererLogoEntreprise(RappelLogo rappel) {
 
         String baseUrl = FichierUtilitaire.getUrlCourante(appContext);
@@ -55,6 +98,13 @@ public class EntrepriseService extends ApiService {
         }
     }
 
+    /**
+     * Vérifie la présence et le contenu de l'URL et du token.
+     *
+     * @param baseUrl base de l'API
+     * @param token token d'authentification
+     * @return true si les prérequis sont valides
+     */
     private boolean verifierPrerequis(String baseUrl, String token) {
 
         boolean ok = true;
@@ -72,6 +122,13 @@ public class EntrepriseService extends ApiService {
         return ok;
     }
 
+    /**
+     * Envoie la requête JSON qui retourne les infos du logo.
+     *
+     * @param baseUrl base de l'API
+     * @param token token d'authentification
+     * @param rappel callback succès/erreur
+     */
     private void envoyerRequeteInfoLogo(String baseUrl, String token, RappelLogo rappel) {
 
         String urlInfo = buildUrlInfoLogo(baseUrl);
@@ -93,28 +150,52 @@ public class EntrepriseService extends ApiService {
         getFileRequete().add(requeteInfo);
     }
 
+    /**
+     * Notifie une erreur lors de la récupération des infos.
+     *
+     * @param error erreur Volley
+     * @param rappel callback
+     */
     private void notifierErreurInfoLogo(com.android.volley.VolleyError error, RappelLogo rappel) {
 
-        String message = messageLisibleVolley("Impossible de récupérer le logo.", error);
+        String message = messageLisibleVolley(
+                "Impossible de récupérer le logo.",
+                error
+        );
 
         if (rappel != null) {
             rappel.enErreur(message);
         }
     }
 
+    /**
+     * Construit l'URL de l'endpoint d'info du logo.
+     *
+     * @param baseUrl base de l'API
+     * @return URL complète de l'endpoint
+     */
     private String buildUrlInfoLogo(String baseUrl) {
 
         String url = nettoyerBaseUrl(baseUrl);
 
         return Uri.parse(url)
-                .buildUpon()
-                .appendPath("dolcustomersapi")
-                .appendPath("logo_entreprise_info")
-                .build()
-                .toString();
+                  .buildUpon()
+                  .appendPath("dolcustomersapi")
+                  .appendPath("logo_entreprise_info")
+                  .build()
+                  .toString();
     }
 
-    private void traiterReponseInfoLogo(String baseUrl, String token, JSONObject response, RappelLogo rappel) {
+    /**
+     * Extrait l'URL de l'image depuis la réponse JSON.
+     *
+     * @param baseUrl base de l'API
+     * @param token token d'authentification
+     * @param response JSON de réponse
+     * @param rappel callback
+     */
+    private void traiterReponseInfoLogo(String baseUrl, String token,
+                                        JSONObject response, RappelLogo rappel) {
 
         String viewImageUrl = "";
         boolean ok = true;
@@ -137,7 +218,16 @@ public class EntrepriseService extends ApiService {
         }
     }
 
-    private void telechargerLogo(String baseUrl, String token, String viewImageUrl, RappelLogo rappel) {
+    /**
+     * Télécharge l'image du logo via l'URL fournie.
+     *
+     * @param baseUrl base de l'API
+     * @param token token d'authentification
+     * @param viewImageUrl chemin/URL image côté Dolibarr
+     * @param rappel callback succès/erreur
+     */
+    private void telechargerLogo(String baseUrl, String token,
+                                 String viewImageUrl, RappelLogo rappel) {
 
         String urlImage = buildUrlImage(baseUrl, viewImageUrl);
 
@@ -160,15 +250,30 @@ public class EntrepriseService extends ApiService {
         getFileRequete().add(requeteImage);
     }
 
-    private void notifierErreurImageLogo(com.android.volley.VolleyError error, RappelLogo rappel) {
+    /**
+     * Notifie une erreur lors du téléchargement de l'image.
+     *
+     * @param error erreur Volley
+     * @param rappel callback
+     */
+    private void notifierErreurImageLogo(VolleyError error, RappelLogo rappel) {
 
-        String message = messageLisibleVolley("Impossible de charger le logo.", error);
+        String message = messageLisibleVolley(
+                "Impossible de charger le logo.",
+                error
+        );
 
         if (rappel != null) {
             rappel.enErreur(message);
         }
     }
 
+    /**
+     * Notifie le callback si le bitmap est valide.
+     *
+     * @param bitmap image téléchargée
+     * @param rappel callback
+     */
     private void notifierSuccesLogo(Bitmap bitmap, RappelLogo rappel) {
 
         boolean ok = true;
@@ -188,6 +293,12 @@ public class EntrepriseService extends ApiService {
         }
     }
 
+    /**
+     * Retire le suffixe d'index API pour obtenir la racine.
+     *
+     * @param baseUrl base de l'API
+     * @return URL racine Dolibarr
+     */
     private String retirerApiIndex(String baseUrl) {
 
         String urlCorrigee = "";
@@ -203,6 +314,13 @@ public class EntrepriseService extends ApiService {
         return urlCorrigee;
     }
 
+    /**
+     * Construit l'URL complète de l'image à télécharger.
+     *
+     * @param baseUrl base de l'API
+     * @param viewImageUrl chemin/URL image côté Dolibarr
+     * @return URL complète du logo
+     */
     private String buildUrlImage(String baseUrl, String viewImageUrl) {
 
         String urlComplete = "";

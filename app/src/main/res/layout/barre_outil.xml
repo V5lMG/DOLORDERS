@@ -48,7 +48,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_marginEnd="8dp"
-                android:src="@mipmap/ic_account_circle"
+                android:src="@drawable/ic_account_circle"
                 app:tint="@color/white"
                 android:contentDescription="@null"/>
 
@@ -56,7 +56,7 @@
                 android:id="@+id/utilisateur_connecte"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/toolbar_utilisateur_demo"
+                android:text="@string/toolbar_utilisateur_defaut"
                 android:textColor="@color/white"
                 android:textStyle="bold"
                 android:textSize="14sp"
@@ -78,7 +78,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginEnd="15dp"
-            android:src="@mipmap/ic_wifi_off"
+            android:src="@drawable/ic_wifi_off"
             android:contentDescription="@string/desc_statut_wifi"
             app:layout_constraintEnd_toStartOf="@id/logo_entreprise"
             app:layout_constraintTop_toTopOf="@id/container_user_dropdown"

@@ -13,6 +13,6 @@ public class CommandeActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_commandes, R.mipmap.ic_account_circle, true);
+        configurerEntete(R.string.menu_commandes, R.drawable.ic_account_circle, true);
     }
 }

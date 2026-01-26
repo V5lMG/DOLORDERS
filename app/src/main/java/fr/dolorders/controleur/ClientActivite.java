@@ -87,7 +87,7 @@ public class ClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_clients, R.mipmap.ic_account_circle, true);
+        configurerEntete(R.string.menu_clients, R.drawable.ic_account_circle, true);
         initialiserVues();
         initialiserServices();
         masquerBandeau();

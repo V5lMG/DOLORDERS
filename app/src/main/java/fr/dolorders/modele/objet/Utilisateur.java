@@ -1,5 +1,5 @@
 /*
- * Pas de copyright ni de droit d'auteur      04/12/2025
+ * Pas de copyright ni de droit d'auteur      20/01/2026
  * Utilisateur.java
  */
 package fr.dolorders.modele.objet;
@@ -8,26 +8,56 @@ import org.json.JSONObject;
 import java.io.Serializable;
 
 /**
- * Utilisateur représente l'utilisateur de l'application DolOrders.
- * <p>
- * Cette classe contient les informations nécessaires pour identifier
- * et authentifier un utilisateur, ainsi que pour gérer les données
- * associées à sa session locale.
- * </p>
+ * Représente un utilisateur DolOrders.
+ * Contient les données d'identité issues
+ * de l'API Dolibarr et utilisées localement.
+ * Objet transférable entre activités.
  *
- * @author TODO
+ * @author Erwan Thierry
+ * @author Valentin Munier-Génie
  */
 public class Utilisateur implements Serializable {
+
+    /**
+     * Identifiant unique utilisateur.
+     */
     private String id;
+
+    /**
+     * Login de connexion.
+     */
     private String login;
+
+    /**
+     * Nom de famille.
+     */
     private String nom;
+
+    /**
+     * Prénom.
+     */
     private String prenom;
+
+    /**
+     * Adresse email.
+     */
     private String email;
+
+    /**
+     * Indique un compte administrateur.
+     */
     private boolean admin;
 
-    // Constructeur vide
+    /**
+     * Constructeur vide requis.
+     */
     public Utilisateur() {}
 
+    /**
+     * Construit un utilisateur depuis JSON.
+     *
+     * @param json objet JSON utilisateur
+     */
     public Utilisateur(JSONObject json) {
         try {
             this.id     = json.optString("id", "0");
@@ -41,21 +71,30 @@ public class Utilisateur implements Serializable {
         }
     }
 
+    /**
+     * Retourne l'identifiant utilisateur.
+     *
+     * @return id utilisateur
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * Retourne le nom de famille.
+     *
+     * @return nom utilisateur
+     */
     public String getNom() {
         return nom;
     }
 
+    /**
+     * Retourne le prénom.
+     *
+     * @return prénom utilisateur
+     */
     public String getPrenom() {
         return prenom;
-    }
-
-    @Override
-    public String toString() {
-        return "Utilisateur{id=" + id + ", login=" + login + ", nom=" + nom +
-                ", prenom=" + prenom + ", email=" + email + ", admin=" + admin + "}";
     }
 }

@@ -18,18 +18,15 @@ import java.util.Set;
 
 /**
  * Utilitaire de persistance des données locales.
- * <p>
  * Cette classe regroupe toutes les opérations d'Entrée/Sortie (I/O) :
- * <ul>
- * <li>Lecture/Écriture de fichiers internes bruts.</li>
- * <li>Gestion des Préférences partagées standards (URL, Historique, Identité).</li>
- * <li>Gestion des Préférences chiffrées (Token API).</li>
- * </ul>
- * </p>
+ * Lecture/Écriture de fichiers internes bruts.
+ * Gestion des Préférences partagées standards (URL, Historique, Identité).
+ * Gestion des Préférences chiffrées (Token API).
+ * @author Erwan Thierry
  */
 public final class FichierUtilitaire {
 
-    // --- Constantes pour les SharedPreferences ---
+    // Constantes pour les SharedPreferences
     private static final String PREFS_NAME = "DolOrdersPrefs";
 
     // Clés de stockage
@@ -143,10 +140,9 @@ public final class FichierUtilitaire {
      */
     public static void sauvegarderIdentite(Context context, String nom, String prenom) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit()
-                .putString(KEY_USER_NOM, nom)
-                .putString(KEY_USER_PRENOM, prenom)
-                .apply();
+        prefs.edit().putString(KEY_USER_NOM, nom)
+                    .putString(KEY_USER_PRENOM, prenom)
+                    .apply();
     }
 
     /**

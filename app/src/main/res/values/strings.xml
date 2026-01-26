@@ -119,7 +119,7 @@
 
 
 
-    <string name="toolbar_utilisateur_demo">Rodrigo</string>
+    <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_clients">Création Client</string>
     <string name="menu_commandes">Commandes</string>
     <string name="menu_section_synchro">Synchronisation</string>
@@ -167,5 +167,12 @@
     <string name="erreur_identifiant_ou_mdp">Erreur d\'identifiant ou de mot de passe</string>
     <string name="besoin_aide">Besoin d\'aide ?</string>
     <string name="dolorders_mobile_v">DolOrders Mobile v1.0</string>
+
+    <string name="auth_utilisateur_non_trouve">Utilisateur introuvable.</string>
+    <string name="auth_erreur_traitement_utilisateur">Erreur traitement utilisateur.</string>
+    <string name="auth_erreur_traitement_reponse">Erreur lors du traitement de la réponse.</string>
+    <string name="auth_erreur_token">Impossible de récupérer le token.</string>
+
+    <string name="deconnexion_toast">Déconnexion ... </string>
 
 </resources>
