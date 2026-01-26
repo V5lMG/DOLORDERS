@@ -18,7 +18,7 @@
         android:theme="@style/Theme.DolOrders">
 
         <activity
-            android:name=".controleur.PortailConnexionActivite"
+            android:name=".controleur.ConnexionActivite"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

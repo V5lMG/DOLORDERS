@@ -17,7 +17,7 @@ import org.json.JSONException;
 import java.io.IOException;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.ClientStockage;
+import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.utilitaire.DateUtilitaire;
 

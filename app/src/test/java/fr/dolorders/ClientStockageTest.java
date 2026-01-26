@@ -25,7 +25,7 @@ import org.mockito.MockitoAnnotations;
 
 import java.io.IOException;
 
-import fr.dolorders.modele.ClientStockage;
+import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.utilitaire.FichierUtilitaire;
 import fr.dolorders.utilitaire.JsonUtilitaire;
