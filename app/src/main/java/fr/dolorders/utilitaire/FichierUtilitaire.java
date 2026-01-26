@@ -6,11 +6,6 @@ package fr.dolorders.utilitaire;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
-
-import androidx.security.crypto.EncryptedSharedPreferences;
-import androidx.security.crypto.MasterKey;
-import androidx.security.crypto.MasterKeys;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -18,7 +13,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.security.GeneralSecurityException;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -37,14 +31,12 @@ public final class FichierUtilitaire {
 
     // --- Constantes pour les SharedPreferences ---
     private static final String PREFS_NAME = "DolOrdersPrefs";
-    private static final String SECURE_PREFS_NAME = "SecureTokens";
 
     // Clés de stockage
     private static final String KEY_URL_LIST = "url_list";
     private static final String KEY_CURRENT_URL = "current_url";
     private static final String KEY_USER_NOM = "user_nom";
     private static final String KEY_USER_PRENOM = "user_prenom";
-    private static final String KEY_TOKEN = "api_token";
 
     /**
      * Constructeur privé pour empêcher l'instanciation.
@@ -177,85 +169,5 @@ public final class FichierUtilitaire {
     public static void effacerIdentite(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().remove(KEY_USER_NOM).remove(KEY_USER_PRENOM).apply();
-    }
-
-    // ========================================================================
-    // =============== MÉTHODES SÉCURISÉES (EncryptedSharedPreferences) =======
-    // ========================================================================
-
-    /**
-     * Stocke le token d'API de manière chiffrée.
-     * Utilise le Keystore Android pour générer une clé maître.
-     *
-     * @param context Contexte Android.
-     * @param token Le token API à protéger.
-     */
-    public static void stockerTokenSecurise(Context context, String token) {
-        try {
-            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
-
-            SharedPreferences securePrefs = EncryptedSharedPreferences.create(
-                    SECURE_PREFS_NAME,
-                    masterKeyAlias,
-                    context,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            );
-
-            securePrefs.edit().putString(KEY_TOKEN, token).apply();
-            Log.d("FichierUtilitaire", "Token stocké de manière sécurisée.");
-
-        } catch (GeneralSecurityException | IOException e) {
-            Log.e("FichierUtilitaire", "Erreur critique : Impossible de stocker le token : " + e.getMessage());
-        }
-    }
-
-    /**
-     * Récupère le token déchiffré.
-     *
-     * @param context Contexte Android.
-     * @return Le token en clair, ou null si absent/erreur.
-     */
-    public static String lireTokenSecurise(Context context) {
-        try {
-            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
-
-            SharedPreferences securePrefs = EncryptedSharedPreferences.create(
-                    SECURE_PREFS_NAME,
-                    masterKeyAlias,
-                    context,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            );
-
-            return securePrefs.getString(KEY_TOKEN, null);
-
-        } catch (GeneralSecurityException | IOException e) {
-            Log.e("FichierUtilitaire", "Erreur critique : Impossible de lire le token : " + e.getMessage());
-            return null;
-        }
-    }
-
-
-    /**
-     * Supprime le token sécurisé (Déconnexion).
-     */
-    public static void effacerTokenSecurise(Context context) {
-        try {
-            String masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
-            SharedPreferences securePrefs = EncryptedSharedPreferences.create(
-                    SECURE_PREFS_NAME,
-                    masterKeyAlias,
-                    context,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            );
-
-            securePrefs.edit().remove(KEY_TOKEN).apply();
-            Log.d("FichierUtilitaire", "Token supprimé.");
-
-        } catch (GeneralSecurityException | IOException e) {
-            Log.e("FichierUtilitaire", "Erreur lors de la suppression du token.");
-        }
     }
 }

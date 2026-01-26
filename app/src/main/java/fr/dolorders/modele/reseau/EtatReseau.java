@@ -8,8 +8,6 @@ import android.net.NetworkRequest;
 
 public final class EtatReseau {
 
-    private static ConnectivityManager.NetworkCallback callback;
-
     private EtatReseau() { }
 
     public interface ReseauListener {
@@ -19,82 +17,94 @@ public final class EtatReseau {
 
     public static boolean estConnecte(Context context) {
 
-        boolean connecte = false;
-
-        if (context != null) {
-            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-
-            if (cm != null) {
-                Network reseau = cm.getActiveNetwork();
-
-                if (reseau != null) {
-                    NetworkCapabilities caps = cm.getNetworkCapabilities(reseau);
-
-                    if (caps != null) {
-                        connecte =
-                                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-                    }
-                }
-            }
+        if (context == null) {
+            return false;
         }
 
-        return connecte;
-    }
+        ConnectivityManager cm =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
 
-    public static void demarrerSurveillance(Context context, ReseauListener listener) {
-
-        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-
-        if (cm != null) {
-
-            NetworkRequest request = new NetworkRequest.Builder()
-                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                    .build();
-
-            callback = new ConnectivityManager.NetworkCallback() {
-
-                @Override
-                public void onAvailable(Network network) {
-                    if (estReseauValide(cm, network)) {
-                        listener.onConnecte();
-                    }
-                }
-
-                @Override
-                public void onLost(Network network) {
-                    listener.onDeconnecte();
-                }
-            };
-
-            cm.registerNetworkCallback(request, callback);
+        if (cm == null) {
+            return false;
         }
-    }
 
-    public static void arreterSurveillance(Context context) {
-
-        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-
-        if (cm != null) {
-            if (callback != null) {
-                cm.unregisterNetworkCallback(callback);
-                callback = null;
-            }
+        Network network = cm.getActiveNetwork();
+        if (network == null) {
+            return false;
         }
-    }
-
-    private static boolean estReseauValide(ConnectivityManager cm, Network network) {
-
-        boolean valide = false;
 
         NetworkCapabilities caps = cm.getNetworkCapabilities(network);
-
-        if (caps != null) {
-            valide =
-                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                            && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        if (caps == null) {
+            return false;
         }
 
-        return valide;
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    public static ConnectivityManager.NetworkCallback demarrerSurveillance(
+            Context context, ReseauListener listener) {
+
+        ConnectivityManager cm =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+
+        if (cm == null || listener == null) {
+            return null;
+        }
+
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                .build();
+
+        ConnectivityManager.NetworkCallback callback =
+                new ConnectivityManager.NetworkCallback() {
+
+                    @Override
+                    public void onAvailable(Network network) {
+                        // Ne pas décider ici définitivement
+                        NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                        if (estValide(caps)) {
+                            listener.onConnecte();
+                        }
+                    }
+
+                    @Override
+                    public void onCapabilitiesChanged(
+                            Network network, NetworkCapabilities caps) {
+
+                        if (estValide(caps)) {
+                            listener.onConnecte();
+                        } else {
+                            listener.onDeconnecte();
+                        }
+                    }
+
+                    @Override
+                    public void onLost(Network network) {
+                        listener.onDeconnecte();
+                    }
+                };
+
+        cm.registerNetworkCallback(request, callback);
+        return callback;
+    }
+
+    public static void arreterSurveillance(
+            Context context, ConnectivityManager.NetworkCallback callback) {
+
+        ConnectivityManager cm =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+
+        if (cm != null && callback != null) {
+            cm.unregisterNetworkCallback(callback);
+        }
+    }
+
+    private static boolean estValide(NetworkCapabilities caps) {
+        return caps != null
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 }

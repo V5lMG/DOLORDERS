@@ -82,7 +82,7 @@ public class ConnexionActivite extends AppCompatActivity {
     }
 
     private boolean sessionExisteDeja() {
-        String token = stockageSession.lireTokenSecurise();
+        String token = stockageSession.recupererTokenSecurise();
 
         boolean existe = false;
 

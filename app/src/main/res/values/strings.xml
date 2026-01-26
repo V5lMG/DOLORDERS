@@ -159,8 +159,13 @@
     <string name="txtBienvenue">Bienvenue\nsur l’application\nAndroid</string>
     <string name="identifiant">Identifiant</string>
     <string name="motDePasse">Mot de passe</string>
-    <string name="urlApi">URL API :</string>
+    <string name="urlApi">URL de l\'API :</string>
     <string name="login_btn_connexion">Se connecter</string>
     <string name="aide">Besoin d\'aide ?</string>
+    <string name="titre_connexion">Connexion</string>
+    <string name="logo_dolibarr">Logo Dolibarr</string>
+    <string name="erreur_identifiant_ou_mdp">Erreur d\'identifiant ou de mot de passe</string>
+    <string name="besoin_aide">Besoin d\'aide ?</string>
+    <string name="dolorders_mobile_v">DolOrders Mobile v1.0</string>
 
 </resources>

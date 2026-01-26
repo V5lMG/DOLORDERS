@@ -1,5 +1,7 @@
 package fr.dolorders.modele.service;
 
+import static fr.dolorders.utilitaire.SecuriteToken.lireTokenSecurise;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -40,7 +42,7 @@ public class EntrepriseService extends ApiService {
     public void recupererLogoEntreprise(RappelLogo rappel) {
 
         String baseUrl = FichierUtilitaire.getUrlCourante(appContext);
-        String token = FichierUtilitaire.lireTokenSecurise(appContext);
+        String token = lireTokenSecurise(appContext);
 
         boolean prerequisOk = verifierPrerequis(baseUrl, token);
 

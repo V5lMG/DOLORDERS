@@ -1,5 +1,7 @@
 package fr.dolorders.modele.service;
 
+import static fr.dolorders.utilitaire.SecuriteToken.effacerTokenSecurise;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.view.View;
@@ -41,7 +43,7 @@ public class MenuService {
         Toast.makeText(activite, "Déconnexion...", Toast.LENGTH_SHORT).show();
 
         FichierUtilitaire.effacerIdentite(activite);
-        FichierUtilitaire.effacerTokenSecurise(activite);
+        effacerTokenSecurise(activite);
 
         Intent intent = new Intent(activite, ConnexionActivite.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

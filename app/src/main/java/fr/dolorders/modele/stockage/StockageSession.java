@@ -11,8 +11,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.utilitaire.FichierUtilitaire;
+import fr.dolorders.utilitaire.SecuriteToken;
 
 /**
  * Accès unique à la persistance de session (URL, token, identité).
@@ -42,11 +42,11 @@ public class StockageSession {
 
     public void sauvegarderTokenSecurise(String token) {
         if (token == null || token.trim().isEmpty()) return;
-        FichierUtilitaire.stockerTokenSecurise(contexteApp, token.trim());
+        SecuriteToken.stockerTokenSecurise(contexteApp, token.trim());
     }
 
-    public String lireTokenSecurise() {
-        String token = FichierUtilitaire.lireTokenSecurise(contexteApp);
+    public String recupererTokenSecurise() {
+        String token = SecuriteToken.lireTokenSecurise(contexteApp);
         return (token != null && !token.trim().isEmpty()) ? token.trim() : null;
     }
 }
