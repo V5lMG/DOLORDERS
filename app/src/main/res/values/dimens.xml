@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================= -->
+    <!--  Génériques                                               -->
+    <!-- ========================================================= -->
+    <dimen name="taille_texte">18sp</dimen>
+    <dimen name="taille_texte_titre">30sp</dimen>
+
+    <dimen name="marge_minuscule">5dp</dimen>
+    <dimen name="marge_petite">10dp</dimen>
+    <dimen name="marge_moyenne">15dp</dimen>
+    <dimen name="marge_grande">20dp</dimen>
+    <dimen name="marge_tres_grande">25dp</dimen>
+    <dimen name="marge_xx_grande">30dp</dimen>
+    <dimen name="marge_xxx_grande">35dp</dimen>
+
+    <!-- ========================================================= -->
+    <!--  Toolbar                                                  -->
+    <!-- ========================================================= -->
+    <dimen name="toolbar_taille_hamburger">80dp</dimen>
+    <dimen name="toolbar_taille_logo_entreprise">70dp</dimen>
+    <dimen name="toolbar_taille_logo_page">60dp</dimen>
+    <dimen name="toolbar_taille_icone_wifi">40dp</dimen>
+    <dimen name="toolbar_taille_fleche_deroulante">24dp</dimen>
+    <dimen name="taille_texte_utilisateur_co">20sp</dimen>
+
+    <!--NavigationView menu hamburger-->
+    <dimen name="nav_largeur_tiroir">340dp</dimen>
+    <dimen name="nav_taille_icone">32dp</dimen>
+    <dimen name="nav_padding_vertical_btn">25dp</dimen>
+    <dimen name="nav_padding_horizontal_btn">25dp</dimen>
+    <dimen name="nav_marge_horizontale_btn">15dp</dimen>
+    <dimen name="nav_marge_verticale_boutons">10dp</dimen>
+    <dimen name="nav_arrondissement_coin_btn">50dp</dimen>
+
+
+    <!-- ========================================================= -->
+    <!--  Connexion                                                -->
+    <!-- ========================================================= -->
+        <dimen name="logo_taille">200dp</dimen>
+
+        <!-- Marge globale -->
+        <dimen name="tres_petite_marge">24dp</dimen>
+        <dimen name="petite_marge">36dp</dimen>
+        <dimen name="moyenne_marge">48dp</dimen>
+        <dimen name="grande_marge">60dp</dimen>
+        <dimen name="tres_grande_marge">72dp</dimen>
+
+        <!-- Taille texte -->
+        <dimen name="petite_police">18sp</dimen>
+        <dimen name="moyenne_police">22sp</dimen>
+        <dimen name="grande_police">26sp</dimen>
+</resources>

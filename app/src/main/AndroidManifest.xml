@@ -2,24 +2,44 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- permission servant à interroger le système Android -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/logo_android"
+        android:label="@string/nom_app"
+        android:roundIcon="@drawable/logo_android_arrondi"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.DolOrders">
+
         <activity
-            android:name=".MainActivity"
+            android:name=".controleur.ConnexionActivite"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-    </application>
 
+        <activity
+            android:name=".controleur.AccueilActivite"
+            android:exported="false" />
+
+        <activity
+            android:name=".controleur.ClientActivite"
+            android:exported="false" />
+
+        <activity
+            android:name=".controleur.CommandeActivite"
+            android:exported="false" />
+
+        <activity
+            android:name=".controleur.DonneeAEnvoyerActivite"
+            android:exported="false" />
+    </application>
 </manifest>

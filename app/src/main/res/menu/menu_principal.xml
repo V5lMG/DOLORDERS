@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:title="@string/menu_section_action">
+        <menu>
+            <item
+                android:id="@+id/nav_clients"
+                android:icon="@android:drawable/ic_menu_myplaces"
+                android:title="@string/menu_clients" />
+
+            <item
+                android:id="@+id/nav_commandes"
+                android:icon="@android:drawable/ic_menu_agenda"
+                android:title="@string/menu_commandes" />
+        </menu>
+    </item>
+
+    <item android:title="@string/menu_section_synchro">
+        <menu>
+            <item
+                android:id="@+id/nav_envoi_donnees"
+                android:icon="@android:drawable/ic_menu_upload"
+                android:title="@string/menu_envoi_donnees" />
+
+            <item
+                android:id="@+id/nav_synchro_donnees"
+                android:icon="@android:drawable/ic_menu_rotate"
+                android:title="@string/menu_synchro_donnees" />
+        </menu>
+    </item>
+
+</menu>
