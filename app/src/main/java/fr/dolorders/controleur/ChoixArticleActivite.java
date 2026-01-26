@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Locale;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.ChoixArticleService;
+import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
 
 /**
@@ -45,11 +47,12 @@ public class ChoixArticleActivite extends BaseActivite {
     private ArrayAdapter<Article> adapter;
     private int selectedPosition = -1;
 
+    // Le Modèle
+    private ChoixArticleService service;
+
     // Pagination du ListView contenant les articles
-    private List<Article> toutLesArticles = new ArrayList<>();
     private List<Article> articlesAffiches = new ArrayList<>();
     private int pageActuelle = 0;
-    private final int ARTICLES_PAR_PAGE = 16;
     private TextView txtPagination;
     private Button btnPrecedent,
                    btnSuivant;
@@ -68,6 +71,9 @@ public class ChoixArticleActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_choix_article_titre, R.mipmap.ic_caddie, true);
+
+        // Initialisation du Service
+        service = new ChoixArticleService();
 
         // Récupération du client transmis
         Intent intent = getIntent();
@@ -91,9 +97,6 @@ public class ChoixArticleActivite extends BaseActivite {
         txtPagination = findViewById(R.id.txt_pagination);
         btnPrecedent = findViewById(R.id.btn_page_precedente);
         btnSuivant = findViewById(R.id.btn_page_suivante);
-
-        // Articles de test
-        genererArticlesTest();
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -137,7 +140,6 @@ public class ChoixArticleActivite extends BaseActivite {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
-
             Article selected = articlesAffiches.get(position);
             inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", selected.getPrix()));
             calculerTotal();
@@ -158,33 +160,17 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     /**
-     * Génère des articles factices pour tester la pagination.
-     */
-    private void genererArticlesTest() {
-        toutLesArticles.clear();
-        // Génération de 40 articles pour avoir 3 pages
-        for (int i = 1; i <= 40; i++) {
-            double prix = 5.0 + (i * 0.5);
-            toutLesArticles.add(new Article(String.format("%04d", i), "Article Test N°" + i, prix));
-        }
-    }
-
-    /**
      * Gère l'affichage de la pagination :
      * 1. Calcule les articles à afficher pour la page actuelle.
      * 2. Met à jour la liste de l'adapter.
      * 3. Met à jour les boutons (Actif/Inactif) et le numéro de page.
      */
     private void miseAJourPagination() {
-        int debut = pageActuelle * ARTICLES_PAR_PAGE;
-        int fin = Math.min(debut + ARTICLES_PAR_PAGE, toutLesArticles.size());
+        // Le Contrôleur demande au Modèle la liste pour la page courante
+        List<Article> nouvellePage = service.getArticlesPourPage(pageActuelle);
 
         articlesAffiches.clear();
-        if (debut < toutLesArticles.size()) {
-            for (int i = debut; i < fin; i++) {
-                articlesAffiches.add(toutLesArticles.get(i));
-            }
-        }
+        articlesAffiches.addAll(nouvellePage);
 
         // Réinitialiser la sélection car la liste a changé
         selectedPosition = -1;
@@ -193,8 +179,7 @@ public class ChoixArticleActivite extends BaseActivite {
         adapter.notifyDataSetChanged();
 
         // Mise à jour des textes et boutons
-        int totalPages = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
-        if (totalPages == 0) totalPages = 1;
+        int totalPages = service.getNombreTotalPages();
 
         txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
 
@@ -216,7 +201,7 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     public void pageSuivante(View v) {
-        int totalPages = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
+        int totalPages = service.getNombreTotalPages();
         if (pageActuelle < totalPages - 1) {
             pageActuelle++;
             miseAJourPagination();
@@ -227,16 +212,11 @@ public class ChoixArticleActivite extends BaseActivite {
      * Calcule le prix total (Prix Unitaire * Quantité) et met à jour le champ.
      */
     private void calculerTotal() {
-        if (selectedPosition == -1) return; // Si pas d'article sélectionné, on fait rien
-
+        if (selectedPosition == -1) return;
         try {
             Article article = adapter.getItem(selectedPosition);
-            double prix = article.getPrix();
-            String qteStr = inputQuantite.getText().toString();
-            int qte = qteStr.isEmpty() ? 0 : Integer.parseInt(qteStr);
-
-            double total = prix * qte;
-
+            // Appel au modèle pour le calcul
+            double total = service.calculerTotal(article, inputQuantite.getText().toString());
             inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
         } catch (Exception e) {
             inputPrixTotal.setText("0.00 €");
@@ -253,23 +233,5 @@ public class ChoixArticleActivite extends BaseActivite {
             return;
         }
         Toast.makeText(this, "Article ajouté (Simulation)", Toast.LENGTH_SHORT).show();
-    }
-
-    // =========================================================================
-    // CLASSE TEMPORAIRE POUR TESTER SANS AVOIR LE FICHIER DEFINISSANT L'OBJET ARTICLE
-    // =========================================================================
-    public static class Article {
-        private String id;
-        private String label;
-        private double prix;
-
-        public Article(String id, String label, double prix) {
-            this.id = id;
-            this.label = label;
-            this.prix = prix;
-        }
-
-        public String getLabel() { return label; }
-        public double getPrix() { return prix; }
     }
 }

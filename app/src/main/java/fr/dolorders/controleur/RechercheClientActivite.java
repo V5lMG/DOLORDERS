@@ -11,7 +11,7 @@ import android.view.View;
 import com.google.android.material.textfield.TextInputEditText;
 
 import fr.dolorders.R;
-
+import fr.dolorders.modele.RechercheClientService;
 /**
  * Activité permettant de rechercher un client via plusieurs critères de filtrage.
  * Cette page est la première étape du processus de création d'une commande.
@@ -34,6 +34,9 @@ public class RechercheClientActivite extends BaseActivite {
     private TextInputEditText champSaisieVille;
     private TextInputEditText champSaisieTel;
 
+    // Le Modèle
+    private RechercheClientService service;
+
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_recherche_client;
@@ -43,6 +46,9 @@ public class RechercheClientActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_recherche_client_titre, R.mipmap.ic_caddie, true);
+
+        // Initialisation du Service
+        service = new RechercheClientService();
 
         champSaisieId = findViewById(R.id.saisie_recherche_id);
         champSaisieNom = findViewById(R.id.saisie_recherche_nom);
@@ -59,12 +65,12 @@ public class RechercheClientActivite extends BaseActivite {
      */
     public void rechercherClients(View v) {
         // Récupération des données saisies (si null, on prend chaîne vide)
-        String id = lireChamp(champSaisieId);
-        String nom = lireChamp(champSaisieNom);
-        String adresse = lireChamp(champSaisieAdresse);
-        String cp = lireChamp(champSaisieCp);
-        String ville = lireChamp(champSaisieVille);
-        String tel = lireChamp(champSaisieTel);
+        String id = service.lireChamp(champSaisieId);
+        String nom = service.lireChamp(champSaisieNom);
+        String adresse = service.lireChamp(champSaisieAdresse);
+        String cp = service.lireChamp(champSaisieCp);
+        String ville = service.lireChamp(champSaisieVille);
+        String tel = service.lireChamp(champSaisieTel);
 
         Intent intention = new Intent(this, ChoixClientActivite.class);
         intention.putExtra(EXTRA_FILTRE_ID, id);
@@ -75,17 +81,5 @@ public class RechercheClientActivite extends BaseActivite {
         intention.putExtra(EXTRA_FILTRE_TEL, tel);
 
         startActivity(intention);
-    }
-
-    /**
-     * Utilitaire pour lire le texte d'un champ en évitant de récupérer un null.
-     * @param champ Le champ à lire.
-     * @return Le texte du champ ou une chaîne vide si null.
-     */
-    private String lireChamp(TextInputEditText champ) {
-        if (champ != null && champ.getText() != null) {
-            return champ.getText().toString().trim();
-        }
-        return "";
     }
 }

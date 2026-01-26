@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.ChoixClientService;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.utilitaire.FichierUtilitaire;
 import fr.dolorders.utilitaire.JsonUtilitaire;
@@ -42,19 +43,14 @@ import fr.dolorders.utilitaire.JsonUtilitaire;
 public class ChoixClientActivite extends BaseActivite {
 
     public static final String EXTRA_CLIENT_SELECTIONNE = "client_selectionne";
-    private static final String NOM_FICHIER_CLIENTS_LOCAL = "clients_local.json";
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients.json";
 
     private ListView listView;
     private ArrayAdapter<Client> adapter;
     private int selectedPosition = -1; // Position de l'élément sélectionné (-1 = aucun)
 
-    private String fId,
-            fNom,
-            fAdresse,
-            fCp,
-            fVille,
-            fTel;
+    // Le Modèle
+    private ChoixClientService service;
+
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_client;
@@ -67,16 +63,19 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView = findViewById(R.id.listview_clients);
 
+        // Initialisation du Service
+        service = new ChoixClientService(this);
+
         // Récupération des filtres depuis l'Intent
         Intent intent = getIntent();
-        fId = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ID);
-        fNom = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_NOM);
-        fAdresse = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ADRESSE);
-        fCp = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_CP);
-        fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
-        fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
+        String fId = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ID);
+        String fNom = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_NOM);
+        String fAdresse = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ADRESSE);
+        String fCp = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_CP);
+        String fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
+        String fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
 
-        List<Client> clientsAffiches = chargerClientsFiltres();
+        List<Client> clientsAffiches = service.chargerClientsFiltres(fId, fNom, fAdresse, fCp, fVille, fTel);
 
         // Configuration de l'Adapter
         // L'Adapter fait le lien entre les données (List<Client>) et l'affichage (ListView).
@@ -129,60 +128,6 @@ public class ChoixClientActivite extends BaseActivite {
             selectedPosition = position;
             adapter.notifyDataSetChanged();
         });
-    }
-
-    /**
-     * Lit les fichiers JSON, convertit en objets Client et applique les filtres.
-     */
-    private List<Client> chargerClientsFiltres() {
-        List<Client> resultats = new ArrayList<>();
-        Gson gson = new Gson();
-
-        try {
-            // Lecture des clients LOCAUX
-            String jsonLocal = FichierUtilitaire.lireFichier(this, NOM_FICHIER_CLIENTS_LOCAL);
-            JSONArray arrayLocal = JsonUtilitaire.ObjetToJsonArray(jsonLocal);
-
-            for (int i = 0; i < arrayLocal.length(); i++) {
-                JSONObject obj = arrayLocal.getJSONObject(i);
-                // Conversion JSON -> Objet Client via GSON
-                Client client = gson.fromJson(obj.toString(), Client.class);
-
-                if (correspondAuxFiltres(client)) {
-                    resultats.add(client);
-                }
-            }
-
-            // Lecture des clients importés (DOLIBARR)
-            // Pour l'instant, le fichier n'existe pas, d'ou l'existance de ces commantaires
-            // String jsonImport = FichierUtilitaire.lireFichier(this, NOM_FICHIER_CLIENTS_IMPORTE);
-            // ... même logique de boucle ...
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            Toast.makeText(this, "Erreur lors du chargement des clients", Toast.LENGTH_SHORT).show();
-        }
-
-        return resultats;
-    }
-
-    /**
-     * Vérifie si un client correspond à tous les critères saisis (ET logique).
-     * La recherche est insensible à la casse (donc minuscule/majuscule).
-     */
-    private boolean correspondAuxFiltres(Client client) {
-        if (!estVide(fId) && !client.getId().toLowerCase().contains(fId.toLowerCase())) return false;
-        if (!estVide(fNom) && !client.getNom().toLowerCase().contains(fNom.toLowerCase())) return false;
-        if (!estVide(fAdresse) && !client.getAdresse().toLowerCase().contains(fAdresse.toLowerCase())) return false;
-        if (!estVide(fCp) && !client.getCodePostal().contains(fCp)) return false;
-        if (!estVide(fVille) && !client.getVille().toLowerCase().contains(fVille.toLowerCase())) return false;
-        if (!estVide(fTel) && !client.getTelephone().contains(fTel)) return false;
-
-        return true;
-    }
-
-    private boolean estVide(String s) {
-        return s == null || s.trim().isEmpty();
     }
 
     /**
