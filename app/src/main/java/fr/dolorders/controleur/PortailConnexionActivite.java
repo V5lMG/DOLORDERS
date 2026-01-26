@@ -11,6 +11,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -45,7 +46,7 @@ public class PortailConnexionActivite extends AppCompatActivity {
     private EditText inputIdentifiant;
     private EditText inputPassword;
     private AutoCompleteTextView autoCompleteApiUrl;
-    private TextView aideTexte;
+    private Button aideTexte;
     private Api monApi;
 
     @Override
@@ -56,7 +57,7 @@ public class PortailConnexionActivite extends AppCompatActivity {
         inputIdentifiant = findViewById(R.id.inputIdentifiant);
         inputPassword = findViewById(R.id.inputPassword);
         autoCompleteApiUrl = findViewById(R.id.autoCompleteApiUrl);
-        aideTexte = findViewById(R.id.aideTexte);
+        aideTexte = findViewById(R.id.btnAide);
 
         // Initialisation de l'API via le Singleton
         monApi = Api.getInstance(this);

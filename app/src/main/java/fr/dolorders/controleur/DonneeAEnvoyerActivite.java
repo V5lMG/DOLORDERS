@@ -44,6 +44,11 @@ public class DonneeAEnvoyerActivite extends BaseActivite {
     }
 
     @Override
+    protected int getNumeroPageAide() {
+        return 0;
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 

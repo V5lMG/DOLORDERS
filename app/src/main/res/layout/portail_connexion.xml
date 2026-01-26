@@ -147,15 +147,18 @@
             android:layout_weight="1"/>
     </TableLayout>
 
-    <TextView
-        android:id="@+id/aideTexte"
+    <Button
+        android:id="@+id/btnAide"
         android:layout_width="match_parent"
         android:layout_height="@dimen/tres_grande_marge"
         android:layout_alignParentBottom="true"
         android:text="@string/aide"
         android:textColor="@color/blanc"
         android:textSize="@dimen/grande_police"
-        android:gravity="center"
-        android:background="@color/bleu_roi"/>
+        android:backgroundTint="@color/bleu_roi"
+        android:onClick="onClickAfficherAide"
+        app:cornerRadius="0dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp" />
 
 </RelativeLayout>

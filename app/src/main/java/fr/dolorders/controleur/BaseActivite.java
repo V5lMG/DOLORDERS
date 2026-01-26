@@ -26,6 +26,7 @@ import com.google.android.material.navigation.NavigationView;
 
 import fr.dolorders.R;
 import fr.dolorders.utilitaire.UtilitaireReseau;
+import fr.dolorders.utilitaire.AideUtilitaire;
 import fr.dolorders.modele.Api;
 
 public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -51,6 +52,10 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
     @LayoutRes
     protected abstract int getLayoutContenu(); // layout spécifique (sans header/footer/drawer)
+
+    // 👇 AJOUT 2 : La méthode abstraite qui force les pages à donner leur numéro
+    protected abstract int getNumeroPageAide();
+    // 👆 FIN AJOUT
 
     // TODO revoir le code de la header pour les valeurs par défaut
 
@@ -311,5 +316,13 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                 // Gérer l'erreur
             }
         });
+    }
+
+    public void onClickAide(View v) {
+        // 1. On demande à la page en cours : "C'est quoi ton numéro de page ?"
+        int page = getNumeroPageAide();
+
+        // 2. On lance l'ouverture du PDF via notre utilitaire
+        AideUtilitaire.ouvrirManuel(this, page);
     }
 }

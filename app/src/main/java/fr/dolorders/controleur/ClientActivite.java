@@ -79,6 +79,11 @@ public class ClientActivite extends BaseActivite {
         return R.layout.client_creation;
     }
 
+    @Override
+    protected int getNumeroPageAide() {
+        return 1; // Numéro de la page d'aide correspondant à la vue
+    }
+
     /**
      * Initialise l’activité : entête, vues, services et état initial du bandeau.
      *
