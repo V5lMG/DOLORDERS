@@ -4,6 +4,7 @@
  */
 package fr.dolorders.controleur;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -22,6 +23,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +46,7 @@ public class ChoixArticleActivite extends BaseActivite {
     // Client sélectionné à l'étape précédente
     private Client clientCommande;
 
+    // Liste et Pagination
     private ListView listView;
     private ArrayAdapter<Article> adapter;
     private int selectedPosition = -1;
@@ -61,6 +65,10 @@ public class ChoixArticleActivite extends BaseActivite {
     private EditText inputQuantite;
     private EditText inputPrixUnitaire;
     private EditText inputPrixTotal;
+
+    // Filtres
+    private TextInputEditText inputRechercheArticle;
+    private TextInputEditText inputRechercheId;
 
     @Override
     protected int getLayoutContenu() {
@@ -97,6 +105,8 @@ public class ChoixArticleActivite extends BaseActivite {
         txtPagination = findViewById(R.id.txt_pagination);
         btnPrecedent = findViewById(R.id.btn_page_precedente);
         btnSuivant = findViewById(R.id.btn_page_suivante);
+        inputRechercheArticle = findViewById(R.id.input_recherche_article);
+        inputRechercheId = findViewById(R.id.input_recherche_id);
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -126,7 +136,6 @@ public class ChoixArticleActivite extends BaseActivite {
                     radio.setChecked(false);
                     radio.setButtonTintList(ColorStateList.valueOf(Color.LTGRAY)); // Gris
                 }
-
                 convertView.setBackgroundColor(getResources().getColor(R.color.background_screen));
                 return convertView;
             }
@@ -160,6 +169,50 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     /**
+     * Méthode appelée par le bouton Loupe (défini dans le XML par onClick).
+     * 1. Lit les champs
+     * 2. Demande au modèle de filtrer
+     * 3. Revient page 0 et rafraîchit
+     */
+    public void rechercherArticles(View v) {
+        String libelle = "";
+        if (inputRechercheArticle.getText() != null) {
+            libelle = inputRechercheArticle.getText().toString();
+        }
+
+        String id = "";
+        if (inputRechercheId.getText() != null) {
+            id = inputRechercheId.getText().toString();
+        }
+
+        // Le service met à jour sa liste interne "articlesFiltres"
+        service.filtrerArticles(libelle, id);
+
+        // On réinitialise l'affichage à la première page
+        pageActuelle = 0;
+        selectedPosition = -1;
+
+        miseAJourPagination();
+
+        // Feedback si aucun résultat
+        if (service.getNombreTotalPages() == 1 && articlesAffiches.isEmpty()) {
+            Toast.makeText(this, "Aucun article trouvé", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Méthode appelée par le bouton Croix (défini dans le XML par onClick).
+     * Vide les champs de recherche et réinitialise la liste complète.
+     */
+    public void effacerFiltres(View v) {
+        inputRechercheArticle.setText("");
+        inputRechercheId.setText("");
+
+        // Relance la recherche avec des champs vides -> affiche tout
+        rechercherArticles(v);
+    }
+
+    /**
      * Gère l'affichage de la pagination :
      * 1. Calcule les articles à afficher pour la page actuelle.
      * 2. Met à jour la liste de l'adapter.
@@ -172,15 +225,16 @@ public class ChoixArticleActivite extends BaseActivite {
         articlesAffiches.clear();
         articlesAffiches.addAll(nouvellePage);
 
-        // Réinitialiser la sélection car la liste a changé
-        selectedPosition = -1;
-        inputPrixUnitaire.setText("");
-        inputPrixTotal.setText("");
+        // Si on a perdu la sélection, on vide les champs prix
+        if (selectedPosition == -1) {
+            inputPrixUnitaire.setText("");
+            inputPrixTotal.setText("");
+        }
+
         adapter.notifyDataSetChanged();
 
         // Mise à jour des textes et boutons
         int totalPages = service.getNombreTotalPages();
-
         txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
 
         // Griser les boutons si nécessaire
@@ -215,7 +269,6 @@ public class ChoixArticleActivite extends BaseActivite {
         if (selectedPosition == -1) return;
         try {
             Article article = adapter.getItem(selectedPosition);
-            // Appel au modèle pour le calcul
             double total = service.calculerTotal(article, inputQuantite.getText().toString());
             inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
         } catch (Exception e) {
@@ -232,6 +285,7 @@ public class ChoixArticleActivite extends BaseActivite {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
+        // TODO: Prochaine étape : envoyer vers Résumé
         Toast.makeText(this, "Article ajouté (Simulation)", Toast.LENGTH_SHORT).show();
     }
 }

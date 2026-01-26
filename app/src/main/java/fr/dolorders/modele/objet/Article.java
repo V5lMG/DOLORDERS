@@ -15,8 +15,8 @@ public class Article {
 
     // TODO : Réfléchir sur l'attribution d'un ID.
     // Si utilisation de UUID.randomUUID(), on peut tomber sur le même UUID ??
-    public Article(String label, double prix) {
-        this.id = "";
+    public Article(String id,String label, double prix) {
+        this.id = id;
         this.label = label;
         this.prix = prix;
     }
@@ -25,3 +25,4 @@ public class Article {
     public String getLabel() { return label; }
     public double getPrix() { return prix; }
 }
+

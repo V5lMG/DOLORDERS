@@ -12,14 +12,21 @@ import fr.dolorders.modele.objet.Article;
 /**
  * Service gérant les articles, la pagination et le calcul des prix.
  */
-public class    ChoixArticleService {
+public class ChoixArticleService {
 
     private final List<Article> toutLesArticles;
-    private final int ARTICLES_PAR_PAGE = 16;
+    private List<Article> articlesFiltres;
+    private final int ARTICLES_PAR_PAGE = 9;
 
     public ChoixArticleService() {
         this.toutLesArticles = new ArrayList<>();
+        this.articlesFiltres = new ArrayList<>();
+
+        // Génération des articles des fausses données
         genererArticlesTest();
+
+        // Le tableau affiche tout par défaut
+        this.articlesFiltres.addAll(toutLesArticles);
     }
 
     /**
@@ -29,32 +36,61 @@ public class    ChoixArticleService {
         toutLesArticles.clear();
         for (int i = 1; i <= 40; i++) {
             double prix = 5.0 + (i * 0.5);
-            toutLesArticles.add(new Article("Article Test N°" + i, prix));
+            // On génère un ID de test pour tester les filtres
+            String id = String.valueOf(1000 + i);
+            toutLesArticles.add(new Article(id,"Article Test N°" + i, prix));
+        }
+    }
+
+    /**
+     * Filtre la liste des articles selon l'ID et le Libellé.
+     * Met à jour la liste 'articlesFiltres' utilisée par la pagination.
+     * @param filtreLibelle texte contenu dans le nom (insensible à la casse)
+     * @param filtreId texte contenu dans l'ID
+     */
+    public void filtrerArticles(String filtreLibelle, String filtreId) {
+        articlesFiltres.clear();
+
+        String libelleClean = (filtreLibelle == null) ? "" : filtreLibelle.trim().toLowerCase();
+        String idClean = (filtreId == null) ? "" : filtreId.trim();
+
+        for (Article article : toutLesArticles) {
+            boolean matchLibelle = libelleClean.isEmpty() ||
+                    article.getLabel().toLowerCase().contains(libelleClean);
+
+            boolean matchId = idClean.isEmpty() ||
+                    article.getId().contains(idClean);
+
+            // Si ça correspond aux deux critères, on ajoute
+            if (matchLibelle && matchId) {
+                articlesFiltres.add(article);
+            }
         }
     }
 
     /**
      * Retourne la sous-liste d'articles pour une page donnée.
+     * (Basé sur la liste FILTRÉE).
      */
     public List<Article> getArticlesPourPage(int page) {
-        List<Article> articlesAffiches = new ArrayList<>();
+        List<Article> pageArticles = new ArrayList<>();
         int debut = page * ARTICLES_PAR_PAGE;
-        int fin = Math.min(debut + ARTICLES_PAR_PAGE, toutLesArticles.size());
+        int fin = Math.min(debut + ARTICLES_PAR_PAGE, articlesFiltres.size());
 
-        if (debut < toutLesArticles.size()) {
+        if (debut < articlesFiltres.size()) {
             for (int i = debut; i < fin; i++) {
-                articlesAffiches.add(toutLesArticles.get(i));
+                pageArticles.add(articlesFiltres.get(i));
             }
         }
-        return articlesAffiches;
+        return pageArticles;
     }
 
     /**
      * Calcule le nombre total de pages.
      */
     public int getNombreTotalPages() {
-        int total = (int) Math.ceil((double) toutLesArticles.size() / ARTICLES_PAR_PAGE);
-        return total == 0 ? 1 : total;
+        if (articlesFiltres.isEmpty()) return 1;
+        return (int) Math.ceil((double) articlesFiltres.size() / ARTICLES_PAR_PAGE);
     }
 
     /**
