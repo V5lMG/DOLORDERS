@@ -319,10 +319,10 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     public void onClickAide(View v) {
-        // 1. On demande à la page en cours : "C'est quoi ton numéro de page ?"
+
         int page = getNumeroPageAide();
 
-        // 2. On lance l'ouverture du PDF via notre utilitaire
+        // Lancement de l'ouverture du PDF via notre utilitaire
         AideUtilitaire.ouvrirManuel(this, page);
     }
 }

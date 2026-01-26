@@ -10,9 +10,7 @@ import fr.dolorders.R;
 public class AccueilActivite extends BaseActivite {
 
     @Override
-    protected int getLayoutContenu() {
-        return R.layout.accueil; // nouveau layout (contenu uniquement)
-    }
+    protected int getLayoutContenu() { return R.layout.accueil; }
 
     @Override
     protected int getNumeroPageAide() {

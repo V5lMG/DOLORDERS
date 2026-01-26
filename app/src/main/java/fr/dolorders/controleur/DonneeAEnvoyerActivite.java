@@ -43,9 +43,14 @@ public class DonneeAEnvoyerActivite extends BaseActivite {
         return R.layout.donnee_stockee_commande;
     }
 
+    /**
+     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
+     *
+     * @return Le numéro de page (4) correspondant à la documentation de cette fonctionnalité.
+     */
     @Override
     protected int getNumeroPageAide() {
-        return 0;
+        return 8;
     }
 
     @Override

@@ -79,9 +79,14 @@ public class ClientActivite extends BaseActivite {
         return R.layout.client_creation;
     }
 
+    /**
+     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
+     *
+     * @return Le numéro de page (4) correspondant à la documentation de cette fonctionnalité.
+     */
     @Override
     protected int getNumeroPageAide() {
-        return 1; // Numéro de la page d'aide correspondant à la vue
+        return 4;
     }
 
     /**
