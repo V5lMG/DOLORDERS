@@ -146,32 +146,3 @@ public class PortailConnexionActivite extends AppCompatActivity {
                 Intent intent = new Intent(this, AccueilActivite.class);
                 // On passe l'objet utilisateur pour l'affichage immédiat, bien que l'API l'ait aussi persisté
                 intent.putExtra("USER_DATA", utilisateur);
-
-                /* Log pour DEBUG l'objet Utilisateur crée */
-                if (utilisateur != null) {
-                    Log.i("DOL_DEBUG", "Id : "     + utilisateur.getId());
-                    Log.i("DOL_DEBUG", "Login : "  + utilisateur.getLogin());
-                    Log.i("DOL_DEBUG", "Nom : "    + utilisateur.getNom());
-                    Log.i("DOL_DEBUG", "Prenom : " + utilisateur.getPrenom());
-                    Log.i("DOL_DEBUG", "Email : "  + utilisateur.getEmail());
-                    Log.i("DOL_DEBUG", "Admin : "  + utilisateur.isAdmin());
-                }
-
-                startActivity(intent);
-                finish(); // Ferme l'activité de connexion pour ne pas qu'elle reste dans la pile
-            } else {
-                // Log.e("API", "Erreur lors de la connexion : " + message);
-                Toast.makeText(this, "Erreur : " + message, Toast.LENGTH_LONG).show();
-            }
-        });
-    }
-
-    /**
-     * Méthode visible uniquement pour les tests.
-     * Permet de remplacer la vraie API par un Mock (fausse API).
-     */
-    @androidx.annotation.VisibleForTesting
-    public void setApi(Api api) {
-        this.monApi = api;
-    }
-}

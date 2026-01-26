@@ -32,7 +32,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 
 import fr.dolorders.controleur.ClientActivite;
-import fr.dolorders.modele.ClientStockage;
+import fr.dolorders.modele.stockage.ClientStockage;
 
 /**
  * Cas testés :
