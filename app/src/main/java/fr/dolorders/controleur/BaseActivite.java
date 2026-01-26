@@ -22,9 +22,7 @@ import fr.dolorders.modele.service.HeaderUiService;
 import fr.dolorders.modele.service.MenuService;
 import fr.dolorders.modele.service.NavigationService;
 import fr.dolorders.modele.service.ReseauService;
-import fr.dolorders.utilitaire.UtilitaireReseau;
 import fr.dolorders.utilitaire.AideUtilitaire;
-import fr.dolorders.modele.Api;
 
 public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -51,7 +49,6 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     private final MenuService menuService = new MenuService();
     private final NavigationService navigationService = new NavigationService();
     private final ReseauService reseauService = new ReseauService();
-
 
     @LayoutRes
     protected abstract int getLayoutContenu();

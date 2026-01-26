@@ -17,7 +17,7 @@ import java.io.OutputStream;
  * vers le cache de l'application, puis de l'ouvrir via une application tierce
  * (lecteur PDF) en tentant de cibler une page spécifique.
  */
-public class AideUtilitaire {
+public final class AideUtilitaire {
 
     /** Nom du fichier PDF stocké dans le dossier assets/ */
     private static final String NOM_FICHIER = "manuel.pdf";
