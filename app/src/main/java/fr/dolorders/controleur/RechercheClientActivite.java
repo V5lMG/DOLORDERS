@@ -82,4 +82,18 @@ public class RechercheClientActivite extends BaseActivite {
 
         startActivity(intention);
     }
+
+    /**
+     * Action déclenchée par le bouton "Croix"
+     * Vide tous les champs de saisie.
+     * @param v La vue (bouton) qui a déclenché l'événement.
+     */
+    public void effacerFiltres(View v) {
+        champSaisieId.setText("");
+        champSaisieNom.setText("");
+        champSaisieAdresse.setText("");
+        champSaisieCp.setText("");
+        champSaisieVille.setText("");
+        champSaisieTel.setText("");
+    }
 }
