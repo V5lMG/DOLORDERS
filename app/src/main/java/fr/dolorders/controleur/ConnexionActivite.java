@@ -18,6 +18,7 @@ import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.modele.service.AuthentificationService;
 import fr.dolorders.modele.service.ApiService;
 import fr.dolorders.modele.stockage.StockageSession;
+import fr.dolorders.utilitaire.AideUtilitaire;
 
 public class ConnexionActivite extends AppCompatActivity {
 
@@ -39,6 +40,15 @@ public class ConnexionActivite extends AppCompatActivity {
         configurerInterface();
         chargerHistoriqueUrls();
         redirigerSiSessionExiste();
+    }
+
+    /**
+     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
+     *
+     * @return Le numéro de page (7) correspondant à la documentation de cette fonctionnalité.
+     */
+    protected int getNumeroPageAide() {
+        return 7;
     }
 
     private void initialiserVues() {
@@ -179,5 +189,13 @@ public class ConnexionActivite extends AppCompatActivity {
 
         startActivity(intent);
         finish();
+    }
+
+    public void onClickAide(View v) {
+
+        int page = getNumeroPageAide();
+
+        // Lancement de l'ouverture du PDF via notre utilitaire
+        AideUtilitaire.ouvrirManuel(this, page);
     }
 }
