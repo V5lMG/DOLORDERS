@@ -78,7 +78,7 @@ public class ChoixArticleActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.commande_choix_article_titre, R.mipmap.ic_caddie, true);
+        configurerEntete(R.string.commande_choix_article_titre, R.drawable.ic_caddie, true);
 
         // Initialisation du Service
         service = new ChoixArticleService();

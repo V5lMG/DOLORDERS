@@ -49,7 +49,7 @@ public class ChoixClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.commande_choix_client_titre, R.mipmap.ic_caddie,true);
+        configurerEntete(R.string.commande_choix_client_titre, R.drawable.ic_caddie,true);
 
         listView = findViewById(R.id.listview_clients);
 
