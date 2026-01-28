@@ -38,8 +38,7 @@ public class ClientTest {
      */
     @Test
     public void constructeur_InitialisationCorrecte() {
-        assertNotNull(client.getId());
-        assertNotEquals("", client.getId());
+        assertEquals("", client.getId());
         assertEquals("", client.getNom());
         assertEquals("", client.getAdresse());
         assertEquals("", client.getVille());

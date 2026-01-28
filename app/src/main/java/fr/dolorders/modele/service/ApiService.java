@@ -16,7 +16,7 @@ public class ApiService {
         this.appContext = context;
     }
 
-    protected String nettoyerBaseUrl(String baseUrl) {
+    public String nettoyerBaseUrl(String baseUrl) {
 
         String urlNettoyee = "";
 
@@ -64,7 +64,7 @@ public class ApiService {
         return messageUtilisateur;
     }
 
-    protected void afficherToast(String message) {
+    public void afficherToast(String message) {
         if (message != null) {
             Toast.makeText(appContext, message, Toast.LENGTH_LONG).show();
         }
