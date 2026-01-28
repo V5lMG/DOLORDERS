@@ -12,6 +12,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
@@ -26,7 +28,7 @@ public class ChoixClientService {
 
     private static final String NOM_FICHIER_CLIENTS_LOCAL = "clients_local.json";
 
-    // private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients.json";
+    //private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     private final Context context;
     private final Gson gson;
@@ -65,6 +67,35 @@ public class ChoixClientService {
         }
 
         return resultats;
+    }
+
+    /**
+     * Trie une liste de clients selon un critère donné.
+     * @param liste La liste à trier.
+     * @param critere "NOM", "ADRESSE" ou "VILLE".
+     * @param ascendant true pour A-Z, false pour Z-A.
+     */
+    public void trierClients(List<Client> liste, String critere, boolean ascendant) {
+        Comparator<Client> comparator = null;
+
+        switch (critere) {
+            case "NOM":
+                comparator = (c1, c2) -> c1.getNom().compareToIgnoreCase(c2.getNom());
+                break;
+            case "ADRESSE":
+                comparator = (c1, c2) -> c1.getAdresse().compareToIgnoreCase(c2.getAdresse());
+                break;
+            case "VILLE":
+                comparator = (c1, c2) -> c1.getVille().compareToIgnoreCase(c2.getVille());
+                break;
+        }
+
+        if (comparator != null) {
+            if (!ascendant) {
+                comparator = Collections.reverseOrder(comparator);
+            }
+            Collections.sort(liste, comparator);
+        }
     }
 
     /**

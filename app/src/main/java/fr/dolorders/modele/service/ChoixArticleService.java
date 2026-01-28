@@ -5,6 +5,8 @@
 package fr.dolorders.modele.service;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Article;
@@ -91,6 +93,33 @@ public class ChoixArticleService {
     public int getNombreTotalPages() {
         if (articlesFiltres.isEmpty()) return 1;
         return (int) Math.ceil((double) articlesFiltres.size() / ARTICLES_PAR_PAGE);
+    }
+
+    /**
+     * Trie la liste filtrée actuelle.
+     * @param critere "LIBELLE" ou "PRIX"
+     * @param ascendant true pour croissant, false pour décroissant
+     */
+    public void trierArticles(String critere, boolean ascendant) {
+        Comparator<Article> comparator = null;
+
+        switch (critere) {
+            case "LIBELLE":
+                comparator = (a1, a2) -> a1.getLabel().compareToIgnoreCase(a2.getLabel());
+                break;
+            case "PRIX":
+                // Comparaison de double
+                comparator = (a1, a2) -> Double.compare(a1.getPrix(), a2.getPrix());
+                break;
+        }
+
+        if (comparator != null) {
+            if (!ascendant) {
+                comparator = Collections.reverseOrder(comparator);
+            }
+            // On trie la liste qui sert de source à l'affichage
+            Collections.sort(articlesFiltres, comparator);
+        }
     }
 
     /**

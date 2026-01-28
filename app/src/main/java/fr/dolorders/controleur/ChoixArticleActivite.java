@@ -54,6 +54,11 @@ public class ChoixArticleActivite extends BaseActivite {
     // Le Modèle
     private ChoixArticleService service;
 
+    // Logique du tri
+    private String colonneTriActuelle = "LIBELLE";
+    private boolean triAscendant = true;
+    private TextView headerLibelle, headerPrix;
+
     // Pagination du ListView contenant les articles
     private List<Article> articlesAffiches = new ArrayList<>();
     private int pageActuelle = 0;
@@ -107,6 +112,8 @@ public class ChoixArticleActivite extends BaseActivite {
         btnSuivant = findViewById(R.id.btn_page_suivante);
         inputRechercheArticle = findViewById(R.id.input_recherche_article);
         inputRechercheId = findViewById(R.id.input_recherche_id);
+        headerLibelle = findViewById(R.id.header_libelle);
+        headerPrix = findViewById(R.id.header_prix);
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -142,6 +149,10 @@ public class ChoixArticleActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
+        // Tri des articles
+        service.trierArticles("LIBELLE", true);
+        mettreAJourIconesTri();
+
         // Afficher la première page
         miseAJourPagination();
 
@@ -168,6 +179,44 @@ public class ChoixArticleActivite extends BaseActivite {
         });
     }
 
+    public void trierParLibelle(View v) {
+        appliquerTri("LIBELLE");
+    }
+
+    public void trierParPrix(View v) {
+        appliquerTri("PRIX");
+    }
+
+    private void appliquerTri(String nouvelleColonne) {
+        if (colonneTriActuelle.equals(nouvelleColonne)) {
+            triAscendant = !triAscendant;
+        } else {
+            colonneTriActuelle = nouvelleColonne;
+            triAscendant = true;
+        }
+
+        service.trierArticles(colonneTriActuelle, triAscendant);
+
+        // On revient à la page 1 pour voir le début du tri
+        pageActuelle = 0;
+
+        miseAJourPagination();
+        mettreAJourIconesTri();
+    }
+
+    private void mettreAJourIconesTri() {
+        headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+        headerPrix.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+
+        int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
+
+        if ("LIBELLE".equals(colonneTriActuelle)) {
+            headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+        } else if ("PRIX".equals(colonneTriActuelle)) {
+            headerPrix.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+        }
+    }
+
     /**
      * Méthode appelée par le bouton Loupe (défini dans le XML par onClick).
      * 1. Lit les champs
@@ -187,6 +236,9 @@ public class ChoixArticleActivite extends BaseActivite {
 
         // Le service met à jour sa liste interne "articlesFiltres"
         service.filtrerArticles(libelle, id);
+
+        // Après avoir filtré, on réapplique le tri actuel
+        service.trierArticles(colonneTriActuelle, triAscendant);
 
         // On réinitialise l'affichage à la première page
         pageActuelle = 0;

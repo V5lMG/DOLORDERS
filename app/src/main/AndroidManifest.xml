@@ -36,7 +36,8 @@
 
         <activity
             android:name=".controleur.RechercheClientActivite"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan"/>
 
         <activity
             android:name=".controleur.ChoixClientActivite"
@@ -44,7 +45,8 @@
 
         <activity
             android:name=".controleur.ChoixArticleActivite"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan"/>
 
         <activity
             android:name=".controleur.DonneeAEnvoyerActivite"

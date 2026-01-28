@@ -41,6 +41,14 @@ public class ChoixClientActivite extends BaseActivite {
     // Le Modèle
     private ChoixClientService service;
 
+    // Logique de tri
+    private List<Client> clientsAffiches;
+    private String colonneTriActuelle = "NOM"; // Par défaut
+    private boolean triAscendant = true;       // Par défaut
+    private TextView headerNom,
+            headerAdresse,
+            headerVille;
+
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_client;
@@ -50,6 +58,10 @@ public class ChoixClientActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_choix_client_titre, R.drawable.ic_caddie,true);
+
+        headerNom = findViewById(R.id.header_nom);
+        headerAdresse = findViewById(R.id.header_adresse);
+        headerVille = findViewById(R.id.header_ville);
 
         listView = findViewById(R.id.listview_clients);
 
@@ -65,7 +77,11 @@ public class ChoixClientActivite extends BaseActivite {
         String fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
         String fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
 
-        List<Client> clientsAffiches = service.chargerClientsFiltres(fId, fNom, fAdresse, fCp, fVille, fTel);
+        clientsAffiches = service.chargerClientsFiltres(fId, fNom, fAdresse, fCp, fVille, fTel);
+
+        // Tri par défaut
+        service.trierClients(clientsAffiches, "NOM", true);
+        mettreAJourIconesTri();
 
         // Configuration de l'Adapter
         // L'Adapter fait le lien entre les données (List<Client>) et l'affichage (ListView).
@@ -119,6 +135,68 @@ public class ChoixClientActivite extends BaseActivite {
             adapter.notifyDataSetChanged();
         });
     }
+
+    // --- Méthodes liées aux clics XML ---
+
+    public void trierParNom(View v) {
+        appliquerTri("NOM");
+    }
+
+    public void trierParAdresse(View v) {
+        appliquerTri("ADRESSE");
+    }
+
+    public void trierParVille(View v) {
+        appliquerTri("VILLE");
+    }
+
+    /**
+     * Logique centrale du tri :
+     * - Si on clique sur la même colonne : on inverse l'ordre.
+     * - Si on change de colonne : on met par défaut en Ascendant.
+     */
+    private void appliquerTri(String nouvelleColonne) {
+        if (colonneTriActuelle.equals(nouvelleColonne)) {
+            triAscendant = !triAscendant; // Inverse
+        } else {
+            colonneTriActuelle = nouvelleColonne;
+            triAscendant = true; // Reset à A-Z
+        }
+
+        // Appel au modèle
+        service.trierClients(clientsAffiches, colonneTriActuelle, triAscendant);
+
+        // Mise à jour visuelle
+        adapter.notifyDataSetChanged();
+        mettreAJourIconesTri();
+    }
+
+    /**
+     * Affiche la petite flèche sur la bonne colonne et l'efface sur les autres.
+     */
+    private void mettreAJourIconesTri() {
+        // Reset (0 = aucune icône)
+        headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+        headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+        headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
+
+        // Choix de l'icône (Haut ou Bas)
+        int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
+
+        // Application sur la colonne active
+        switch (colonneTriActuelle) {
+            case "NOM":
+                headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+                break;
+            case "ADRESSE":
+                headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+                break;
+            case "VILLE":
+                headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+                break;
+        }
+    }
+
 
     /**
      * Retourne à l'écran de recherche.
