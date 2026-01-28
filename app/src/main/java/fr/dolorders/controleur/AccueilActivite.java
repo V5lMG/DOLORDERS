@@ -7,13 +7,25 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
+import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.StockageSession;
 
 public class AccueilActivite extends BaseActivite {
 
     private TextView texteStatutConnexion;
 
     private final ReseauService reseauService = new ReseauService();
+
+    private SyncService syncService;
+
+    private ClientStockage clientStockage;
+
+    private StockageSession stockageSession;
+
+    private NotificationService notificationService;
 
     @Override
     protected int getLayoutContenu() { return R.layout.accueil; }
@@ -30,6 +42,16 @@ public class AccueilActivite extends BaseActivite {
 
         binderVuesAccueil();
         appliquerStatutConnexion(reseauService.estConnecte());
+
+        // --- INITIALISATION DES SERVICES ---
+        // On initialise les dépendances nécessaires au SyncService
+        // Note : Assure-toi que les noms de fichiers correspondent à ceux utilisés dans ClientActivite
+        clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
+        stockageSession = new StockageSession(this);
+
+        // On crée l'instance du service de synchronisation
+        syncService = new SyncService(this, clientStockage, stockageSession);
+        notificationService = new NotificationService(this);
     }
 
     @Override
@@ -38,7 +60,7 @@ public class AccueilActivite extends BaseActivite {
 
         reseauService.demarrerSurveillance(
                 this,
-                widgetIconeStatutWifi, // si ton header l’affiche sur cette page (sinon null)
+                widgetIconeStatutWifi,
                 new ReseauService.RappelReseau() {
                     @Override
                     public void onConnecte() {
@@ -88,7 +110,45 @@ public class AccueilActivite extends BaseActivite {
         startActivity(new Intent(this, DonneeAEnvoyerActivite.class));
     }
 
+    /**
+     * Action déclenchée par le clic sur le bouton "Recharger Données".
+     * <p>
+     * Orchestre le flux de synchronisation :
+     * <ol>
+     * <li>Vérifie les pré-requis réseaux (Fail-fast).</li>
+     * <li>Verrouille l'interface pour empêcher les actions concurrentes.</li>
+     * <li>Délègue le traitement lourd au service asynchrone.</li>
+     * </ol>
+     * </p>
+     *
+     * @param v La vue (bouton) à l'origine de l'événement.
+     */
     public void onClickRechargerDonnees(View v) {
-        Toast.makeText(this, "Fonctionnalité d'envoi à venir", Toast.LENGTH_SHORT).show();
+
+        if (!reseauService.estConnecte()) {
+            notificationService.afficherMessageErreur(
+                    "Pas de connexion Internet",
+                    "Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les clients avec Dolibarr."
+            );
+            return;
+        }
+
+        v.setEnabled(false);
+        notificationService.afficherChargement("Récupération des clients...");
+
+        syncService.synchroniserClients(
+                // Cas SUCCÈS
+                messageSucces -> {
+                    notificationService.cacherChargement();
+                    Toast.makeText(this, messageSucces, Toast.LENGTH_LONG).show();
+                    v.setEnabled(true);
+                },
+                // Cas ERREUR
+                error -> {
+                    notificationService.cacherChargement();
+                    notificationService.afficherMessageErreur("Erreur Serveur", "Impossible de contacter Dolibarr. Vérifiez l'URL ou le VPN.");
+                    v.setEnabled(true);
+                }
+        );
     }
 }

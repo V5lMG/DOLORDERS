@@ -44,7 +44,7 @@ public class Client {
 
     /** Identifiant unique du client (généré à la création). */
     @SerializedName("id")
-    private final String id;
+    private String id;
 
     /** Nom du client. */
     @SerializedName("nom_client")
@@ -90,7 +90,7 @@ public class Client {
      * Construit un client avec un identifiant unique et des champs initialisés.
      */
     public Client() {
-        this.id = UUID.randomUUID().toString();
+        this.id = "";
         this.nom = "";
         this.adresse = "";
         this.ville = "";
@@ -101,6 +101,15 @@ public class Client {
         this.tmsRemontee = "";
         this.majEffectue = 0;
         this.fkUserSaisie = "";
+    }
+
+    /**
+     * Définit l'id du client.
+     *
+     * @param id identifiant du client
+     */
+    public void setId(String id) {
+        this.id = id;
     }
 
     /**
