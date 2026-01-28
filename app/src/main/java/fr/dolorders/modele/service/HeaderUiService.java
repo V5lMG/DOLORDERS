@@ -5,12 +5,9 @@
 package fr.dolorders.modele.service;
 
 import android.app.Activity;
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-
-import androidx.core.content.ContextCompat;
 
 import fr.dolorders.R;
 import fr.dolorders.utilitaire.FichierUtilitaire;
@@ -88,62 +85,6 @@ public class HeaderUiService {
     }
 
     /**
-     * Attache les actions et styles aux onglets.
-     *
-     * @param activite activité hôte
-     * @param btnClients onglet "clients"
-     * @param btnCommandes onglet "commandes"
-     * @param actionClients action au clic "clients"
-     * @param actionCommandes action au clic "commandes"
-     */
-    public void attacherOnglets(Activity activite, TextView btnClients,
-                                TextView btnCommandes, View.OnClickListener actionClients,
-                                View.OnClickListener actionCommandes) {
-        attacherOngletClients(
-                activite,
-                btnClients,
-                btnCommandes,
-                actionClients
-        );
-
-        attacherOngletCommandes(
-                activite,
-                btnClients,
-                btnCommandes,
-                actionCommandes
-        );
-
-        majStyleOnglets(activite, btnClients, btnCommandes, true);
-    }
-
-    /**
-     * Met à jour le style des onglets.
-     *
-     * @param activite activité hôte
-     * @param btnClients onglet "clients"
-     * @param btnCommandes onglet "commandes"
-     * @param isClientsActif true si "clients" est actif
-     */
-    private void majStyleOnglets(Activity activite, TextView btnClients,
-                                 TextView btnCommandes, boolean isClientsActif) {
-
-        boolean boutonsOk = (btnClients != null && btnCommandes != null);
-
-        if (boutonsOk) {
-            int blanc = ContextCompat.getColor(activite, R.color.white);
-            int bleu = ContextCompat.getColor(activite, R.color.primary_blue);
-
-            appliquerStyleOnglets(
-                    btnClients,
-                    btnCommandes,
-                    isClientsActif,
-                    bleu,
-                    blanc
-            );
-        }
-    }
-
-    /**
      * Applique un texte si le resId est valide.
      *
      * @param zone zone cible
@@ -200,93 +141,5 @@ public class HeaderUiService {
                 vue.setVisibility(View.GONE);
             }
         }
-    }
-
-    /**
-     * Attache le clic sur l'onglet "clients".
-     *
-     * @param activite activité hôte
-     * @param btnClients onglet "clients"
-     * @param btnCommandes onglet "commandes"
-     * @param actionClients action au clic
-     */
-    private void attacherOngletClients(Activity activite, TextView btnClients,
-                                       TextView btnCommandes, View.OnClickListener actionClients) {
-        if (btnClients != null) {
-            btnClients.setOnClickListener(v -> {
-                majStyleOnglets(activite, btnClients, btnCommandes, true);
-                if (actionClients != null) {
-                    actionClients.onClick(v);
-                }
-            });
-        }
-    }
-
-    /**
-     * Attache le clic sur l'onglet "commandes".
-     *
-     * @param activite activité hôte
-     * @param btnClients onglet "clients"
-     * @param btnCommandes onglet "commandes"
-     * @param actionCommandes action au clic
-     */
-    private void attacherOngletCommandes(Activity activite, TextView btnClients,
-                                         TextView btnCommandes, View.OnClickListener actionCommandes) {
-        if (btnCommandes != null) {
-            btnCommandes.setOnClickListener(v -> {
-                majStyleOnglets(
-                        activite,
-                        btnClients,
-                        btnCommandes,
-                        false
-                );
-                if (actionCommandes != null) {
-                    actionCommandes.onClick(v);
-                }
-            });
-        }
-    }
-
-    /**
-     * Applique le style actif/inactif. TODO enlever si pas besoin
-     *
-     * @param btnClients onglet "clients"
-     * @param btnCommandes onglet "commandes"
-     * @param clientsActif true si "clients" est actif
-     * @param couleurActive couleur du texte actif
-     * @param couleurInactive couleur du texte inactif
-     */
-    private void appliquerStyleOnglets(TextView btnClients, TextView btnCommandes,
-                                       boolean clientsActif, int couleurActive,
-                                       int couleurInactive) {
-        if (clientsActif) {
-            appliquerOngletActif(btnClients, couleurActive);
-            appliquerOngletInactif(btnCommandes, couleurInactive);
-        } else {
-            appliquerOngletInactif(btnClients, couleurInactive);
-            appliquerOngletActif(btnCommandes, couleurActive);
-        }
-    }
-
-    /**
-     * Applique le style d'un onglet actif.
-     *
-     * @param onglet onglet ciblé
-     * @param couleurTexte couleur du texte
-     */
-    private void appliquerOngletActif(TextView onglet, int couleurTexte) {
-        onglet.setBackgroundResource(R.drawable.bg_onglet_actif);
-        onglet.setTextColor(couleurTexte);
-    }
-
-    /**
-     * Applique le style d'un onglet inactif.
-     *
-     * @param onglet onglet ciblé
-     * @param couleurTexte couleur du texte
-     */
-    private void appliquerOngletInactif(TextView onglet, int couleurTexte) {
-        onglet.setBackgroundResource(R.drawable.bg_onglet_inactif);
-        onglet.setTextColor(couleurTexte);
     }
 }

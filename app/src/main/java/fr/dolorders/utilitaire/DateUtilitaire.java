@@ -4,7 +4,8 @@
  */
 package fr.dolorders.utilitaire;
 
-import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
@@ -27,13 +28,14 @@ public final class DateUtilitaire {
 
     /**
      * Retourne la date et l'heure actuelles formatées.
-     * Utilise LocalDateTime pour récupérer l'instant présent
-     * et l'applique au formatteur défini.
+     * Utilise ZonedDateTime pour récupérer l'heure local
+     * francaise et l'applique au formatteur défini.
      *
      * @return date courante formatée (ex: 2025-12-04 14:30:00)
      */
     public static String getMaintenantDate() {
-        return LocalDateTime.now().format(FORMATTER);
+        return ZonedDateTime.now(ZoneId.of("Europe/Paris"))
+                            .format(FORMATTER);
     }
 
     /**

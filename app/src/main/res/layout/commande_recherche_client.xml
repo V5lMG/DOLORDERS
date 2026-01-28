@@ -5,39 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".controller.OrderFormActivity">
+    android:layout_height="match_parent">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/beige_fond_ecran">
-
-        <include
-            android:id="@+id/toolbar_include"
-            layout="@layout/barre_outil"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-        <!-- TODO contenu de la page -->
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <com.google.android.material.navigation.NavigationView
-        android:id="@+id/nav_view"
-        android:layout_width="@dimen/nav_largeur_tiroir"
-        android:layout_height="match_parent"
-        android:layout_gravity="start"
-        android:background="@color/bleu_fonce_dolibarr"
-        app:itemTextColor="@color/noir"
-        app:itemIconTint="@color/noir"
-        app:itemHorizontalPadding="@dimen/nav_padding_horizontal_btn"
-        app:itemVerticalPadding="@dimen/nav_padding_horizontal_btn"
-        app:itemIconSize="@dimen/nav_taille_icone"
-        app:itemTextAppearance="@style/StyleTexteMenu"
-        app:itemBackground="@drawable/disposition_item_menu_principal"
-        app:menu="@menu/menu_principal" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

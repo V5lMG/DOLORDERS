@@ -25,21 +25,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         tools:visibility="visible" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_view_clients"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:clipToPadding="false"
-        android:visibility="gone"
-        tools:visibility="gone"
-        tools:listitem="@layout/item_client"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/bouton_synchroniser"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
     <com.google.android.material.button.MaterialButton
         android:id="@+id/bouton_synchroniser"
         style="@style/Widget.Dol.PrimaryButton"

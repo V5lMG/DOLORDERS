@@ -118,38 +118,50 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Navigue vers l'écran de création d'un client.
-     *
-     * @param v vue déclencheuse
+     * Clic sur le bouton "Clients" (Liste).
+     * XML: android:onClick="onClickListeClients"
      */
-    public void onClickCreerClient(View v) {
+    public void onClickListeClients(View v) {
         startActivity(new Intent(this, ClientActivite.class));
     }
 
     /**
-     * Navigue vers l'écran de création d'une commande.
-     *
-     * @param v vue déclencheuse
+     * Clic sur le bouton "Commandes" (Liste).
+     * XML: android:onClick="onClickListeCommandes"
      */
-    public void onClickCreerCommande(View v) {
+    public void onClickListeCommandes(View v) {
         startActivity(new Intent(this, CommandeActivite.class));
     }
 
     /**
-     * Navigue vers l'écran d'envoi des données.
-     *
-     * @param v vue déclencheuse
+     * Clic sur le bouton "Créer un client" (Ajout).
+     * XML: android:onClick="onClickCreerClient"
      */
-    public void onClickEnvoyerDonnees(View v) {
-        startActivity(new Intent(this, DonneeAEnvoyerActivite.class));
+    public void onClickCreerClient(View v) {
+        startActivity(new Intent(this, CreerClientActivite.class));
     }
 
     /**
-     * Action de rechargement des données (fonctionnalité non implémentée).
-     *
-     * @param v vue déclencheuse
+     * Clic sur le bouton "Créer une commande" (Ajout).
+     * XML: android:onClick="onClickCreerCommande"
+     */
+    public void onClickCreerCommande(View v) {
+        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Clic sur le bouton "Envoyer les données".
+     * XML: android:onClick="onClickEnvoyerDonnees"
+     */
+    public void onClickEnvoyerDonnees(View v) {
+        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Clic sur le bouton "Recharger les données".
+     * XML: android:onClick="onClickRechargerDonnees"
      */
     public void onClickRechargerDonnees(View v) {
-        Toast.makeText(this, "Fonctionnalité d'envoi à venir", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
     }
 }

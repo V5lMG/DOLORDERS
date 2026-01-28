@@ -10,12 +10,7 @@
     <!--====================== ====================== ======================-->
     <!--====================== Page menu              ======================-->
     <!--====================== ====================== ======================-->
-    <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant de faciliter la saisie des commandes et des clients de votre entreprise !</string>
-
-    <string name="acc_btn_creer_client">Créer un client</string>
-    <string name="acc_btn_creer_commande">Créer une commande</string>
-    <string name="acc_btn_envoyer_donnees">Envoyer les données</string>
-    <string name="acc_btn_recharger_donnees">Recharger les données</string>
+    <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant la saisie des commandes et des clients de votre entreprise !</string>
 
     <!-- temps -->
     <string name="acc_titre">DolOrders</string>
@@ -112,20 +107,24 @@
     <!-- menu -->
     <string name="tool_bar_item_menu_clients">Créer un client</string>
     <string name="tool_bar_item_menu_commandes">Créer une commande</string>
-    <string name="tool_bar_item_menu_envoi_données">Envoyer les données</string>
-    <string name="tool_bar_item_menu_synchro_donnees">Recharger les données</string>
+    <string name="tool_bar_item_menu_envoi_donnees">Envoyer les données</string>
+    <string name="tool_bar_item_menu_recuperer_donnees">Recharger les données</string>
 
     <string name="tool_bar_section_synchronisation">Synchronisation</string>
 
 
 
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
-    <string name="menu_clients">Création Client</string>
+    <string name="menu_accueil">Accueil</string>
+    <string name="menu_clients">Clients</string>
     <string name="menu_commandes">Commandes</string>
+
     <string name="menu_section_synchro">Synchronisation</string>
-    <string name="menu_section_action">Actions</string>
-    <string name="menu_envoi_donnees">Envoyer les données</string>
-    <string name="menu_synchro_donnees">Recharger les données</string>
+    <string name="menu_section_raccourci">Raccourcis</string>
+
+    <string name="menu_envoi_donnees">Envoyer</string>
+    <string name="menu_synchro_donnees">Recharger depuis Dolibarr</string>
+
     <string name="action_deconnexion">Se déconnecter</string>
 
     <string name="desc_menu_hamburger">Ouvrir le menu</string>
@@ -159,7 +158,7 @@
     <string name="txtBienvenue">Bienvenue\nsur l’application\nAndroid</string>
     <string name="identifiant">Identifiant</string>
     <string name="motDePasse">Mot de passe</string>
-    <string name="urlApi">URL de l\'API :</string>
+    <string name="urlApi">URL de l\'API</string>
     <string name="login_btn_connexion">Se connecter</string>
     <string name="aide">Besoin d\'aide ?</string>
     <string name="titre_connexion">Connexion</string>
@@ -174,5 +173,6 @@
     <string name="auth_erreur_token">Impossible de récupérer le token.</string>
 
     <string name="deconnexion_toast">Déconnexion ... </string>
+    <string name="synchronisation_des_donnees">Synchronisation des données</string>
 
 </resources>

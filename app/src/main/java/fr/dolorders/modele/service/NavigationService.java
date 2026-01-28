@@ -12,6 +12,10 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
 import fr.dolorders.R;
+import fr.dolorders.controleur.AccueilActivite;
+import fr.dolorders.controleur.ClientActivite;
+import fr.dolorders.controleur.CreerClientActivite;
+import fr.dolorders.controleur.CommandeActivite;
 
 /**
  * Service de navigation via DrawerLayout.
@@ -53,29 +57,39 @@ public class NavigationService {
      */
     public boolean gererNavigation(Activity activite, DrawerLayout tiroir, int itemId) {
         Class<?> targetActivity = null;
+        String messageToast = null;
         String pageName = "";
 
-        if (itemId == R.id.nav_clients) {
-            pageName = "Créer un client";
-        } else if (itemId == R.id.nav_commandes) {
-            pageName = "Créer une commande";
-        } else if (itemId == R.id.nav_envoi_donnees) {
-            pageName = "Envoyer les données";
-        } else if (itemId == R.id.nav_synchro_donnees) {
-            pageName = "Recharger les données";
+        if (itemId == R.id.accueil) {
+            targetActivity = AccueilActivite.class;
+        }
+        else if (itemId == R.id.nav_clients) {
+            targetActivity = ClientActivite.class;
+        }
+        else if (itemId == R.id.nav_commandes) {
+            targetActivity = CommandeActivite.class;
         }
 
-        if (activite.getClass().equals(targetActivity)) {
-            Toast.makeText(
-                    activite,
-                    "Vous êtes déjà sur la page : " + pageName,
-                    Toast.LENGTH_SHORT
-            ).show();
-        } else {
-            Intent intent = new Intent(activite, targetActivity);
-            activite.startActivity(intent);
+        else if (itemId == R.id.nav_creer_client) {
+            targetActivity = CreerClientActivite.class;
+        }
+        else if (itemId == R.id.nav_creer_commande) {
+            messageToast = "Incoming Soon";
         }
 
+        else if (itemId == R.id.nav_envoi_donnees || itemId == R.id.nav_synchro_donnees) {
+            messageToast = "Incoming Soon";
+        }
+
+        if (targetActivity != null) {
+            if (activite.getClass().equals(targetActivity)) {
+                Toast.makeText(activite, "Vous êtes déjà sur la page : "
+                                              + pageName, Toast.LENGTH_SHORT).show();
+            } else {
+                Intent intent = new Intent(activite, targetActivity);
+                activite.startActivity(intent);
+            }
+        }
         fermerTiroir(tiroir);
         return true;
     }

@@ -1,5 +1,5 @@
 /*
- * ClientActiviteInstrumentedTest.java             20/01/2026
+ * CreerClientActiviteInstrumentedTest.java             20/01/2026
  * Pas de copyright, ni de droit d'auteur
  */
 package fr.dolorders;
@@ -31,7 +31,7 @@ import org.junit.runner.RunWith;
 import java.io.IOException;
 import java.lang.reflect.Field;
 
-import fr.dolorders.controleur.ClientActivite;
+import fr.dolorders.controleur.CreerClientActivite;
 import fr.dolorders.modele.stockage.ClientStockage;
 
 /**
@@ -54,12 +54,12 @@ import fr.dolorders.modele.stockage.ClientStockage;
  * @author Valentin Munier-Génie
  */
 @RunWith(AndroidJUnit4.class)
-public class ClientActiviteInstrumentedTest {
+public class CreerClientActiviteInstrumentedTest {
 
     /** Mock du service de stockage des clients */
     private ClientStockage mockStockage;
-    /** Scénario de test de l’activité ClientActivite */
-    protected ActivityScenario<ClientActivite> scenario;
+    /** Scénario de test de l’activité CreerClientActivite */
+    protected ActivityScenario<CreerClientActivite> scenario;
 
     /**
      * Initialisation du scénario de test et injection d’un stockage avec des mocks
@@ -79,7 +79,7 @@ public class ClientActiviteInstrumentedTest {
         }
 
         // 3) Lancement activité + injection du mock
-        scenario = ActivityScenario.launch(ClientActivite.class);
+        scenario = ActivityScenario.launch(CreerClientActivite.class);
         scenario.onActivity(activity ->
                 injecterMockStockage(activity, mockStockage));
     }
@@ -585,11 +585,11 @@ public class ClientActiviteInstrumentedTest {
     }
 
     /**
-     * Injection du mock dans le champ privé "clientStockage" de ClientActivite
+     * Injection du mock dans le champ privé "clientStockage" de CreerClientActivite
      */
-    private void injecterMockStockage(ClientActivite activity, ClientStockage mock) {
+    private void injecterMockStockage(CreerClientActivite activity, ClientStockage mock) {
         try {
-            Field f = ClientActivite.class.getDeclaredField("clientStockage");
+            Field f = CreerClientActivite.class.getDeclaredField("clientStockage");
             f.setAccessible(true);
             f.set(activity, mock);
         } catch (Exception e) {

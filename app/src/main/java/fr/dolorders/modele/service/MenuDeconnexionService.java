@@ -1,6 +1,6 @@
 /*
  * Pas de copyright ni de droit d'auteur           26/01/2026
- * MenuService.java
+ * MenuDeconnexionService.java
  */
 package fr.dolorders.modele.service;
 
@@ -21,8 +21,9 @@ import fr.dolorders.utilitaire.FichierUtilitaire;
  * Service UI pour le menu utilisateur.
  *
  * @author Valentin Munier-Génie
+ * @author Rodrigo Xavier Taborda
  */
-public class MenuService {
+public class MenuDeconnexionService {
 
     /**
      * Attache le menu utilisateur à une vue ancre.
@@ -50,7 +51,7 @@ public class MenuService {
     private void afficherMenu(Activity activite, View anchorView) {
         PopupMenu popup = new PopupMenu(activite, anchorView);
         popup.getMenuInflater().inflate(
-                R.menu.menu_deconnexion_utilisateur,
+                R.menu.menu_deconnexion,
                 popup.getMenu()
         );
 

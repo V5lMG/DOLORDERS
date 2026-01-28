@@ -23,7 +23,7 @@ import com.google.android.material.navigation.NavigationView;
 import fr.dolorders.R;
 import fr.dolorders.modele.service.EntrepriseService;
 import fr.dolorders.modele.service.HeaderUiService;
-import fr.dolorders.modele.service.MenuService;
+import fr.dolorders.modele.service.MenuDeconnexionService;
 import fr.dolorders.modele.service.NavigationService;
 import fr.dolorders.modele.service.ReseauService;
 
@@ -118,8 +118,8 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     /**
      * Service du menu utilisateur.
      */
-    private final MenuService menuService =
-            new MenuService();
+    private final MenuDeconnexionService menuDeconnexionService =
+            new MenuDeconnexionService();
 
     /**
      * Service de navigation du drawer.
@@ -149,7 +149,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_base_drawer);
+        setContentView(R.layout.base);
 
         injecterContenu();
     }
@@ -199,12 +199,8 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
      * @param titrePage resId du titre
      * @param idIcone resId de l'icône
      * @param afficherBasHeader true si visible
-     * @param actionClients action onglet client
-     * @param actionCommandes action onglet cmd
      */
-    protected void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader,
-                                    View.OnClickListener actionClients,
-                                    View.OnClickListener actionCommandes) {
+    public void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader) {
 
         binderVuesCommunes();
         binderVuesBasHeader();
@@ -212,36 +208,17 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         headerUiService.configurerAffichageBasHeader(containerHeaderBas, afficherBasHeader);
 
         if (afficherBasHeader) {
-            boolean modeOnglets = (actionClients != null && actionCommandes != null);
-
-            if (modeOnglets) {
-                headerUiService.activerModeOnglets(containerTitreStandard, containerOngletsSynchro);
-                headerUiService.attacherOnglets(this, btnOngletClients, btnOngletCommandes, actionClients, actionCommandes);
-            } else {
-                headerUiService.activerModeStandard(containerTitreStandard, containerOngletsSynchro);
-                headerUiService.appliquerTitreEtIcone(widgetTitrePage, widgetIconePage, titrePage, idIcone);
-            }
+            headerUiService.activerModeStandard(containerTitreStandard, containerOngletsSynchro);
+            headerUiService.appliquerTitreEtIcone(widgetTitrePage, widgetIconePage, titrePage, idIcone);
         }
 
         headerUiService.appliquerNomUtilisateur(this, widgetNomUtilisateurCo);
-        menuService.attacherMenuUtilisateur(this, widgetMenuUtilisateur);
+        menuDeconnexionService.attacherMenuUtilisateur(this, widgetMenuUtilisateur);
 
         if (reseauService.estConnecte()) {
             chargerLogoEntreprise();
         }
         configurerDrawer();
-    }
-
-    /**
-     * Configure l'entête en mode standard.
-     *
-     * @param titrePage resId du titre
-     * @param idIcone resId de l'icône
-     * @param afficherBasHeader true si visible
-     */
-    protected void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader) {
-        // On appelle la version complète en mettant 'null' pour les listeners
-        configurerEntete(titrePage, idIcone, afficherBasHeader, null, null);
     }
 
     /**
@@ -265,10 +242,6 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         containerTitreStandard  = findViewById(R.id.container_titre_standard);
         widgetIconePage         = findViewById(R.id.page_logo);
         widgetTitrePage         = findViewById(R.id.page_titre);
-
-        containerOngletsSynchro = findViewById(R.id.container_onglets_synchro);
-        btnOngletClients        = findViewById(R.id.btn_onglet_clients);
-        btnOngletCommandes      = findViewById(R.id.btn_onglet_commandes);
     }
 
     /**

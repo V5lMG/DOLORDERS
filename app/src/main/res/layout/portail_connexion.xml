@@ -24,7 +24,7 @@
         android:layout_width="300dp"
         android:layout_height="300dp"
         android:layout_marginTop="32dp"
-        android:src="@drawable/logo_dol_orders"
+        android:src="@drawable/ic_logo_dolorders"
         android:scaleType="fitCenter"
         android:contentDescription="@string/logo_dolibarr"
         android:elevation="4dp"
@@ -129,7 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textUri"
-                    android:imeOptions="actionNext"
+                    android:imeOptions="actionDone"
                     android:singleLine="true"
                     android:maxLength="60"
                     android:completionThreshold="0"/>
