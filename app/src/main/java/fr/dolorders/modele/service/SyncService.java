@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.StockageSession;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
@@ -45,15 +47,20 @@ public class SyncService {
     private final Context context;
     private final ApiService apiService;
     private final ClientStockage clientStockage;
+    private final ArticleStockage articleStockage;
     private final StockageSession stockageSession;
     private RequestQueue fileRequete;
 
     /**
      * Injection des dépendances nécessaires au fonctionnement du service.
      */
-    public SyncService(Context context, ClientStockage clientStockage, StockageSession stockageSession) {
+    public SyncService(Context context,
+                       ClientStockage clientStockage,
+                       ArticleStockage articleStockage, // NOUVEAU
+                       StockageSession stockageSession) {
         this.context = context;
         this.clientStockage = clientStockage;
+        this.articleStockage = articleStockage;
         this.stockageSession = stockageSession;
         this.apiService = new ApiService(context);
     }
@@ -120,6 +127,52 @@ public class SyncService {
     }
 
     /**
+     * Lance la récupération asynchrone de la liste des produits/services.
+     * Endpoint : /products
+     */
+    public void synchroniserArticles(Response.Listener<String> successListener,
+                                     Response.ErrorListener errorListener) {
+
+        String token = stockageSession.recupererTokenSecurise();
+        String baseUrl = stockageSession.recupererUrl();
+
+        if (token == null || baseUrl == null) {
+            apiService.afficherToast("Erreur : Non connecté ou URL invalide");
+            return;
+        }
+
+        String url = buildArticlesUrl(apiService.nettoyerBaseUrl(baseUrl));
+
+        JsonArrayRequest request = new JsonArrayRequest(
+                Request.Method.GET,
+                url,
+                null,
+                response -> {
+                    try {
+                        List<Article> articlesDolibarr = parserArticlesDolibarr(response);
+                        articleStockage.sauvegarderArticlesImportes(articlesDolibarr);
+
+                        if (successListener != null) {
+                            successListener.onResponse("Succès : " + articlesDolibarr.size() + " articles récupérés.");
+                        }
+                    } catch (Exception e) {
+                        Log.e("SYNC", "Erreur critique articles", e);
+                        apiService.afficherToast("Erreur lors de l'écriture des articles.");
+                    }
+                },
+                errorListener
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return apiService.buildDolibarrHeaders(token);
+            }
+        };
+
+        request.setShouldCache(false);
+        getFileRequete().add(request);
+    }
+
+    /**
      * Convertit le tableau JSON brut de Dolibarr en une liste d'objets Client utilisables.
      * <p>
      * Applique également des règles de validation :
@@ -164,6 +217,33 @@ public class SyncService {
         }
         return liste;
     }
+    /**
+     * Parse les articles reçus de Dolibarr.
+     * Mappe 'price' vers 'prixHT' et 'tva_tx' vers 'tvaTx'.
+     */
+    private List<Article> parserArticlesDolibarr(JSONArray jsonArray) {
+        List<Article> liste = new ArrayList<>();
+        for (int i = 0; i < jsonArray.length(); i++) {
+            JSONObject obj = jsonArray.optJSONObject(i);
+            if (obj == null) continue;
+
+            String ref = obj.optString("ref", "").trim();
+            String label = obj.optString("label", "").trim();
+
+            // On ignore les entrées corrompues qui n'ont ni ref ni label
+            if (ref.isEmpty() && label.isEmpty()) continue;
+
+            Article article = new Article();
+            article.setId(obj.optString("id"));
+            article.setRef(ref);
+            article.setLabel(label);
+            article.setPrixHT(obj.optString("price", "0"));   // Mapping important
+            article.setTvaTx(obj.optString("tva_tx", "0"));  // Mapping important
+
+            liste.add(article);
+        }
+        return liste;
+    }
 
     /**
      * Construit l'URL complète pour l'API "Thirdparties".
@@ -182,6 +262,17 @@ public class SyncService {
                 .appendQueryParameter("mode", "1") // Filtre Clients/Prospects
                 .appendQueryParameter("limit", "2222") // Limite arbitraire de sécurité
                 .appendQueryParameter("sortfield", "t.nom")
+                .appendQueryParameter("sortorder", "ASC")
+                .build()
+                .toString();
+    }
+
+    private String buildArticlesUrl(String baseUrl) {
+        return Uri.parse(baseUrl)
+                .buildUpon()
+                .appendPath("products")
+                .appendQueryParameter("limit", "1000") // Limite raisonnable pour éviter les timeouts
+                .appendQueryParameter("sortfield", "t.ref") // Tri par référence
                 .appendQueryParameter("sortorder", "ASC")
                 .build()
                 .toString();

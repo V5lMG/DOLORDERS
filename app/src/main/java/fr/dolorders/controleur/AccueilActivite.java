@@ -11,6 +11,7 @@ import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
 import fr.dolorders.modele.service.SyncService;
 import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.StockageSession;
 
 public class AccueilActivite extends BaseActivite {
@@ -22,6 +23,8 @@ public class AccueilActivite extends BaseActivite {
     private SyncService syncService;
 
     private ClientStockage clientStockage;
+
+    private ArticleStockage articleStockage;
 
     private StockageSession stockageSession;
 
@@ -47,10 +50,9 @@ public class AccueilActivite extends BaseActivite {
         // On initialise les dépendances nécessaires au SyncService
         // Note : Assure-toi que les noms de fichiers correspondent à ceux utilisés dans ClientActivite
         clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
+        articleStockage = new ArticleStockage(this);
         stockageSession = new StockageSession(this);
-
-        // On crée l'instance du service de synchronisation
-        syncService = new SyncService(this, clientStockage, stockageSession);
+        syncService = new SyncService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
     }
 
@@ -128,15 +130,30 @@ public class AccueilActivite extends BaseActivite {
         if (!reseauService.estConnecte()) {
             notificationService.afficherMessageErreur(
                     "Pas de connexion Internet",
-                    "Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les clients avec Dolibarr."
+                    "Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr."
             );
             return;
         }
 
         v.setEnabled(false);
-        notificationService.afficherChargement("Récupération des clients...");
+        notificationService.afficherChargement("Récupération des données...");
 
         syncService.synchroniserClients(
+                // Cas SUCCÈS
+                messageSucces -> {
+                    notificationService.cacherChargement();
+                    Toast.makeText(this, messageSucces, Toast.LENGTH_LONG).show();
+                    v.setEnabled(true);
+                },
+                // Cas ERREUR
+                error -> {
+                    notificationService.cacherChargement();
+                    notificationService.afficherMessageErreur("Erreur Serveur", "Impossible de contacter Dolibarr. Vérifiez l'URL ou le VPN.");
+                    v.setEnabled(true);
+                }
+        );
+
+        syncService.synchroniserArticles(
                 // Cas SUCCÈS
                 messageSucces -> {
                     notificationService.cacherChargement();

@@ -32,6 +32,7 @@ public class NotificationService {
 
     private final Context context;
     private AlertDialog dialog;
+    private int compteurChargement = 0;
 
     /**
      * Initialise le service avec le contexte de l'activité courante.
@@ -54,6 +55,8 @@ public class NotificationService {
      * @param message Le texte explicatif affiché au dessus de la barre (ex: "Synchronisation...").
      */
     public void afficherChargement(String message) {
+        compteurChargement++;
+
         // Évite l'empilement de plusieurs pop-ups si on appelle deux fois la méthode
         if (dialog != null && dialog.isShowing()) return;
 
@@ -108,6 +111,8 @@ public class NotificationService {
      * @param message Le détail du problème ou l'instruction à suivre.
      */
     public void afficherMessageErreur(String titre, String message) {
+        forcerFermeture();
+
         new AlertDialog.Builder(context)
                 .setTitle(titre)
                 .setMessage(message)
@@ -124,9 +129,30 @@ public class NotificationService {
      * </p>
      */
     public void cacherChargement() {
+        // Une tâche est finie, on décrémente
+        compteurChargement--;
+
+        // Sécurité : on empêche le compteur de passer en négatif
+        if (compteurChargement < 0) {
+            compteurChargement = 0;
+        }
+
+        // On ferme SEULEMENT si plus aucune tâche n'est en cours
+        if (compteurChargement == 0 && dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+            dialog = null;
+        }
+    }
+
+    /**
+     * Méthode de secours pour forcer la fermeture (ex: en cas de crash critique)
+     * Réinitialise le compteur à 0.
+     */
+    public void forcerFermeture() {
+        compteurChargement = 0;
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
-            dialog = null; // Libère la référence pour permettre une réouverture propre
+            dialog = null;
         }
     }
 }
