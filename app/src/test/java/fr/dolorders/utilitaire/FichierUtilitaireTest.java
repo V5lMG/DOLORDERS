@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur           04/12/2025
  * FichierUtilitaireTest.java
  */
-package fr.dolorders;
+package fr.dolorders.utilitaire;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -33,8 +33,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
-
-import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**
  * Classe de tests unitaires pour FichierUtilitaire.

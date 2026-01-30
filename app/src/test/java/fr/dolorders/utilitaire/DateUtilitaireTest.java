@@ -2,7 +2,7 @@
  * Pas de copyright ni de droit d'auteur           04/12/2025
  * DateUtilitaireTest.java
  */
-package fr.dolorders;
+package fr.dolorders.utilitaire;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -11,8 +11,6 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.util.regex.Pattern;
-
-import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Classe de tests unitaires pour la classe DateUtilitaire.

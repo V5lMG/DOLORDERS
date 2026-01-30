@@ -42,15 +42,17 @@ dependencies {
     implementation libs.volley
     implementation libs.material
     implementation libs.activity
-    testImplementation libs.json
     implementation libs.appcompat
+    implementation libs.security.crypto
+    implementation libs.constraintlayout
+    implementation libs.espresso.intents
+
+    testImplementation libs.json
     testImplementation libs.junit
     testImplementation libs.test.core
-    implementation libs.security.crypto
     testImplementation libs.robolectric
-    implementation libs.constraintlayout
     testImplementation libs.mockito.core
-    implementation libs.espresso.intents
+
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.mockito.android

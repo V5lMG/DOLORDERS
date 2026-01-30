@@ -12,35 +12,20 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.google.android.material.textfield.TextInputEditText;
 
-import org.json.JSONException;
-
-import java.io.IOException;
-
 import fr.dolorders.R;
-import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.DateUtilitaire;
+import fr.dolorders.modele.service.ClientService;
 
 /**
  * Activité de création d’un client.
  * Cette activité permet de saisir les informations d’un client,
- * de valider les champs (obligatoiresbet formats), puis
- * d’enregistrer le client dans le stockage local si celui-ci
- * n’existe pas déjà.
+ * et délègue la validation et l'enregistrement au service dédié.
  * Un bandeau d’information est utilisé pour afficher les messages
  * globaux (succès/erreur).
- * Les erreurs de saisie sont affichées directement
- * sur les champs via setError().
  *
  * @author Valentin Munier-Génie
  */
 public class CreerClientActivite extends BaseActivite {
-
-    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
-    private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
-
-    /** Nom du fichier contenant les clients importés (référence). */
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     /** Texte affiché dans le bandeau d’information. */
     private TextView texteBandeau;
@@ -48,26 +33,16 @@ public class CreerClientActivite extends BaseActivite {
     /** Conteneur du bandeau d’information (succès/erreur). */
     private ConstraintLayout bandeauInfo;
 
-    /** Champ de saisie : nom du client. */
+    /** Champs de saisie. */
     private TextInputEditText champNom;
-
-    /** Champ de saisie : adresse du client. */
     private TextInputEditText champAdresse;
-
-    /** Champ de saisie : ville du client. */
     private TextInputEditText champVille;
-
-    /** Champ de saisie : code postal du client. */
     private TextInputEditText champCodePostal;
-
-    /** Champ de saisie : téléphone du client. */
     private TextInputEditText champTelephone;
-
-    /** Champ de saisie : e-mail du client. */
     private TextInputEditText champMail;
 
-    /** Service de stockage des clients (local + importé). */
-    private ClientStockage clientStockage;
+    /** Service métier client. */
+    private ClientService clientService;
 
     /**
      * Retourne le layout principal de l’écran de création client.
@@ -112,15 +87,12 @@ public class CreerClientActivite extends BaseActivite {
      * Initialise les services utilisés par l’activité.
      */
     private void initialiserServices() {
-        clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
+        clientService = new ClientService(this);
     }
 
     /**
      * Action de sauvegarde déclenchée par le bouton de validation.
-     * Réinitialisation du bandeau et des erreurs
-     * Construction du client depuis les champs
-     * Validation des champs obligatoires et formats
-     * Vérification doublon puis sauvegarde si nécessaire
+     * Récupère les données, appelle le service et traite le code retour.
      *
      * @param bouton vue déclenchant l’action (non utilisé)
      */
@@ -129,26 +101,57 @@ public class CreerClientActivite extends BaseActivite {
         effacerErreursChamps();
 
         Client client = construireClientDepuisFormulaire();
+        String codeRetour = clientService.traiterCreationClient(client);
 
-        boolean formulaireValide = validerChampsObligatoires(client);
-        formulaireValide = validerFormats(client) && formulaireValide;
+        if (ClientService.RETOUR_OK.equals(codeRetour)) {
+            afficherSuccesGlobal(getString(R.string.client_ajoute_succes, client.getNom()));
+        } else {
+            traiterErreur(codeRetour);
+        }
+    }
 
-        if (!formulaireValide) {
-            afficherErreurGlobal(getString(R.string.erreur_formulaire));
-            return;
+    /**
+     * Affiche l'erreur appropriée en fonction du code retourné par le service.
+     *
+     * @param codeRetour code d'erreur du service
+     */
+    private void traiterErreur(String codeRetour) {
+        String messageGlobal = getString(R.string.erreur_formulaire);
+
+        if (ClientService.RETOUR_CLIENT_EXISTE.equals(codeRetour)) {
+            messageGlobal = getString(R.string.erreur_client_deja_existant);
+        } else if (ClientService.RETOUR_ERREUR_TECHNIQUE.equals(codeRetour)) {
+            messageGlobal = getString(R.string.erreur_sauvegarde);
+        } else {
+            // Erreurs de validation champs
+            appliquerErreurChamp(codeRetour);
         }
 
-        try {
-            boolean existe = clientStockage.clientExisteDeja(client);
+        afficherErreurGlobal(messageGlobal);
+    }
 
-            if (existe) {
-                afficherErreurGlobal(getString(R.string.erreur_client_deja_existant));
-            } else {
-                clientStockage.ajouterDansLocal(client);
-                afficherSuccesGlobal(getString(R.string.client_ajoute_succes, client.getNom()));
-            }
-        } catch (IOException | JSONException e) {
-            afficherErreurGlobal(getString(R.string.erreur_sauvegarde));
+    /**
+     * Applique l'erreur sur le champ spécifique concerné.
+     *
+     * @param codeRetour code d'erreur de validation
+     */
+    private void appliquerErreurChamp(String codeRetour) {
+        if (ClientService.RETOUR_NOM_OBLIGATOIRE.equals(codeRetour)) {
+            champNom.setError(getString(R.string.erreur_nom_obligatoire));
+        } else if (ClientService.RETOUR_ADRESSE_OBLIGATOIRE.equals(codeRetour)) {
+            champAdresse.setError(getString(R.string.erreur_adresse_obligatoire));
+        } else if (ClientService.RETOUR_VILLE_OBLIGATOIRE.equals(codeRetour)) {
+            champVille.setError(getString(R.string.erreur_ville_obligatoire));
+        } else if (ClientService.RETOUR_CP_OBLIGATOIRE.equals(codeRetour)) {
+            champCodePostal.setError(getString(R.string.erreur_code_postal_obligatoire));
+        } else if (ClientService.RETOUR_CP_FORMAT.equals(codeRetour)) {
+            champCodePostal.setError(getString(R.string.erreur_code_postal_5_chiffres));
+        } else if (codeRetour.startsWith(ClientService.PREFIXE_TEL)) {
+            String codeInterne = codeRetour.replace(ClientService.PREFIXE_TEL, "");
+            champTelephone.setError(messageErreurTelephone(codeInterne));
+        } else if (codeRetour.startsWith(ClientService.PREFIXE_MAIL)) {
+            String codeInterne = codeRetour.replace(ClientService.PREFIXE_MAIL, "");
+            champMail.setError(messageErreurMail(codeInterne));
         }
     }
 
@@ -167,73 +170,7 @@ public class CreerClientActivite extends BaseActivite {
         client.setTelephone(lire(champTelephone));
         client.setMail(lire(champMail));
 
-        client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-        client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
-        client.setMajEffectue(0);
-        client.setFkUserSaisie("TOTO"); // STUB TODO revoir le nom de l'utilisateur connecté
-
         return client;
-    }
-
-    /**
-     * Valide les champs obligatoires et place les erreurs sur les champs concernés.
-     * Nom, adresse, ville obligatoires
-     * Code postal obligatoire et composé de 5 chiffres
-     * @param client client à valider
-     * @return true si tous les champs obligatoires sont valides, sinon false
-     */
-    private boolean validerChampsObligatoires(Client client) {
-        boolean ok = true;
-
-        if (client.getNom().isEmpty()) {
-            champNom.setError(getString(R.string.erreur_nom_obligatoire));
-            ok = false;
-        }
-
-        if (client.getAdresse().isEmpty()) {
-            champAdresse.setError(getString(R.string.erreur_adresse_obligatoire));
-            ok = false;
-        }
-
-        if (client.getVille().isEmpty()) {
-            champVille.setError(getString(R.string.erreur_ville_obligatoire));
-            ok = false;
-        }
-
-        if (client.getCodePostal().isEmpty()) {
-            champCodePostal.setError(getString(R.string.erreur_code_postal_obligatoire));
-            ok = false;
-        } else if (!client.getCodePostal().matches("^\\d{5}$")) {
-            champCodePostal.setError(getString(R.string.erreur_code_postal_5_chiffres));
-            ok = false;
-        }
-
-        return ok;
-    }
-
-    /**
-     * Valide les formats du téléphone et de l’e-mail
-     * et place les erreurs sur les champs concernés.
-     *
-     * @param client client à valider
-     * @return true si les formats sont valides, sinon false
-     */
-    private boolean validerFormats(Client client) {
-        boolean ok = true;
-
-        String codeTel = client.validerTelephone();
-        if (codeTel != null) {
-            champTelephone.setError(messageErreurTelephone(codeTel));
-            ok = false;
-        }
-
-        String codeMail = client.validerEmail();
-        if (codeMail != null) {
-            champMail.setError(messageErreurMail(codeMail));
-            ok = false;
-        }
-
-        return ok;
     }
 
     /**
@@ -286,10 +223,11 @@ public class CreerClientActivite extends BaseActivite {
      * @return texte saisi ou chaîne vide si null
      */
     private String lire(TextInputEditText editText) {
-        if (editText.getText() == null) {
-            return "";
+        String valeur = "";
+        if (editText.getText() != null) {
+            valeur = editText.getText().toString();
         }
-        return editText.getText().toString();
+        return valeur;
     }
 
     /**

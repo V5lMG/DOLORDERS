@@ -14,7 +14,6 @@ import java.io.Serializable;
  * Objet transférable entre activités.
  *
  * @author Erwan Thierry
- * @author Valentin Munier-Génie
  */
 public class Utilisateur implements Serializable {
 

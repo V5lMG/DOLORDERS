@@ -143,13 +143,12 @@ public class ApiService {
      *
      * @param messageRes id de chaîne
      */
-    protected void afficherToast(int messageRes) {
-
+    public void afficherToast(int messageRes) {
         if (appContext != null && messageRes != 0) {
             Toast.makeText(
-                    appContext,
-                    appContext.getString(messageRes),
-                    Toast.LENGTH_LONG
+                appContext,
+                appContext.getString(messageRes),
+                Toast.LENGTH_LONG
             ).show();
         }
     }
