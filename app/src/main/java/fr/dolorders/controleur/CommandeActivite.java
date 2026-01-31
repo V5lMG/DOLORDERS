@@ -35,6 +35,16 @@ public class CommandeActivite extends BaseActivite {
     }
 
     /**
+     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
+     *
+     * @return Le numéro de page (4) correspondant à la documentation de cette fonctionnalité.
+     */
+    @Override
+    protected int getNumeroPageAide() {
+        return 7;
+    }
+
+    /**
      * Initialise l'activité : entête, vues, et chargement des données.
      *
      * @param savedInstanceState état sauvegardé

@@ -26,6 +26,7 @@ import fr.dolorders.modele.service.HeaderUiService;
 import fr.dolorders.modele.service.MenuDeconnexionService;
 import fr.dolorders.modele.service.MenuNavigationService;
 import fr.dolorders.modele.service.ReseauService;
+import fr.dolorders.utilitaire.AideUtilitaire;
 
 /**
  * Activité de base avec layout commun.
@@ -139,6 +140,9 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
      */
     @LayoutRes
     protected abstract int getLayoutContenu();
+
+    // TODO
+    protected abstract int getNumeroPageAide();
 
     /**
      * Initialise le layout commun et le contenu.
@@ -290,5 +294,13 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                 // logo par défaut
             }
         });
+    }
+
+    public void onClickAide(View v) {
+
+        int page = getNumeroPageAide();
+
+        // Lancement de l'ouverture du PDF via notre utilitaire
+        AideUtilitaire.ouvrirManuel(this, page);
     }
 }

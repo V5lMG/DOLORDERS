@@ -39,8 +39,11 @@ public class AccueilActivite extends BaseActivite {
      * @return resId du layout d'accueil
      */
     @Override
-    protected int getLayoutContenu() {
-        return R.layout.accueil;
+    protected int getLayoutContenu() { return R.layout.accueil; }
+
+    @Override
+    protected int getNumeroPageAide() {
+        return 1;
     }
 
     /**
