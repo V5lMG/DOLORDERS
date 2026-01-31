@@ -23,7 +23,6 @@ import java.util.Map;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.modele.stockage.SessionStockage;
-import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**
  * Gère le processus d'authentification.
@@ -51,6 +50,11 @@ public class AuthentificationService {
     private final ApiService apiService;
 
     /**
+     * Service utilitaire Fichier.
+     */
+    private final FichierService fichierService;
+
+    /**
      * File de requêtes Volley.
      */
     private RequestQueue fileRequete;
@@ -67,6 +71,7 @@ public class AuthentificationService {
         this.appContext      = context.getApplicationContext();
         this.sessionStockage = sessionStockage;
         this.apiService      = new ApiService(context);
+        this.fichierService  = new FichierService(context);
     }
 
     /**
@@ -156,13 +161,9 @@ public class AuthentificationService {
      * @param successListener succès
      * @param errorListener erreur
      */
-    private void traiterReponseLogin(
-            JSONObject reponseJson,
-            String cleanBase,
-            String login,
-            Response.Listener<Utilisateur> successListener,
-            Response.ErrorListener errorListener) {
-
+    private void traiterReponseLogin(JSONObject reponseJson, String cleanBase,
+                                     String login, Response.Listener<Utilisateur> successListener,
+                                     Response.ErrorListener errorListener) {
         try {
             String token = extraireToken(reponseJson);
 
@@ -192,9 +193,7 @@ public class AuthentificationService {
      * @param baseUrl URL API
      * @param token token d'accès
      */
-    private void sauvegarderSession(
-            String baseUrl,
-            String token) {
+    private void sauvegarderSession(String baseUrl, String token) {
 
         sessionStockage.sauvegarderTokenSecurise(token);
         sessionStockage.sauvegarderUrlEtHistorique(baseUrl);
@@ -291,7 +290,7 @@ public class AuthentificationService {
                 apiService.afficherToast(R.string.auth_utilisateur_non_trouve);
                 erreur = true;
             } else {
-                FichierUtilitaire.sauvegarderIdentite(appContext, utilisateur.getNom(), utilisateur.getPrenom());
+                fichierService.sauvegarderIdentite(utilisateur.getNom(), utilisateur.getPrenom());
             }
 
         } catch (JSONException e) {

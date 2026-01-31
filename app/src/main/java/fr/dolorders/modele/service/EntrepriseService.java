@@ -4,8 +4,6 @@
  */
 package fr.dolorders.modele.service;
 
-import static fr.dolorders.utilitaire.SecuriteToken.lireTokenSecurise;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -22,8 +20,6 @@ import org.json.JSONObject;
 
 import java.util.Map;
 
-import fr.dolorders.utilitaire.FichierUtilitaire;
-
 /**
  * Service API pour récupérer le logo de l'entreprise.
  * Récupère d'abord les infos du logo, puis télécharge
@@ -32,6 +28,9 @@ import fr.dolorders.utilitaire.FichierUtilitaire;
  * @author Valentin Munier-Génie
  */
 public class EntrepriseService extends ApiService {
+
+    /** Service de gestion des fichiers et tokens. */
+    private final FichierService fichierService;
 
     /** File de requêtes Volley pour les appels réseau. */
     private RequestQueue fileRequete;
@@ -63,6 +62,7 @@ public class EntrepriseService extends ApiService {
      */
     public EntrepriseService(Context context) {
         super(context.getApplicationContext());
+        this.fichierService = new FichierService(context);
     }
 
     /**
@@ -83,9 +83,9 @@ public class EntrepriseService extends ApiService {
      * @param rappel callback succès/erreur
      */
     public void recupererLogoEntreprise(RappelLogo rappel) {
-
-        String baseUrl = FichierUtilitaire.getUrlCourante(appContext);
-        String token = lireTokenSecurise(appContext);
+        // Récupération via le service injecté
+        String baseUrl = fichierService.getUrlCourante();
+        String token = fichierService.getToken();
 
         boolean prerequisOk = verifierPrerequis(baseUrl, token);
 

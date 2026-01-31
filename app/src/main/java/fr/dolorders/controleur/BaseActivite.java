@@ -24,7 +24,7 @@ import fr.dolorders.R;
 import fr.dolorders.modele.service.EntrepriseService;
 import fr.dolorders.modele.service.HeaderUiService;
 import fr.dolorders.modele.service.MenuDeconnexionService;
-import fr.dolorders.modele.service.NavigationService;
+import fr.dolorders.modele.service.MenuNavigationService;
 import fr.dolorders.modele.service.ReseauService;
 
 /**
@@ -112,20 +112,19 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     /**
      * Service UI du header.
      */
-    private final HeaderUiService headerUiService =
-            new HeaderUiService();
+    private HeaderUiService headerUiService;
+
 
     /**
      * Service du menu utilisateur.
      */
-    private final MenuDeconnexionService menuDeconnexionService =
-            new MenuDeconnexionService();
+    private MenuDeconnexionService menuDeconnexionService;
 
     /**
      * Service de navigation du drawer.
      */
-    private final NavigationService navigationService =
-            new NavigationService();
+    private final MenuNavigationService menuNavigationService =
+            new MenuNavigationService();
 
     /**
      * Service de surveillance réseau.
@@ -150,6 +149,9 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.base);
+
+        this.headerUiService = new HeaderUiService(this);
+        this.menuDeconnexionService = new MenuDeconnexionService(this);
 
         injecterContenu();
     }
@@ -212,7 +214,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
             headerUiService.appliquerTitreEtIcone(widgetTitrePage, widgetIconePage, titrePage, idIcone);
         }
 
-        headerUiService.appliquerNomUtilisateur(this, widgetNomUtilisateurCo);
+        headerUiService.appliquerNomUtilisateur(widgetNomUtilisateurCo);
         menuDeconnexionService.attacherMenuUtilisateur(this, widgetMenuUtilisateur);
 
         if (reseauService.estConnecte()) {
@@ -249,7 +251,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
      */
     private void configurerDrawer() {
         if (widgetIconeMenu != null) {
-            widgetIconeMenu.setOnClickListener(v -> navigationService.ouvrirTiroir(widgetTiroir));
+            widgetIconeMenu.setOnClickListener(v -> menuNavigationService.ouvrirTiroir(widgetTiroir));
         }
 
         if (widgetMenu != null) {
@@ -265,7 +267,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
      */
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-        return navigationService.gererNavigation(this, widgetTiroir, item.getItemId());
+        return menuNavigationService.gererNavigation(this, widgetTiroir, item.getItemId());
     }
 
     /**

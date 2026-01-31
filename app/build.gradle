@@ -50,7 +50,6 @@ dependencies {
     testImplementation libs.json
     testImplementation libs.junit
     testImplementation libs.test.core
-    testImplementation libs.robolectric
     testImplementation libs.mockito.core
 
     androidTestImplementation libs.ext.junit

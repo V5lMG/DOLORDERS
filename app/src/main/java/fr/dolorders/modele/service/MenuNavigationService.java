@@ -1,6 +1,6 @@
 /*
  * Pas de copyright ni de droit d'auteur           26/01/2026
- * NavigationService.java
+ * MenuNavigationService.java
  */
 package fr.dolorders.modele.service;
 
@@ -23,7 +23,7 @@ import fr.dolorders.controleur.CommandeActivite;
  * @author Valentin Munier-Génie
  * @author Rodrigo Xavier Taborda
  */
-public class NavigationService {
+public class MenuNavigationService {
 
     /**
      * Ouvre le tiroir de navigation.

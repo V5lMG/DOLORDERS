@@ -1,12 +1,11 @@
 /*
- * Pas de copyright ni de droit d'auteur           26/01/2026
+ * Pas de copyright ni de droit d'auteur           31/01/2026
  * MenuDeconnexionService.java
  */
 package fr.dolorders.modele.service;
 
-import static fr.dolorders.utilitaire.SecuriteToken.effacerTokenSecurise;
-
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.view.View;
 import android.widget.Toast;
@@ -15,26 +14,35 @@ import androidx.appcompat.widget.PopupMenu;
 
 import fr.dolorders.R;
 import fr.dolorders.controleur.ConnexionActivite;
-import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**
- * Service UI pour le menu utilisateur.
+ * Service UI pour la gestion du menu utilisateur et de la déconnexion.
+ * Gère l'affichage du PopupMenu et le nettoyage des données via FichierService.
  *
  * @author Valentin Munier-Génie
  * @author Rodrigo Xavier Taborda
  */
 public class MenuDeconnexionService {
 
+    /** Service de gestion des données (Identité, Token). */
+    private final FichierService fichierService;
+
     /**
-     * Attache le menu utilisateur à une vue ancre.
+     * Initialise le service de déconnexion.
      *
-     * @param activite activité hôte
-     * @param anchorView vue ancre du menu
+     * @param context contexte pour initialiser l'accès aux fichiers
      */
-    public void attacherMenuUtilisateur(
-            Activity activite,
-            View anchorView
-    ) {
+    public MenuDeconnexionService(Context context) {
+        this.fichierService = new FichierService(context);
+    }
+
+    /**
+     * Attache le menu utilisateur à une vue ancre (bouton, image...).
+     *
+     * @param activite activité hôte (pour le contexte UI)
+     * @param anchorView vue sur laquelle on clique pour ouvrir le menu
+     */
+    public void attacherMenuUtilisateur(Activity activite, View anchorView) {
         if (anchorView != null) {
             anchorView.setOnClickListener(
                     v -> afficherMenu(activite, anchorView)
@@ -43,13 +51,14 @@ public class MenuDeconnexionService {
     }
 
     /**
-     * Affiche un popup de menu utilisateur.
+     * Construit et affiche le popup menu.
      *
      * @param activite activité hôte
-     * @param anchorView vue ancre du menu
+     * @param anchorView vue ancre
      */
     private void afficherMenu(Activity activite, View anchorView) {
         PopupMenu popup = new PopupMenu(activite, anchorView);
+
         popup.getMenuInflater().inflate(
                 R.menu.menu_deconnexion,
                 popup.getMenu()
@@ -70,9 +79,12 @@ public class MenuDeconnexionService {
     }
 
     /**
-     * Déconnecte l'utilisateur et revient à la connexion.
+     * Exécute la logique de déconnexion :
+     * 1. Affiche un feedback utilisateur.
+     * 2. Nettoie les données (Identité + Token).
+     * 3. Redirige vers l'écran de connexion.
      *
-     * @param activite activité courante
+     * @param activite activité courante à fermer
      */
     private void deconnecter(Activity activite) {
         Toast.makeText(
@@ -81,12 +93,13 @@ public class MenuDeconnexionService {
                 Toast.LENGTH_SHORT
         ).show();
 
-        FichierUtilitaire.effacerIdentite(activite);
-        effacerTokenSecurise(activite);
+        fichierService.effacerIdentite();
+        fichierService.effacerToken();
 
         Intent intent = new Intent(activite, ConnexionActivite.class);
+
         intent.setFlags(
-            Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
+                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
         );
 
         activite.startActivity(intent);

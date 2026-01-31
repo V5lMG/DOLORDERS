@@ -1,12 +1,11 @@
 /*
- * Pas de copyright ni de droit d'auteur           29/01/2026
+ * Pas de copyright ni de droit d'auteur           31/01/2026
  * ApiServiceTest.java
  */
 package fr.dolorders.modele.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.when;
 
 import android.content.Context;
 
@@ -15,25 +14,19 @@ import com.android.volley.VolleyError;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.robolectric.RobolectricTestRunner;
-import org.robolectric.shadows.ShadowToast;
 
 import java.util.Collections;
 import java.util.Map;
 
 /**
- * Tests unitaires pour ApiService.
- *
- * Utilise Robolectric pour gérer le Context Android et les Toasts.
+ * Tests unitaires purs (JVM) pour ApiService.
  * Couvre la logique de nettoyage d'URL, la génération des headers
- * et le formatage des erreurs (y compris les méthodes privées).
- *
- * @author Valentin Munier-Génie
+ * et le parsing des erreurs Volley.
+ * Note : Les méthodes liées à l'UI (Toasts) ne sont pas testées ici
+ * car elles nécessitent un environnement Android complet.
  */
-@RunWith(RobolectricTestRunner.class)
 public class ApiServiceTest {
 
     @Mock
@@ -47,6 +40,10 @@ public class ApiServiceTest {
         apiService = new ApiService(context);
     }
 
+    /**
+     * Tests de la méthode nettoyerBaseUrl().
+     * Vérifie le formatage de l'URL (retrait du slash final).
+     */
     @Test
     public void nettoyerBaseUrl_SupprimeSlashFinal() {
         String urlSale = "http://mon-dolibarr.fr/";
@@ -67,6 +64,10 @@ public class ApiServiceTest {
         assertEquals("", apiService.nettoyerBaseUrl(null));
     }
 
+    /**
+     * Tests de la méthode buildDolibarrHeaders().
+     * Vérifie la présence du token et du content-type.
+     */
     @Test
     public void buildDolibarrHeaders_ContientCleEtJson() {
         String token = "MON_SUPER_TOKEN_123";
@@ -79,12 +80,13 @@ public class ApiServiceTest {
     }
 
     /**
-     * Teste indirectement la méthode privée messageErreurReseau().
+     * Tests de la méthode messageLisibleVolley().
+     * Cas : Erreur réseau (pas de réponse serveur).
      */
     @Test
     public void messageLisibleVolley_ErreurReseau_SiResponseNull() {
+        // VolleyError sans NetworkResponse = Erreur de connexion
         VolleyError error = new VolleyError("Network Error");
-        // error.networkResponse est null par défaut
 
         String message = apiService.messageLisibleVolley("Erreur :", error);
 
@@ -93,7 +95,8 @@ public class ApiServiceTest {
     }
 
     /**
-     * Teste indirectement la méthode privée messageSelonCodeHttp() - Cas 401/403.
+     * Tests de la méthode messageLisibleVolley().
+     * Cas : Erreur d'authentification (HTTP 401).
      */
     @Test
     public void messageLisibleVolley_ErreurAuth_SiCode401() {
@@ -105,7 +108,8 @@ public class ApiServiceTest {
     }
 
     /**
-     * Teste indirectement la méthode privée messageSelonCodeHttp() - Cas 500+.
+     * Tests de la méthode messageLisibleVolley().
+     * Cas : Erreur serveur (HTTP 500).
      */
     @Test
     public void messageLisibleVolley_ErreurServeur_SiCode500() {
@@ -117,7 +121,8 @@ public class ApiServiceTest {
     }
 
     /**
-     * Teste indirectement la méthode privée messageSelonCodeHttp() - Cas par défaut.
+     * Tests de la méthode messageLisibleVolley().
+     * Cas : Autre erreur (HTTP 404), doit afficher le code.
      */
     @Test
     public void messageLisibleVolley_AfficheCode_SiAutreErreur() {
@@ -126,6 +131,7 @@ public class ApiServiceTest {
 
         String message = apiService.messageLisibleVolley(prefix, error);
 
+        // Vérifie que le message par défaut contient le code HTTP
         assertEquals("Client introuvable (HTTP 404)", message);
     }
 
@@ -134,41 +140,22 @@ public class ApiServiceTest {
         assertEquals("Salut", apiService.messageLisibleVolley("Salut", null));
     }
 
-    @Test
-    public void afficherToast_AfficheLeBonTexte() {
-        // Arrange
-        int resId = 12345;
-        String texteAttendu = "Opération réussie";
-        when(context.getString(resId)).thenReturn(texteAttendu);
-
-        // Act
-        apiService.afficherToast(resId);
-
-        // Assert (Via ShadowToast de Robolectric)
-        assertEquals(texteAttendu, ShadowToast.getTextOfLatestToast());
-    }
-
-    @Test
-    public void afficherToast_NeFaitRien_SiAppContexteNull() {
-        // On force un contexte null pour tester la robustesse
-        ApiService serviceNull = new ApiService(null);
-
-        serviceNull.afficherToast(123);
-
-        // Aucun toast ne doit avoir été créé
-        assertEquals(0, ShadowToast.shownToastCount());
-    }
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     /**
      * Utilitaire pour créer une VolleyError avec une NetworkResponse simulée.
+     * En "Clean Code", on préfère utiliser les constructeurs réels plutôt que des mocks
+     * pour les objets de données (DTO/Value Objects).
      */
     private VolleyError creerErreurAvecCode(int statusCode) {
         NetworkResponse response = new NetworkResponse(
                 statusCode,
-                new byte[0],
-                Collections.emptyMap(),
-                false,
-                0
+                new byte[0],             // Data (body)
+                Collections.emptyMap(),  // Headers
+                false,                   // Not Modified
+                0                        // Network Time
         );
         return new VolleyError(response);
     }

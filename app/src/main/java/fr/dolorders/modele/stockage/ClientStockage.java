@@ -1,5 +1,5 @@
 /*
- * Pas de copyright ni de droit d'auteur           04/12/2025
+ * Pas de copyright ni de droit d'auteur           31/01/2026
  * ClientStockage.java
  */
 package fr.dolorders.modele.stockage;
@@ -13,13 +13,13 @@ import org.json.JSONObject;
 import java.io.IOException;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.FichierUtilitaire;
+import fr.dolorders.modele.service.FichierService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
  * Stockage des clients sur fichiers internes.
  * Gère :
- * - lecture des fichiers local et importé
+ * - lecture des fichiers local et importé via FichierService
  * - détection de doublon (nom + mail)
  * - ajout d'un client dans le fichier local
  *
@@ -33,8 +33,8 @@ public class ClientStockage {
     /** Clé JSON pour le mail du client. */
     private static final String CLE_JSON_MAIL = "email";
 
-    /** Contexte Android pour l'accès aux fichiers. */
-    private final Context context;
+    /** Service de gestion des fichiers (I/O). */
+    private final FichierService fichierService;
 
     /** Nom du fichier des clients locaux. */
     private final String fichierLocal;
@@ -45,13 +45,13 @@ public class ClientStockage {
     /**
      * Construit le service de stockage.
      *
-     * @param context contexte Android
+     * @param context contexte Android (pour initialiser FichierService)
      * @param fichierLocal nom du fichier local
      * @param fichierImporte nom du fichier importé
      */
     public ClientStockage(Context context, String fichierLocal,
                           String fichierImporte) {
-        this.context = context;
+        this.fichierService = new FichierService(context);
         this.fichierLocal = fichierLocal;
         this.fichierImporte = fichierImporte;
     }
@@ -87,9 +87,7 @@ public class ClientStockage {
     public void ajouterDansLocal(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
         locaux.put(JsonUtilitaire.ObjetToJsonObject(client));
-        FichierUtilitaire.ecrireFichier(
-                context, fichierLocal, locaux.toString()
-        );
+        fichierService.ecrireFichier(fichierLocal, locaux.toString());
     }
 
     /**
@@ -101,37 +99,43 @@ public class ClientStockage {
      * @throws JSONException JSON invalide
      */
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
-        String contenu = FichierUtilitaire.lireFichier(
-                context, nomFichier
-        );
+        String contenu = fichierService.lireFichier(nomFichier);
+
         return JsonUtilitaire.ObjetToJsonArray(contenu);
     }
 
     /**
      * Indique si un tableau contient déjà le client.
-     * La comparaison est faite sur :
-     * - nom_client
-     * - email
+     * La comparaison est faite sur le nom et l'email (insensible à la casse).
      *
-     * @param tableau tableau JSON à parcourir
-     * @param nouveau client recherché
-     * @return true si présent
-     * @throws JSONException accès JSON invalide
+     * @param tableau Le tableau JSON à parcourir
+     * @param nouveau Le client recherché
+     * @return Vrai si le client est présent, Faux sinon
+     * @throws JSONException Si une erreur survient lors de la lecture du JSON
      */
     private boolean contientClient(JSONArray tableau, Client nouveau) throws JSONException {
-        String nomNouveau = nouveau.getNom();
-        String mailNouveau = nouveau.getMail();
-
         boolean existe = false;
-        int i = 0;
 
-        while (i < tableau.length()) {
+        String nomNouveau = nouveau.getNom();
+        if (nomNouveau == null) {
+            nomNouveau = "";
+        }
+
+        String mailNouveau = nouveau.getMail();
+        if (mailNouveau == null) {
+            mailNouveau = "";
+        }
+
+        int i = 0;
+        int taille = tableau.length();
+
+        while (i < taille && !existe) {
             JSONObject objet = tableau.getJSONObject(i);
 
             String nom = objet.optString(CLE_JSON_NOM, "");
             String mail = objet.optString(CLE_JSON_MAIL, "");
 
-            if (nomNouveau.equals(nom) && mailNouveau.equals(mail)) {
+            if (nomNouveau.equalsIgnoreCase(nom) && mailNouveau.equalsIgnoreCase(mail)) {
                 existe = true;
             }
 

@@ -5,12 +5,12 @@
 package fr.dolorders.modele.service;
 
 import android.app.Activity;
+import android.content.Context;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import fr.dolorders.R;
-import fr.dolorders.utilitaire.FichierUtilitaire;
 
 /**
  * Service UI pour configurer le header.
@@ -19,6 +19,18 @@ import fr.dolorders.utilitaire.FichierUtilitaire;
  * @author Rodrigo Xavier Taborda
  */
 public class HeaderUiService {
+
+    /** Service d'accès aux données locales (Nom/Prénom utilisateur). */
+    private final FichierService fichierService;
+
+    /**
+     * Initialise le service UI.
+     *
+     * @param context contexte applicatif pour initialiser l'accès aux fichiers
+     */
+    public HeaderUiService(Context context) {
+        this.fichierService = new FichierService(context);
+    }
 
     /**
      * Applique un titre et une icône au header.
@@ -36,14 +48,14 @@ public class HeaderUiService {
     }
 
     /**
-     * Applique le nom de l'utilisateur.
+     * Récupère le nom de l'utilisateur depuis le stockage et l'affiche.
      *
-     * @param activite activité source des données
      * @param zoneNom zone d'affichage du nom
      */
-    public void appliquerNomUtilisateur(Activity activite, TextView zoneNom) {
+    public void appliquerNomUtilisateur(TextView zoneNom) {
         if (zoneNom != null) {
-            String affichage = buildNomUtilisateur(activite);
+            String affichage = buildNomUtilisateur();
+
             if (affichage.isEmpty()) {
                 zoneNom.setText(R.string.toolbar_utilisateur_defaut);
             } else {
@@ -109,14 +121,14 @@ public class HeaderUiService {
     }
 
     /**
-     * Construit le nom complet affichable.
+     * Construit le nom complet via FichierService.
      *
-     * @param activite activité source des données
-     * @return nom complet, ou vide si absent
+     * @return nom complet "Nom Prénom", ou vide si absent
      */
-    private String buildNomUtilisateur(Activity activite) {
-        String prenom = FichierUtilitaire.getPrenom(activite);
-        String nom = FichierUtilitaire.getNom(activite);
+    private String buildNomUtilisateur() {
+        String prenom = fichierService.getPrenom();
+        String nom = fichierService.getNom();
+
         boolean aDuContenu = (!prenom.isEmpty() || !nom.isEmpty());
 
         String resultat = "";
