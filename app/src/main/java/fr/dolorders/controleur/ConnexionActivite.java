@@ -22,12 +22,10 @@ import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.modele.service.AuthentificationService;
 import fr.dolorders.modele.service.ApiService;
 import fr.dolorders.modele.stockage.SessionStockage;
-import fr.dolorders.modele.stockage.StockageSession;
 import fr.dolorders.utilitaire.AideUtilitaire;
 
 /**
  * Écran de connexion à l'API.
- *
  * Valide les champs, déclenche l'auth,
  * gère l'historique d'URL et redirige.
  */

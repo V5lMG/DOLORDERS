@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * CryptoUtilitaire.java
+ */
 package fr.dolorders.utilitaire;
 
 import android.security.keystore.KeyGenParameterSpec;

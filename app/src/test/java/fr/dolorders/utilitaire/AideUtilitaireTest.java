@@ -1,4 +1,8 @@
-package fr.dolorders;
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * AideUtilitaireTest.java
+ */
+package fr.dolorders.utilitaire;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -30,11 +34,11 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 
-import fr.dolorders.utilitaire.AideUtilitaire;
-
+/**
+ * Classe de test pour les pages d'aides.
+ */
 public class AideUtilitaireTest {
 
     @Mock

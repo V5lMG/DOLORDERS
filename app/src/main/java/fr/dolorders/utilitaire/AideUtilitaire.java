@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * AideUtilitaire.java
+ */
 package fr.dolorders.utilitaire;
 
 import android.content.Context;
@@ -12,10 +16,11 @@ import java.io.OutputStream;
 
 /**
  * Classe utilitaire pour la gestion du manuel d'utilisation au format PDF.
- * <p>
  * Cette classe permet de copier le fichier PDF depuis les ressources (assets)
  * vers le cache de l'application, puis de l'ouvrir via une application tierce
  * (lecteur PDF) en tentant de cibler une page spécifique.
+ *
+ * @author Erwan Thierry
  */
 public final class AideUtilitaire {
 

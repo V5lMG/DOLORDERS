@@ -16,7 +16,7 @@ import fr.dolorders.R;
  * Utilise le layout donnee_stockee_commande.xml qui contient
  * un message de liste vide et un bouton de synchronisation.
  *
- * @author
+ * @author Roidrigo Xavier Taborda
  */
 public class CommandeActivite extends BaseActivite {
 
