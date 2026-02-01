@@ -92,25 +92,41 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:id="@+id/header_libelle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="2"
-            android:text="@string/commande_choix_article_tab_libelle"
-            android:textStyle="bold"
-            android:textColor="@color/noir"
-            android:onClick="trierParLibelle"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical|start"
+            android:onClick="trierParLibelle">
 
-        <TextView
-            android:id="@+id/header_prix"
+            <TextView
+                android:id="@+id/header_libelle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/commande_choix_article_tab_libelle"
+                android:textStyle="bold"
+                android:textColor="@color/noir"
+                android:drawablePadding="5dp"/>
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/commande_choix_article_tab_prix_unitaire"
-            android:textStyle="bold"
-            android:textColor="@color/noir"
-            android:onClick="trierParPrix"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical|start"
+            android:onClick="trierParPrix">
+
+            <TextView
+                android:id="@+id/header_prix"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/commande_choix_article_tab_prix_unitaire"
+                android:textStyle="bold"
+                android:textColor="@color/noir"
+                android:drawablePadding="5dp"/>
+        </LinearLayout>
 
         <TextView
             android:layout_width="0dp"
@@ -184,7 +200,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="10dp"
+        android:padding="5dp"
         android:layout_marginBottom="10dp"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
         app:layout_constraintStart_toStartOf="parent"
@@ -210,40 +226,64 @@
             android:layout_height="wrap_content"
             android:inputType="number"
             android:text="1"
+            android:maxLength="5"
             android:background="@android:drawable/edit_text"/>
 
-        <TextView
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:text="@string/commande_choix_article_detail_prix_u"
-            android:layout_marginTop="5dp"
-            android:textColor="@color/noir" />
-
-        <EditText
-            android:id="@+id/input_prix_unitaire"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
-            android:background="@color/gris_input_desactive"
-            android:textColor="@color/gris_texte"
-            android:padding="5dp"/>
+            android:orientation="horizontal"
+            android:baselineAligned="false">
 
-        <TextView
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:text="@string/commande_choix_article_detail_total"
-            android:layout_marginTop="5dp"
-            android:textColor="@color/noir"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginEnd="10dp">
 
-        <EditText
-            android:id="@+id/input_prix_total"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:enabled="false"
-            android:background="@color/gris_input_desactive"
-            android:textStyle="bold"
-            android:textColor="@color/noir"
-            android:padding="5dp"/>
+                <TextView
+                    android:layout_height="wrap_content"
+                    android:layout_width="wrap_content"
+                    android:text="@string/commande_choix_article_detail_prix_u"
+                    android:layout_marginTop="5dp"
+                    android:textColor="@color/noir" />
+
+                <EditText
+                    android:id="@+id/input_prix_unitaire"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:enabled="false"
+                    android:background="@color/gris_input_desactive"
+                    android:textColor="@color/gris_texte"
+                    android:padding="5dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginStart="10dp">
+
+                <TextView
+                    android:layout_height="wrap_content"
+                    android:layout_width="wrap_content"
+                    android:text="@string/commande_choix_article_detail_total"
+                    android:layout_marginTop="5dp"
+                    android:textColor="@color/noir"/>
+
+                <EditText
+                    android:id="@+id/input_prix_total"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:enabled="false"
+                    android:background="@color/gris_input_desactive"
+                    android:textStyle="bold"
+                    android:textColor="@color/noir"
+                    android:padding="5dp"/>
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

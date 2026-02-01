@@ -18,7 +18,7 @@ public class ChoixArticleService {
 
     private final List<Article> toutLesArticles;
     private List<Article> articlesFiltres;
-    private final int ARTICLES_PAR_PAGE = 9;
+    private final int ARTICLES_PAR_PAGE = 10;
 
     public ChoixArticleService() {
         this.toutLesArticles = new ArrayList<>();
