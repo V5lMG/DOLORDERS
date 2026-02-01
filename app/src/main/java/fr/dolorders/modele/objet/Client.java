@@ -384,4 +384,15 @@ public class Client implements Serializable {
 
         return null;
     }
+
+    /**
+     * Retourne la representation textuelle du client.
+     * Cette methode est utilisee par l'adaptateur pour le filtrage de la liste.
+     *
+     * @return Le nom du client utilise comme reference pour l'affichage et la recherche.
+     */
+    @Override
+    public String toString() {
+        return this.nom;
+    }
 }

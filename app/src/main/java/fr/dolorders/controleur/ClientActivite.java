@@ -7,9 +7,12 @@ package fr.dolorders.controleur;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -87,7 +90,32 @@ public class ClientActivite extends BaseActivite {
         clientService = new ClientService(this);
 
         initialiserVues();
+        configurerFiltrage();
         configurerAdapter();
+    }
+
+    /**
+     * Configure le filtrage dynamique de la liste via le champ de recherche.
+     */
+    private void configurerFiltrage() {
+        EditText editRecherche = findViewById(R.id.edit_recherche_nom);
+
+        editRecherche.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence sequence, int start, int count, int after) {
+                // Pas d'action ici
+            }
+
+            @Override
+            public void onTextChanged(CharSequence sequence, int start, int before, int count) {
+                adapter.getFilter().filter(sequence);
+            }
+
+            @Override
+            public void afterTextChanged(Editable sequence) {
+                // Pas d'action ici
+            }
+        });
     }
 
     /**
