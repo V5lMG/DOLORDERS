@@ -142,12 +142,12 @@ public class AuthentificationService {
                                  String motDePasse) {
 
         return Uri.parse(baseUrl)
-                .buildUpon()
-                .appendPath("login")
-                .appendQueryParameter("login", login)
-                .appendQueryParameter("password", motDePasse)
-                .build()
-                .toString();
+                  .buildUpon()
+                  .appendPath("login")
+                  .appendQueryParameter("login", login)
+                  .appendQueryParameter("password", motDePasse)
+                  .build()
+                  .toString();
     }
 
     /**
@@ -164,26 +164,21 @@ public class AuthentificationService {
     private void traiterReponseLogin(JSONObject reponseJson, String cleanBase,
                                      String login, Response.Listener<Utilisateur> successListener,
                                      Response.ErrorListener errorListener) {
-        try {
-            String token = extraireToken(reponseJson);
+        String token = extraireToken(reponseJson);
 
-            if (token == null || token.isEmpty()) {
-                apiService.afficherToast(R.string.auth_erreur_token);
-                return;
-            }
-
-            sauvegarderSession(cleanBase, token);
-
-            envoyerRequeteUtilisateur(
-                    cleanBase,
-                    token,
-                    login,
-                    successListener,
-                    errorListener);
-
-        } catch (JSONException e) {
-            apiService.afficherToast(R.string.auth_erreur_traitement_reponse);
+        if (token == null || token.isEmpty()) {
+            apiService.afficherToast(R.string.auth_erreur_token);
+            return;
         }
+
+        sauvegarderSession(cleanBase, token);
+
+        envoyerRequeteUtilisateur(
+                cleanBase,
+                token,
+                login,
+                successListener,
+                errorListener);
     }
 
     /**
@@ -308,10 +303,8 @@ public class AuthentificationService {
      *
      * @param response réponse JSON
      * @return token ou null
-     * @throws JSONException erreur JSON
      */
-    private String extraireToken(JSONObject response)
-            throws JSONException {
+    private String extraireToken(JSONObject response) {
 
         String token = null;
 

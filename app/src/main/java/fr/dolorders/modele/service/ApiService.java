@@ -15,7 +15,6 @@ import java.util.Map;
 /**
  * Fournit des utilitaires communs
  * aux services appelant l'API.
- *
  * Centralise la préparation des
  * en-têtes et des messages d'erreur.
  *

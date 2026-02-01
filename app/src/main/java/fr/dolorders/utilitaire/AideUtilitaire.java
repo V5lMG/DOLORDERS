@@ -7,6 +7,7 @@ package fr.dolorders.utilitaire;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.util.Log;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
@@ -39,9 +40,8 @@ public final class AideUtilitaire {
      * (Fonctionne avec Adobe Acrobat, mais souvent ignoré par Google Drive Viewer).
      *
      * @param context    Le contexte de l'application (l'Activité appelante).
-     * @param numeroPage Le numéro de la page à afficher (1 pour la première page).
      */
-    public static void ouvrirManuel(Context context, int numeroPage) {
+    public static void ouvrirManuel(Context context) {
         File pdfFile = copierVersCache(context);
 
         if (pdfFile == null) {
@@ -60,9 +60,6 @@ public final class AideUtilitaire {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(uri, "application/pdf");
         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-        // Tente de forcer l'ouverture à la page spécifique (support variable selon les lecteurs)
-        intent.putExtra("page", numeroPage);
 
         try {
             context.startActivity(Intent.createChooser(intent, "Consulter le manuel"));
@@ -97,7 +94,7 @@ public final class AideUtilitaire {
             output.flush();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("AideUtilitaire", "Erreur lors d'une copie vers le cache", e);
             return null;
         }
         return file;

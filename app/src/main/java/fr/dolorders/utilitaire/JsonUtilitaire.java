@@ -44,6 +44,21 @@ public final class JsonUtilitaire {
     }
 
     /**
+     * Convertit un objet JSONObject en un objet Java de la classe spécifiée.
+     *
+     * @param jsonObject L'objet JSON à convertir
+     * @param classe     La classe de destination (ex: Client.class)
+     * @param <T>        Le type générique de l'objet
+     * @return L'objet Java instancié et rempli, ou null en cas d'erreur
+     */
+    public static <T> T JsonObjectToObjet(JSONObject jsonObject, Class<T> classe) {
+        if (jsonObject == null) {
+            return null;
+        }
+        return GSON.fromJson(jsonObject.toString(), classe);
+    }
+
+    /**
      * Convertit une chaîne JSON en JSONArray.
      * Si la chaîne est nulle ou vide, un tableau
      * JSON vide est retourné.

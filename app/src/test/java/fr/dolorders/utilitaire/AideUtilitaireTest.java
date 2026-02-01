@@ -54,7 +54,6 @@ public class AideUtilitaireTest {
     private MockedStatic<FileProvider> mockedFileProvider;
     private MockedStatic<Toast> mockedToast;
     private MockedStatic<Intent> mockedIntent;
-    private Toast toastMock;
 
     @Before
     public void setUp() throws IOException {
@@ -71,7 +70,7 @@ public class AideUtilitaireTest {
         mockedIntent = mockStatic(Intent.class);
 
         // Config Toast
-        toastMock = mock(Toast.class);
+        Toast toastMock = mock(Toast.class);
         mockedToast.when(() -> Toast.makeText(any(Context.class), anyString(), anyInt()))
                 .thenReturn(toastMock);
 
@@ -92,7 +91,6 @@ public class AideUtilitaireTest {
     @Test
     public void testOuvrirManuel_Succes() throws IOException {
         // GIVEN
-        int pageCible = 4;
         String fakePdfContent = "PDF";
         when(assetManager.open("manuel.pdf")).thenReturn(new ByteArrayInputStream(fakePdfContent.getBytes()));
 
@@ -100,7 +98,7 @@ public class AideUtilitaireTest {
         mockedFileProvider.when(() -> FileProvider.getUriForFile(any(), anyString(), any())).thenReturn(mockUri);
 
         // WHEN
-        AideUtilitaire.ouvrirManuel(context, pageCible);
+        AideUtilitaire.ouvrirManuel(context);
 
         // THEN
         ArgumentCaptor<Intent> intentCaptor = ArgumentCaptor.forClass(Intent.class);
@@ -114,7 +112,7 @@ public class AideUtilitaireTest {
         when(assetManager.open("manuel.pdf")).thenThrow(new IOException("Erreur lecture"));
 
         // WHEN
-        AideUtilitaire.ouvrirManuel(context, 1);
+        AideUtilitaire.ouvrirManuel(context);
 
         // THEN
         mockedToast.verify(() -> Toast.makeText(eq(context), eq("Erreur lors de la copie du manuel"), anyInt()));
@@ -131,7 +129,7 @@ public class AideUtilitaireTest {
         doThrow(new ActivityNotFoundException()).when(context).startActivity(any());
 
         // WHEN
-        AideUtilitaire.ouvrirManuel(context, 1);
+        AideUtilitaire.ouvrirManuel(context);
 
         // THEN
         mockedToast.verify(() -> Toast.makeText(

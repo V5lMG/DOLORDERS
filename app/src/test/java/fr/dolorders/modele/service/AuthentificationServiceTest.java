@@ -40,7 +40,6 @@ import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Tests unitaires pour AuthentificationService.
- *
  * Utilise la réflexion pour injecter les mocks de ApiService et FichierService,
  * car ils sont instanciés en dur dans le constructeur de la classe testée.
  */

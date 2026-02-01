@@ -41,11 +41,6 @@ public class AccueilActivite extends BaseActivite {
     @Override
     protected int getLayoutContenu() { return R.layout.accueil; }
 
-    @Override
-    protected int getNumeroPageAide() {
-        return 1;
-    }
-
     /**
      * Initialise l'écran et applique l'état réseau courant.
      *

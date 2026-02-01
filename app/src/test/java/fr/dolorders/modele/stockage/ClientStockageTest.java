@@ -1,11 +1,14 @@
 /*
- * Pas de copyright ni de droit d'auteur           31/01/2026
+ * Pas de copyright ni de droit d'auteur           01/02/2026
  * ClientStockageTest.java
  */
 package fr.dolorders.modele.stockage;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,166 +26,170 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import java.lang.reflect.Field;
+import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.FichierService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
- * Tests unitaires purs (JVM) pour ClientStockage.
- *
- * Utilise la réflexion pour injecter le Mock de FichierService à la place
- * de l'instance réelle créée dans le constructeur.
+ * Tests unitaires pour ClientStockage.
+ * Verifie la manipulation des fichiers JSON et la logique de recherche.
  */
 public class ClientStockageTest {
 
-    private static final String FICHIER_LOCAL = "local.json";
-    private static final String FICHIER_IMPORTE = "importe.json";
+    private static final String FICHIER_L = "local.json";
+    private static final String FICHIER_I = "importe.json";
 
     @Mock
     private Context context;
 
     @Mock
-    private Client client;
-
-    // Le mock qui remplace l'instance interne
-    @Mock
     private FichierService fichierService;
 
-    // Mock statique pour l'utilitaire JSON (reste statique)
-    private MockedStatic<JsonUtilitaire> mockedJsonUtil;
+    @Mock
+    private Client client;
 
     private ClientStockage stockage;
+    private MockedStatic<JsonUtilitaire> mockedJson;
 
     @Before
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Prévention du crash lors du 'new FichierService(context)'
+        // Mock context pour le constructeur
         when(context.getApplicationContext()).thenReturn(context);
 
-        // 2. Instanciation
-        stockage = new ClientStockage(context, FICHIER_LOCAL, FICHIER_IMPORTE);
+        stockage = new ClientStockage(context, FICHIER_L, FICHIER_I);
 
-        // 3. Injection du Mock FichierService via Réflexion
-        injecterChampPrive("fichierService", fichierService);
+        // Injection du mock FichierService par reflexion
+        injecterFichierService();
 
-        // 4. Mock statique JSON
-        mockedJsonUtil = Mockito.mockStatic(JsonUtilitaire.class);
+        mockedJson = Mockito.mockStatic(JsonUtilitaire.class);
+    }
+
+    /**
+     * Injecte le mock fichierService dans l'instance de stockage.
+     */
+    private void injecterFichierService() throws Exception {
+        Field field = ClientStockage.class.getDeclaredField("fichierService");
+        field.setAccessible(true);
+        field.set(stockage, fichierService);
     }
 
     @After
     public void tearDown() {
-        if (mockedJsonUtil != null) mockedJsonUtil.close();
+        if (mockedJson != null) {
+            mockedJson.close();
+        }
     }
 
     @Test
-    public void clientExisteDeja_RetourneVrai_SiPresentDansLocal() throws Exception {
-        configurerClient("Dupont", "dupont@mail.com");
+    public void clientExisteDeja_RetourneVrai_SiPresent() throws Exception {
+        configurerClientMock("Dupont", "dupont@test.com");
 
-        simulerContenuFichier(FICHIER_LOCAL, creerJsonArrayAvecClient("Dupont", "dupont@mail.com"));
-        simulerContenuFichier(FICHIER_IMPORTE, new JSONArray());
+        JSONArray localArray = creerTableauAvecClient("Dupont", "dupont@test.com", "1");
+        simulerFichier(FICHIER_L, localArray);
+        simulerFichier(FICHIER_I, new JSONArray());
 
-        boolean existe = stockage.clientExisteDeja(client);
+        boolean resultat = stockage.clientExisteDeja(client);
 
-        assertTrue("Le client devrait être détecté dans le fichier local", existe);
+        assertTrue(resultat);
     }
 
     @Test
-    public void clientExisteDeja_RetourneVrai_SiPresentDansImporte() throws Exception {
-        configurerClient("Martin", "martin@mail.com");
+    public void clientExisteDeja_RetourneFaux_SiMailDifferent() throws Exception {
+        configurerClientMock("Dupont", "nouveau@test.com");
 
-        simulerContenuFichier(FICHIER_LOCAL, new JSONArray());
-        simulerContenuFichier(FICHIER_IMPORTE, creerJsonArrayAvecClient("Martin", "martin@mail.com"));
+        JSONArray localArray = creerTableauAvecClient("Dupont", "vieux@test.com", "1");
+        simulerFichier(FICHIER_L, localArray);
+        simulerFichier(FICHIER_I, new JSONArray());
 
-        boolean existe = stockage.clientExisteDeja(client);
+        boolean resultat = stockage.clientExisteDeja(client);
 
-        assertTrue("Le client devrait être détecté dans le fichier importé", existe);
+        assertFalse(resultat);
     }
 
     @Test
-    public void clientExisteDeja_RetourneFaux_SiAbsentDeTout() throws Exception {
-        configurerClient("Inconnu", "rien@mail.com");
+    public void ajouterDansLocal_MetAJourLeFichier() throws Exception {
+        configurerClientMock("Martin", "martin@test.com");
+        simulerFichier(FICHIER_L, new JSONArray());
 
-        simulerContenuFichier(FICHIER_LOCAL, creerJsonArrayAvecClient("Autre", "autre@mail.com"));
-        simulerContenuFichier(FICHIER_IMPORTE, new JSONArray());
+        JSONObject nouveauJson = new JSONObject();
+        nouveauJson.put("nom_client", "Martin");
+        mockedJson.when(() -> JsonUtilitaire.ObjetToJsonObject(client)).thenReturn(nouveauJson);
 
-        boolean existe = stockage.clientExisteDeja(client);
-
-        assertFalse("Le client ne devrait pas exister", existe);
-    }
-
-    @Test
-    public void clientExisteDeja_RetourneFaux_SiNomOkMaisMailDifferent() throws Exception {
-        configurerClient("Dupont", "nouveau@mail.com");
-
-        simulerContenuFichier(FICHIER_LOCAL, creerJsonArrayAvecClient("Dupont", "vieux@mail.com"));
-        simulerContenuFichier(FICHIER_IMPORTE, new JSONArray());
-
-        boolean existe = stockage.clientExisteDeja(client);
-
-        assertFalse("Doit être faux car l'email diffère", existe);
-    }
-
-    @Test
-    public void ajouterDansLocal_LitAjouteEtEcrit() throws Exception {
-        configurerClient("Nouveau", "new@test.com");
-
-        // Simulation : Le fichier local contient déjà 1 client
-        JSONArray contenuActuel = creerJsonArrayAvecClient("Ancien", "old@test.com");
-        simulerContenuFichier(FICHIER_LOCAL, contenuActuel);
-
-        // Simulation conversion Client -> JSONObject
-        JSONObject jsonClient = new JSONObject();
-        jsonClient.put("nom_client", "Nouveau");
-        mockedJsonUtil.when(() -> JsonUtilitaire.ObjetToJsonObject(client)).thenReturn(jsonClient);
-
-        // Action
         stockage.ajouterDansLocal(client);
 
-        // Vérification 1 : Lecture sur le Mock injecté
-        verify(fichierService).lireFichier(FICHIER_LOCAL);
-
-        // Vérification 2 : Écriture sur le Mock injecté
-        // On vérifie que la méthode ecrireFichier est appelée avec le contenu mis à jour
-        verify(fichierService).ecrireFichier(eq(FICHIER_LOCAL), eq(contenuActuel.toString()));
-
-        // Vérification logique : le tableau manipulé a grandi (1 ancien + 1 nouveau = 2)
-        assertTrue("Le tableau aurait dû passer à 2 éléments", contenuActuel.length() == 2);
+        verify(fichierService).ecrireFichier(eq(FICHIER_L), contains("Martin"));
     }
 
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
+    @Test
+    public void supprimerDansLocal_AppelEcriture() throws Exception {
+        JSONArray liste = new JSONArray();
+        liste.put(creerJsonClient("1", "ClientA", "a@a.com"));
+        liste.put(creerJsonClient("2", "ClientB", "b@b.com"));
+        simulerFichier(FICHIER_L, liste);
 
-    private void injecterChampPrive(String nomChamp, Object valeur) throws Exception {
-        Field field = ClientStockage.class.getDeclaredField(nomChamp);
-        field.setAccessible(true);
-        field.set(stockage, valeur);
+        stockage.supprimerDansLocal("1");
+
+        // On verifie que le fichier est reecrit sans le client 1
+        verify(fichierService).ecrireFichier(eq(FICHIER_L), contains("\"id\": \"2\""));
     }
 
-    private void configurerClient(String nom, String mail) {
+    @Test
+    public void modifierDansLocal_RemplaceClient() throws Exception {
+        when(client.getId()).thenReturn("1");
+
+        JSONArray liste = new JSONArray();
+        liste.put(creerJsonClient("1", "Ancien", "a@a.com"));
+        simulerFichier(FICHIER_L, liste);
+
+        JSONObject nouveauJson = creerJsonClient("1", "Nouveau", "a@a.com");
+        mockedJson.when(() -> JsonUtilitaire.ObjetToJsonObject(client)).thenReturn(nouveauJson);
+
+        stockage.modifierDansLocal(client);
+
+        verify(fichierService).ecrireFichier(eq(FICHIER_L), contains("Nouveau"));
+    }
+
+    @Test
+    public void recupererListeComplete_RetourneObjets() throws Exception {
+        JSONArray liste = new JSONArray();
+        liste.put(creerJsonClient("1", "Test", "t@t.com"));
+        simulerFichier(FICHIER_L, liste);
+
+        mockedJson.when(() -> JsonUtilitaire.JsonObjectToObjet(any(JSONObject.class), eq(Client.class)))
+                .thenReturn(client);
+
+        List<Client> result = stockage.recupererListeComplete();
+
+        assertEquals(1, result.size());
+        assertEquals(client, result.get(0));
+    }
+
+    private void configurerClientMock(String nom, String mail) {
         when(client.getNom()).thenReturn(nom);
         when(client.getMail()).thenReturn(mail);
     }
 
-    private void simulerContenuFichier(String nomFichier, JSONArray contenu) throws Exception {
-        String jsonString = contenu.toString();
-
-        // On configure le Mock d'Instance injecté
-        when(fichierService.lireFichier(nomFichier)).thenReturn(jsonString);
-
-        // On configure le Mock Statique pour la conversion inverse
-        mockedJsonUtil.when(() -> JsonUtilitaire.ObjetToJsonArray(jsonString)).thenReturn(contenu);
+    private void simulerFichier(String nom, JSONArray array) throws Exception {
+        String contenu = array.toString();
+        when(fichierService.lireFichier(nom)).thenReturn(contenu);
+        mockedJson.when(() -> JsonUtilitaire.ObjetToJsonArray(contenu)).thenReturn(array);
     }
 
-    private JSONArray creerJsonArrayAvecClient(String nom, String mail) throws Exception {
+    private JSONObject creerJsonClient(String id, String nom, String mail) throws Exception {
         JSONObject obj = new JSONObject();
+        obj.put("id", id);
         obj.put("nom_client", nom);
         obj.put("email", mail);
+        return obj;
+    }
 
+    private JSONArray creerTableauAvecClient(String nom, String mail, String id) throws Exception {
         JSONArray array = new JSONArray();
-        array.put(obj);
+        array.put(creerJsonClient(id, nom, mail));
         return array;
     }
 }

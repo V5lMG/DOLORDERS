@@ -79,15 +79,6 @@ public class ConnexionActivite extends AppCompatActivity {
     }
 
     /**
-     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
-     *
-     * @return Le numéro de page (7) correspondant à la documentation de cette fonctionnalité.
-     */
-    protected int getNumeroPageAide() {
-        return 7;
-    }
-
-    /**
      * Bind les vues de l'écran.
      */
     private void initialiserVues() {
@@ -296,11 +287,13 @@ public class ConnexionActivite extends AppCompatActivity {
         finish();
     }
 
+    /**
+     * Ouvre le pdf pour l'aide.
+     *
+     * @param v Vue à passer
+     */
     public void onClickAide(View v) {
-
-        int page = getNumeroPageAide();
-
         // Lancement de l'ouverture du PDF via notre utilitaire
-        AideUtilitaire.ouvrirManuel(this, page);
+        AideUtilitaire.ouvrirManuel(this);
     }
 }

@@ -142,9 +142,9 @@ public class FichierService {
      */
     public void sauvegarderIdentite(String nom, String prenom) {
         getPrefs().edit()
-                .putString(KEY_USER_NOM, nom)
-                .putString(KEY_USER_PRENOM, prenom)
-                .apply();
+                  .putString(KEY_USER_NOM, nom)
+                  .putString(KEY_USER_PRENOM, prenom)
+                  .apply();
     }
 
     /**
@@ -170,9 +170,9 @@ public class FichierService {
      */
     public void effacerIdentite() {
         getPrefs().edit()
-                .remove(KEY_USER_NOM)
-                .remove(KEY_USER_PRENOM)
-                .apply();
+                  .remove(KEY_USER_NOM)
+                  .remove(KEY_USER_PRENOM)
+                  .apply();
     }
 
     /**
@@ -186,8 +186,8 @@ public class FichierService {
             String tokenChiffre = CryptoUtilitaire.chiffrer(token);
             if (tokenChiffre != null) {
                 getPrefs().edit()
-                        .putString(KEY_TOKEN_CHIFFRE, tokenChiffre)
-                        .apply();
+                          .putString(KEY_TOKEN_CHIFFRE, tokenChiffre)
+                          .apply();
             }
         }
     }
@@ -212,8 +212,8 @@ public class FichierService {
      */
     public void effacerToken() {
         getPrefs().edit()
-                .remove(KEY_TOKEN_CHIFFRE)
-                .apply();
+                  .remove(KEY_TOKEN_CHIFFRE)
+                  .apply();
     }
 
     /**

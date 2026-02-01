@@ -101,16 +101,6 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     protected View containerOngletsSynchro;
 
     /**
-     * Onglet "Clients".
-     */
-    protected TextView btnOngletClients;
-
-    /**
-     * Onglet "Commandes".
-     */
-    protected TextView btnOngletCommandes;
-
-    /**
      * Service UI du header.
      */
     private HeaderUiService headerUiService;
@@ -124,14 +114,12 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     /**
      * Service de navigation du drawer.
      */
-    private final MenuNavigationService menuNavigationService =
-            new MenuNavigationService();
+    private final MenuNavigationService menuNavigationService = new MenuNavigationService();
 
     /**
      * Service de surveillance réseau.
      */
-    private final ReseauService reseauService =
-            new ReseauService();
+    private final ReseauService reseauService = new ReseauService();
 
     /**
      * Fournit le layout de contenu.
@@ -140,9 +128,6 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
      */
     @LayoutRes
     protected abstract int getLayoutContenu();
-
-    // TODO
-    protected abstract int getNumeroPageAide();
 
     /**
      * Initialise le layout commun et le contenu.
@@ -298,9 +283,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
     public void onClickAide(View v) {
 
-        int page = getNumeroPageAide();
-
         // Lancement de l'ouverture du PDF via notre utilitaire
-        AideUtilitaire.ouvrirManuel(this, page);
+        AideUtilitaire.ouvrirManuel(this);
     }
 }

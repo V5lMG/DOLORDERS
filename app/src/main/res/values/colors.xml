@@ -27,6 +27,15 @@
     <color name="gris_texte">#888888</color>
 
 
+    <!-- ========================================================= -->
+    <!--  Tableaux de données                                      -->
+    <!-- ========================================================= -->
+    <color name="gris_diviseur">#AAAAAA</color>
+    <color name="header_background">#E0E0E0</color>
+    <color name="gris_fond_details">#EEEEEE</color>
+    <color name="gris_input_desactive">#D3D3D3</color>
+
+
 <!--    TODO enlever-->
     <color name="vert">#487432</color>
     <color name="primary_blue">#24364C</color>

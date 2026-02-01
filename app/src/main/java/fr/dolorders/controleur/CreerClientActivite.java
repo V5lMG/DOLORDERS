@@ -44,6 +44,15 @@ public class CreerClientActivite extends BaseActivite {
     /** Service métier client. */
     private ClientService clientService;
 
+    /** Instance du client en cours de saisie ou de modification. */
+    private Client clientEnCours;
+
+    /**
+     * Indicateur du mode de l'activite.
+     * Vrai si l'on modifie un client existant, faux pour une creation.
+     */
+    private boolean modeModification = false;
+
     /**
      * Retourne le layout principal de l’écran de création client.
      *
@@ -52,16 +61,6 @@ public class CreerClientActivite extends BaseActivite {
     @Override
     protected int getLayoutContenu() {
         return R.layout.client_creation;
-    }
-
-    /**
-     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
-     *
-     * @return Le numéro de page correspondant à la documentation de cette fonctionnalité.
-     */
-    @Override
-    protected int getNumeroPageAide() {
-        return 1;
     }
 
     /**
@@ -76,6 +75,29 @@ public class CreerClientActivite extends BaseActivite {
         initialiserVues();
         initialiserServices();
         masquerBandeau();
+
+        if (getIntent().hasExtra("client_a_modifier")) {
+            modeModification = true;
+            clientEnCours = (Client) getIntent().getSerializableExtra("client_a_modifier");
+            remplirFormulaire(clientEnCours);
+
+            android.widget.Button btnEnregistrer = findViewById(R.id.bouton_sauvegarder_client);
+            if (btnEnregistrer != null) {
+                btnEnregistrer.setText(R.string.creation_client_bouton_maj);
+            }
+        }
+    }
+
+    private void remplirFormulaire(Client client) {
+        if (client != null) {
+            champNom.setText(client.getNom());
+            champAdresse.setText(client.getAdresse());
+            champVille.setText(client.getVille());
+            champCodePostal.setText(client.getCodePostal());
+            champTelephone.setText(client.getTelephone());
+            champMail.setText(client.getMail());
+            client.setMajEnCours(1);
+        }
     }
 
     /**
@@ -111,10 +133,12 @@ public class CreerClientActivite extends BaseActivite {
         effacerErreursChamps();
 
         Client client = construireClientDepuisFormulaire();
-        String codeRetour = clientService.traiterCreationClient(client);
+        String codeRetour = clientService.traiterEnregistrementClient(client);
 
         if (ClientService.RETOUR_OK.equals(codeRetour)) {
-            afficherSuccesGlobal(getString(R.string.client_ajoute_succes, client.getNom()));
+            String message = modeModification ? "Client mis à jour" : "Client créé avec succès";
+            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show();
+            finish();
         } else {
             traiterErreur(codeRetour);
         }
@@ -171,7 +195,7 @@ public class CreerClientActivite extends BaseActivite {
      * @return client construit depuis les champs
      */
     private Client construireClientDepuisFormulaire() {
-        Client client = new Client();
+        Client client = modeModification ? clientEnCours : new Client();
 
         client.setNom(lire(champNom));
         client.setAdresse(lire(champAdresse));
@@ -181,17 +205,6 @@ public class CreerClientActivite extends BaseActivite {
         client.setMail(lire(champMail));
 
         return client;
-    }
-
-    /**
-     * Affiche un bandeau de succès.
-     *
-     * @param message message à afficher
-     */
-    private void afficherSuccesGlobal(String message) {
-        bandeauInfo.setBackgroundResource(R.drawable.bg_bandeau_succes);
-        texteBandeau.setText(message);
-        bandeauInfo.setVisibility(View.VISIBLE);
     }
 
     /**

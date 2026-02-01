@@ -1,40 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scroll_contenu"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
-
-    <LinearLayout
-        android:id="@+id/conteneur_contenu"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Dol.InputOutlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/rech_commande_label_id"
-            android:layout_marginBottom="15dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.Dol.InputEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_filtrer"
-            style="@style/Widget.Dol.PrimaryButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/rech_commande_btn_filtrer"
-            app:icon="@android:drawable/ic_menu_search"/>
-    </LinearLayout>
 
 </ScrollView>

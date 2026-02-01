@@ -9,6 +9,8 @@ import android.content.Context;
 import org.json.JSONException;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.stockage.ClientStockage;
@@ -55,19 +57,25 @@ public class ClientService {
     }
 
     /**
-     * Tente de créer un client.
-     * Valide les données, vérifie l'existence et sauvegarde.
+     * Tente de créer ou de modifier un client.
      *
-     * @param client Le client à créer
-     * @return un code indiquant le résultat (RETOUR_OK ou un code d'erreur)
+     * @param client Le client à traiter
+     * @return un code indiquant le résultat
      */
-    public String traiterCreationClient(Client client) {
-        String resultat = RETOUR_OK;
+    public String traiterEnregistrementClient(Client client) {
 
-        client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-        client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
-        client.setMajEffectue(0);
+        String resultat = RETOUR_OK;
         client.setFkUserSaisie("TOTO");
+
+        int estUneModification = client.getMajEnCours();
+        if (estUneModification == 1) {
+            client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
+            client.setMajEnCours(0);
+            client.setMajEffectue(1);
+        } else {
+            client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
+            client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
+        }
 
         String resultatValidation = validerDonnees(client);
 
@@ -75,12 +83,14 @@ public class ClientService {
             resultat = resultatValidation;
         } else {
             try {
-                boolean existe = clientStockage.clientExisteDeja(client);
-
-                if (existe) {
-                    resultat = RETOUR_CLIENT_EXISTE;
+                if (estUneModification == 1) {
+                    clientStockage.modifierDansLocal(client);
                 } else {
-                    clientStockage.ajouterDansLocal(client);
+                    if (clientStockage.clientExisteDeja(client)) {
+                        resultat = RETOUR_CLIENT_EXISTE;
+                    } else {
+                        clientStockage.ajouterDansLocal(client);
+                    }
                 }
             } catch (IOException | JSONException e) {
                 resultat = RETOUR_ERREUR_TECHNIQUE;
@@ -88,6 +98,35 @@ public class ClientService {
         }
 
         return resultat;
+    }
+
+    /**
+     * Supprime définitivement un client du stockage local.
+     * * @param client Le client à supprimer
+     * @return true si la suppression a réussi
+     */
+    public boolean supprimerClient(Client client) {
+        try {
+            clientStockage.supprimerDansLocal(client.getId());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Récupère tous les clients stockés en local sous forme d'objets Java.
+     *
+     * @return Liste d'objets Client
+     */
+    public List<Client> recupererTousLesClientsLocaux() {
+        List<Client> clients = new ArrayList<>();
+        try {
+            clients = clientStockage.recupererListeComplete();
+        } catch (IOException | JSONException e) {
+            // liste vide
+        }
+        return clients;
     }
 
     /**

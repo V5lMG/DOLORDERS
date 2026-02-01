@@ -20,9 +20,6 @@ import fr.dolorders.R;
  */
 public class CommandeActivite extends BaseActivite {
 
-    /** Vue texte affichant que la liste est vide. */
-    private TextView txtListeVide;
-
     /**
      * Retourne le layout fourni par vos soins.
      * Assurez-vous que le fichier s'appelle bien donnee_stockee_commande.xml
@@ -32,16 +29,6 @@ public class CommandeActivite extends BaseActivite {
     @Override
     protected int getLayoutContenu() {
         return R.layout.donnee_stockee_commande;
-    }
-
-    /**
-     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
-     *
-     * @return Le numéro de page (4) correspondant à la documentation de cette fonctionnalité.
-     */
-    @Override
-    protected int getNumeroPageAide() {
-        return 7;
     }
 
     /**
@@ -64,7 +51,7 @@ public class CommandeActivite extends BaseActivite {
      */
     private void initialiserVues() {
         // Liaison avec l'ID défini dans votre XML
-        txtListeVide = findViewById(R.id.txt_liste_vide_commandes);
+        TextView txtListeVide = findViewById(R.id.txt_liste_vide_commandes);
     }
 
     /**

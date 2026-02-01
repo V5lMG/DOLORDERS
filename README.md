@@ -23,11 +23,11 @@ DolOrders est une application Android permettant aux commerciaux de FOURNIREST d
 ---
 
 ## 👥 Équipe projet
-| Nom | Email | GitHub |
-|-----|--------|--------|
-| Xavier Taborda Rodrigo | rodrigo.xaviertaborda@iut-rodez.fr | XTRodrigo |
-| Munier-Genie Valentin | valentin.munier-genie@iut-rodez.fr | V5lMG |
-| Thierry Erwan | erwan.thierry@iut-rodez.fr | thierry-erwan |
+| Nom                    | Email                              | GitHub        |
+|------------------------|------------------------------------|---------------|
+| Xavier Taborda Rodrigo | rodrigo.xaviertaborda@iut-rodez.fr | XTRodrigo     |
+| Munier-Genie Valentin  | valentin.munier-genie@iut-rodez.fr | V5lMG         |
+| Thierry Erwan          | erwan.thierry@iut-rodez.fr         | thierry-erwan |
 
 ---
 

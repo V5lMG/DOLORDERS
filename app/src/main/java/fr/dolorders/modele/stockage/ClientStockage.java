@@ -11,6 +11,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.FichierService;
@@ -87,7 +89,60 @@ public class ClientStockage {
     public void ajouterDansLocal(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
         locaux.put(JsonUtilitaire.ObjetToJsonObject(client));
-        fichierService.ecrireFichier(fichierLocal, locaux.toString());
+        fichierService.ecrireFichier(fichierLocal, locaux.toString(4));
+    }
+
+    /**
+     * Supprime un client du fichier local en fonction de son ID.
+     * * @param idClient L'identifiant unique du client à supprimer
+     * @throws IOException Erreur d'écriture
+     * @throws JSONException Erreur de manipulation JSON
+     */
+    public void supprimerDansLocal(String idClient) throws IOException, JSONException {
+        JSONArray locaux = chargerTableau(fichierLocal);
+        JSONArray nouveauTableau = new JSONArray();
+
+        for (int i = 0; i < locaux.length(); i++) {
+            JSONObject obj = locaux.getJSONObject(i);
+            if (!idClient.equals(obj.optString("id", ""))) {
+                nouveauTableau.put(obj);
+            }
+        }
+
+        fichierService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
+    }
+
+    /**
+     * Modifie un client existant dans le fichier local.
+     * Parcourt le tableau pour trouver l'ID correspondant et remplace l'objet.
+     *
+     * @param clientModifie Le client avec les nouvelles informations
+     * @throws IOException   Erreur lors de l'écriture du fichier
+     * @throws JSONException Erreur lors de la manipulation du JSON
+     */
+    public void modifierDansLocal(Client clientModifie) throws IOException, JSONException {
+        JSONArray locaux = chargerTableau(fichierLocal);
+        JSONArray nouveauTableau = new JSONArray();
+
+        String idCible = clientModifie.getId();
+        boolean trouve = false;
+
+        for (int i = 0; i < locaux.length(); i++) {
+            JSONObject clientJson = locaux.getJSONObject(i);
+
+            if (idCible.equals(clientJson.optString("id", ""))) {
+                nouveauTableau.put(JsonUtilitaire.ObjetToJsonObject(clientModifie));
+                trouve = true;
+            } else {
+                nouveauTableau.put(clientJson);
+            }
+        }
+
+        if (!trouve) {
+            nouveauTableau.put(JsonUtilitaire.ObjetToJsonObject(clientModifie));
+        }
+
+        fichierService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
     }
 
     /**
@@ -101,7 +156,26 @@ public class ClientStockage {
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
         String contenu = fichierService.lireFichier(nomFichier);
 
+        if (contenu == null || contenu.trim().isEmpty()) {
+            return new JSONArray();
+        }
+
         return JsonUtilitaire.ObjetToJsonArray(contenu);
+    }
+
+    /**
+     * Lit le fichier local et convertit le JSONArray en List<Client>.
+     */
+    public List<Client> recupererListeComplete() throws IOException, JSONException {
+        List<Client> liste = new ArrayList<>();
+        JSONArray array = chargerTableau(fichierLocal);
+
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject obj = array.getJSONObject(i);
+            Client client = JsonUtilitaire.JsonObjectToObjet(obj, Client.class);
+            liste.add(client);
+        }
+        return liste;
     }
 
     /**

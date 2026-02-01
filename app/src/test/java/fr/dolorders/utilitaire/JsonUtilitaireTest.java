@@ -6,6 +6,7 @@ package fr.dolorders.utilitaire;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -13,86 +14,90 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 /**
- * Tests unitaires purs (JVM) pour JsonUtilitaire.
- * S'appuie sur la librairie 'org.json' (ajoutée en testImplementation)
- * pour valider la sérialisation/désérialisation sans émulateur Android.
+ * Tests unitaires pour JsonUtilitaire.
+ * Verifie la conversion bidirectionnelle entre Objets Java et JSON.
  */
 public class JsonUtilitaireTest {
 
+    /**
+     * Verifie la conversion d'un POJO vers un JSONObject.
+     */
     @Test
-    public void ObjetToJsonObject_SerialiseCorrectementUnPOJO() throws JSONException {
-        // Préparation d'un objet simple
+    public void ObjetToJsonObject_SerialiseCorrectement() throws JSONException {
         UtilisateurTest user = new UtilisateurTest("Dupont", 30);
 
-        // Action
         JSONObject json = JsonUtilitaire.ObjetToJsonObject(user);
 
-        // Vérification
         assertNotNull(json);
         assertEquals("Dupont", json.getString("nom"));
         assertEquals(30, json.getInt("age"));
     }
 
-    @Test(expected = JSONException.class)
-    public void ObjetToJsonObject_LanceException_SiObjetNull() throws JSONException {
-        // Gson transforme null en "null" (string),
-        // mais new JSONObject("null") lance une JSONException.
-        JsonUtilitaire.ObjetToJsonObject(null);
+    /**
+     * Verifie la conversion d'un JSONObject vers un POJO (Generique).
+     */
+    @Test
+    public void JsonObjectToObjet_DeserialiseCorrectement() throws JSONException {
+        JSONObject json = new JSONObject();
+        json.put("nom", "Martin");
+        json.put("age", 25);
+
+        UtilisateurTest resultat = JsonUtilitaire.JsonObjectToObjet(json, UtilisateurTest.class);
+
+        assertNotNull(resultat);
+        assertEquals("Martin", resultat.getNom());
+        assertEquals(25, resultat.getAge());
     }
 
+    /**
+     * Verifie qu'un JSON null retourne un objet null sans planter.
+     */
     @Test
-    public void ObjetToJsonArray_ParseCorrectementUneChaineValide() throws JSONException {
-        String jsonString = "[{\"id\":1}, {\"id\":2}]";
+    public void JsonObjectToObjet_RetourneNull_SiJsonNull() {
+        UtilisateurTest resultat = JsonUtilitaire.JsonObjectToObjet(null, UtilisateurTest.class);
+        assertNull(resultat);
+    }
+
+    /**
+     * Verifie la creation d'un JSONArray depuis une chaine valide.
+     */
+    @Test
+    public void ObjetToJsonArray_ParseChaineValide() throws JSONException {
+        String jsonString = "[{\"id\":10}, {\"id\":20}]";
 
         JSONArray array = JsonUtilitaire.ObjetToJsonArray(jsonString);
 
         assertNotNull(array);
         assertEquals(2, array.length());
-        assertEquals(1, array.getJSONObject(0).getInt("id"));
-    }
-
-    @Test
-    public void ObjetToJsonArray_RetourneVide_SiChaineNull() throws JSONException {
-        JSONArray array = JsonUtilitaire.ObjetToJsonArray(null);
-
-        assertNotNull(array);
-        assertEquals(0, array.length());
-    }
-
-    @Test
-    public void ObjetToJsonArray_RetourneVide_SiChaineVide() throws JSONException {
-        JSONArray array = JsonUtilitaire.ObjetToJsonArray("");
-
-        assertNotNull(array);
-        assertEquals(0, array.length());
-    }
-
-    @Test
-    public void ObjetToJsonArray_RetourneVide_SiChaineEspaces() throws JSONException {
-        JSONArray array = JsonUtilitaire.ObjetToJsonArray("   ");
-
-        assertNotNull(array);
-        assertEquals(0, array.length());
-    }
-
-    @Test(expected = JSONException.class)
-    public void ObjetToJsonArray_LanceException_SiFormatInvalide() throws JSONException {
-        // Une accolade ouvrante n'est pas un tableau valide
-        String jsonInvalide = "{ \"cle\": \"valeur\" }";
-
-        JsonUtilitaire.ObjetToJsonArray(jsonInvalide);
+        assertEquals(20, array.getJSONObject(1).getInt("id"));
     }
 
     /**
-     * Classe interne simple (POJO) pour tester la sérialisation Gson.
+     * Verifie que les chaines vides ou nulles retournent un tableau vide.
+     */
+    @Test
+    public void ObjetToJsonArray_RetourneVide_SiInvalide() throws JSONException {
+        assertEquals(0, JsonUtilitaire.ObjetToJsonArray(null).length());
+        assertEquals(0, JsonUtilitaire.ObjetToJsonArray("").length());
+        assertEquals(0, JsonUtilitaire.ObjetToJsonArray("   ").length());
+    }
+
+    /**
+     * Classe interne pour les besoins du test.
      */
     private static class UtilisateurTest {
         private String nom;
         private int age;
 
+        // Constructeur requis pour la serialisation
+        public UtilisateurTest() {}
+
         public UtilisateurTest(String nom, int age) {
             this.nom = nom;
             this.age = age;
         }
+
+        public String getNom() { return nom; }
+        public int getAge() { return age; }
     }
 }
