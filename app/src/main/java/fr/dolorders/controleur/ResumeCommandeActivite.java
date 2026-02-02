@@ -3,6 +3,7 @@
  */
 package fr.dolorders.controleur;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -70,24 +71,6 @@ public class ResumeCommandeActivite extends BaseActivite {
         lblTotalArticles = findViewById(R.id.lbl_total_articles);
         lblTotalPrix = findViewById(R.id.lbl_total_prix);
 
-        Intent intent = getIntent();
-
-        // Récupération du Client
-        if (intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
-            Client client = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
-            service.setClient(client);
-        }
-
-        // Récupération de l'Article
-        if (intent.hasExtra(EXTRA_ARTICLE_AJOUTE)) {
-            Article article = (Article) intent.getSerializableExtra(EXTRA_ARTICLE_AJOUTE);
-            int quantite = intent.getIntExtra(EXTRA_QUANTITE_AJOUTEE, 1);
-
-            service.ajouterOuMettreAJourLigne(article, quantite);
-        }
-
-        afficherInfosClient();
-
         // Configuration de la liste
         adapter = new ArrayAdapter<LigneCommande>(this, R.layout.item_ligne_commande, service.getLignesCommande()) {
             @NonNull
@@ -121,16 +104,12 @@ public class ResumeCommandeActivite extends BaseActivite {
                 // Action Modifier
                 btnEdit.setOnClickListener(v -> {
                     Intent intentEdit = new Intent(ResumeCommandeActivite.this, ChoixArticleActivite.class);
-
-                    // On repasse le client (pour ne pas le perdre)
                     intentEdit.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, service.getClient());
-
-                    // On passe l'article à modifier (L'objet Article complet)
                     intentEdit.putExtra("article_a_modifier", art);
-
-                    // On passe la quantité actuelle
                     intentEdit.putExtra("quantite_initiale", ligne.getQuantite());
 
+                    // On signale que l'on est en mode modification afin de ne pas afficher la pop up "Article déjà saisi"
+                    intentEdit.putExtra("est_modification", true);
                     startActivity(intentEdit);
                 });
 
@@ -139,7 +118,65 @@ public class ResumeCommandeActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
-        // 4. Calcul initial
+        Intent intent = getIntent();
+
+        // Client
+        if (intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
+            Client client = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
+            service.setClient(client);
+        }
+
+        // Article (Ajout ou modif)
+        if (intent.hasExtra(EXTRA_ARTICLE_AJOUTE)) {
+            Article article = (Article) intent.getSerializableExtra(EXTRA_ARTICLE_AJOUTE);
+            int quantite = intent.getIntExtra(EXTRA_QUANTITE_AJOUTEE, 1);
+
+            boolean estRetourModif = intent.getBooleanExtra("retour_modification", false);
+
+            if (estRetourModif) {
+                service.ajouterOuRemplacerLigne(article, quantite);
+                rafraichirInterface();
+                Toast.makeText(this, "Ligne modifiée", Toast.LENGTH_SHORT).show();
+            }
+            // Sinon, si l'article existe déjà -> on affiche la boite de dialogue
+            else if (service.estArticleDejaPresent(article)) {
+                afficherBoiteDialogueCumul(article, quantite);
+            }
+            // Sinon (nouvel article) -> on ajoute direct
+            else {
+                service.ajouterOuRemplacerLigne(article, quantite);
+                rafraichirInterface();
+            }
+        }
+
+        afficherInfosClient();
+        mettreAJourTotaux();
+    }
+
+    /**
+     * Construit et affiche la boîte de dialogue pour le choix Cumul/Remplacement.
+     * Cette méthode sert uniquement à alléger le onCreate.
+     */
+    private void afficherBoiteDialogueCumul(Article article, int nouvelleQuantite) {
+        new AlertDialog.Builder(this)
+                .setTitle("Article déjà présent")
+                .setMessage("L'article \"" + article.getLabel() + "\" est déjà dans votre panier.\n\nVoulez-vous cumuler la quantité ou remplacer l'ancienne ?\n\n")
+                .setPositiveButton("Cumuler", (dialog, which) -> {
+                    service.cumulerQuantite(article, nouvelleQuantite);
+                    rafraichirInterface();
+                    Toast.makeText(this, "Quantités cumulées", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Remplacer", (dialog, which) -> {
+                    service.ajouterOuRemplacerLigne(article, nouvelleQuantite);
+                    rafraichirInterface();
+                    Toast.makeText(this, "Quantité remplacée", Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Annuler", null)
+                .show();
+    }
+
+    private void rafraichirInterface() {
+        adapter.notifyDataSetChanged();
         mettreAJourTotaux();
     }
 

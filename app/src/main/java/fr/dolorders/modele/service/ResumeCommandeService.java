@@ -39,15 +39,40 @@ public class ResumeCommandeService {
     }
 
     /**
-     * Ajoute un article ou met à jour la quantité s'il existe déjà.
+     * Vérifie si un article est déjà présent dans la commande.
+     * Se base sur l'ID de l'article.
      */
-    public void ajouterOuMettreAJourLigne(Article article, int quantite) {
-        if (article == null || quantite <= 0) return;
-
-        // Vérifie si l'article est déjà dans la liste
+    public boolean estArticleDejaPresent(Article article) {
+        if (article == null) return false;
         for (LigneCommande ligne : lignesCommande) {
             if (ligne.getArticle().getId().equals(article.getId())) {
-                // Si oui, on remplace la quantité (ou on additionne selon ton choix, ici on remplace)
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Ajoute une quantité à la ligne existante (Ancienne Qte + Nouvelle Qte).
+     */
+    public void cumulerQuantite(Article article, int quantiteAjout) {
+        for (LigneCommande ligne : lignesCommande) {
+            if (ligne.getArticle().getId().equals(article.getId())) {
+                int nouvelleQte = ligne.getQuantite() + quantiteAjout;
+                ligne.setQuantite(nouvelleQte);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Ajoute un article ou met à jour la quantité s'il existe déjà.
+     */
+    public void ajouterOuRemplacerLigne(Article article, int quantite) {
+        if (article == null || quantite <= 0) return;
+
+        for (LigneCommande ligne : lignesCommande) {
+            if (ligne.getArticle().getId().equals(article.getId())) {
                 ligne.setQuantite(quantite);
                 return;
             }

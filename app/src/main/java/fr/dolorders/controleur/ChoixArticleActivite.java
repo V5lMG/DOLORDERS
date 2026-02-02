@@ -366,13 +366,16 @@ public class ChoixArticleActivite extends BaseActivite {
         String qteStr = inputQuantite.getText().toString();
         int qte = qteStr.isEmpty() ? 1 : Integer.parseInt(qteStr);
 
-        // Lancement du résumé
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
         // On passe le client (reçu précédemment)
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
         // On passe l'article choisi
         intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi); // Article doit être Serializable !
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
+
+        if (getIntent().hasExtra("est_modification")) {
+            intent.putExtra("retour_modification", true);
+        }
 
         startActivity(intent);
     }
