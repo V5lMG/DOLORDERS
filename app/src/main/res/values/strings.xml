@@ -138,6 +138,22 @@
     <string name="pagination_precedent">&lt;</string>
     <string name="pagination_suivant">&gt;</string>
 
+    <!-- commande_resume -->
+    <string name="commande_resume_titre">Résumé de la commande</string>
+
+    <string name="commande_resume_partie_details_client">Détails du client</string>
+    <string name="commande_resume_partie_details_client_nom">Nom : %s</string>
+    <string name="commande_resume_partie_details_client_adresse">Adresse : %1$s, %2$s</string>
+    <string name="commande_resume_partie_details_client_tel">Téléphone : %s</string>
+    <string name="commande_resume_partie_details_client_mail">Email : %s</string>
+    <string name="commande_resume_partie_details_commande">Détails de la commande</string>
+
+    <string name="commande_resume_nb_articles">Nombre d\'articles : %d</string>
+    <string name="commande_resume_total_commande">Total commande : %s</string>
+
+    <string name="commande_resume_btn_ajouter_autre_article">Ajouter un autre article</string>
+    <string name="commande_resume_btn_sauvegarder">Sauvegarder la commande</string>
+
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->
     <!-- ========================================================= -->

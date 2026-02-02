@@ -4,17 +4,17 @@
  */
 package fr.dolorders.modele.objet;
 
+import java.io.Serializable;
+
 /**
  * Représente un article (produit) de la commande.
  * @author Xavier Taborda Rodrigo
  */
-public class Article {
+public class Article implements Serializable {
     private String id;
     private String label;
     private double prix;
 
-    // TODO : Réfléchir sur l'attribution d'un ID.
-    // Si utilisation de UUID.randomUUID(), on peut tomber sur le même UUID ??
     public Article(String id,String label, double prix) {
         this.id = id;
         this.label = label;

@@ -149,13 +149,6 @@ public class ChoixArticleActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
-        // Tri des articles
-        service.trierArticles("LIBELLE", true);
-        mettreAJourIconesTri();
-
-        // Afficher la première page
-        miseAJourPagination();
-
         // Gestion du clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
@@ -177,6 +170,38 @@ public class ChoixArticleActivite extends BaseActivite {
             @Override
             public void afterTextChanged(Editable s) {}
         });
+
+        // Modification d'un article ajouté à une commande
+        // L'article souhaitant être modifié doit être sélectionné par défaut lors du retour sur cette page
+        if (intent.hasExtra("article_a_modifier")) {
+            Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
+            int qteInitiale = intent.getIntExtra("quantite_initiale", 1);
+
+            // On cherche l'index de l'article
+            int indexGlobal = service.trouverIndexArticle(articleAModifier.getId());
+
+            if (indexGlobal != -1) {
+                // On calcule sur quelle page il est (Index / 9)
+                pageActuelle = indexGlobal / 10;
+
+                // On calcule sa position précise dans la page
+                selectedPosition = indexGlobal % 10;
+
+                inputQuantite.setText(String.valueOf(qteInitiale));
+                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", articleAModifier.getPrix()));
+
+                // On lance le calcul total pour que tout soit cohérent visuellement
+                double total = service.calculerTotal(articleAModifier, String.valueOf(qteInitiale));
+                inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
+            }
+        }
+
+        // Tri des articles
+        service.trierArticles("LIBELLE", true);
+        mettreAJourIconesTri();
+
+        // Afficher la première page
+        miseAJourPagination();
     }
 
     public void trierParLibelle(View v) {
@@ -337,7 +362,18 @@ public class ChoixArticleActivite extends BaseActivite {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
-        // TODO: Prochaine étape : envoyer vers Résumé
-        Toast.makeText(this, "Article ajouté (Simulation)", Toast.LENGTH_SHORT).show();
+        Article articleChoisi = adapter.getItem(selectedPosition);
+        String qteStr = inputQuantite.getText().toString();
+        int qte = qteStr.isEmpty() ? 1 : Integer.parseInt(qteStr);
+
+        // Lancement du résumé
+        Intent intent = new Intent(this, ResumeCommandeActivite.class);
+        // On passe le client (reçu précédemment)
+        intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
+        // On passe l'article choisi
+        intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi); // Article doit être Serializable !
+        intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
+
+        startActivity(intent);
     }
 }

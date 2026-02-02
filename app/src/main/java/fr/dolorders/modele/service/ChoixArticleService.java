@@ -135,4 +135,20 @@ public class ChoixArticleService {
             return 0.0;
         }
     }
+
+    /**
+     * Recherche un article dans la liste complète et retourne sa position (index global).
+     * @param idArticle L'ID de l'article à retrouver.
+     * @return L'index dans la liste filtrée, ou -1 si non trouvé.
+     */
+    public int trouverIndexArticle(String idArticle) {
+        if (idArticle == null) return -1;
+
+        for (int i = 0; i < articlesFiltres.size(); i++) {
+            if (articlesFiltres.get(i).getId().equals(idArticle)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 }

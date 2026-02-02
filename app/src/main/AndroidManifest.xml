@@ -49,6 +49,10 @@
             android:windowSoftInputMode="adjustPan"/>
 
         <activity
+            android:name=".controleur.ResumeCommandeActivite"
+            android:exported="false"/>
+
+        <activity
             android:name=".controleur.DonneeAEnvoyerActivite"
             android:exported="false" />
     </application>
