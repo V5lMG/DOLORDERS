@@ -24,6 +24,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
@@ -75,6 +76,7 @@ public class ChoixArticleActivite extends BaseActivite {
     private TextInputEditText inputRechercheArticle;
     private TextInputEditText inputRechercheId;
 
+    private MaterialButton btnAjouter;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_article;
@@ -114,6 +116,7 @@ public class ChoixArticleActivite extends BaseActivite {
         inputRechercheId = findViewById(R.id.input_recherche_id);
         headerLibelle = findViewById(R.id.header_libelle);
         headerPrix = findViewById(R.id.header_prix);
+        btnAjouter = findViewById(R.id.btn_ajouter_article);
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -176,6 +179,8 @@ public class ChoixArticleActivite extends BaseActivite {
         if (intent.hasExtra("article_a_modifier")) {
             Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
             int qteInitiale = intent.getIntExtra("quantite_initiale", 1);
+
+            btnAjouter.setText(R.string.commande_choix_article_btn_modifier);
 
             // On cherche l'index de l'article
             int indexGlobal = service.trouverIndexArticle(articleAModifier.getId());

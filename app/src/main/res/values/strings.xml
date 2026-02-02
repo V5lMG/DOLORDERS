@@ -152,6 +152,7 @@
     <string name="commande_resume_total_commande">Total commande : %s</string>
 
     <string name="commande_resume_btn_ajouter_autre_article">Ajouter un autre article</string>
+    <string name="commande_choix_article_btn_modifier">Mise à jour de l\'article</string>
     <string name="commande_resume_btn_sauvegarder">Sauvegarder la commande</string>
 
     <!-- ========================================================= -->
