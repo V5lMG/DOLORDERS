@@ -94,12 +94,7 @@ public class ResumeCommandeActivite extends BaseActivite {
                 ImageView btnDelete = convertView.findViewById(R.id.btn_supprimer_ligne);
 
                 // Action Supprimer
-                btnDelete.setOnClickListener(v -> {
-                    service.supprimerLigne(position);
-                    adapter.notifyDataSetChanged();
-                    mettreAJourTotaux();
-                    Toast.makeText(getContext(), "Article supprimé", Toast.LENGTH_SHORT).show();
-                });
+                btnDelete.setOnClickListener(v -> confirmerSuppressionLigne(position, art));
 
                 // Action Modifier
                 btnEdit.setOnClickListener(v -> {
@@ -151,6 +146,23 @@ public class ResumeCommandeActivite extends BaseActivite {
 
         afficherInfosClient();
         mettreAJourTotaux();
+    }
+
+    /**
+     * Affiche la boîte de dialogue pour confirmer la suppression (Appelée par l'adapter lors du
+     * sur le bouton de suppression).
+     */
+    private void confirmerSuppressionLigne(int position, Article article) {
+        new AlertDialog.Builder(this)
+                .setTitle("Suppression")
+                .setMessage("Voulez-vous vraiment supprimer l'article \"" + article.getLabel() + "\" ?")
+                .setPositiveButton("Supprimer", (dialog, which) -> {
+                    service.supprimerLigne(position);
+                    rafraichirInterface();
+                    Toast.makeText(this, "Article supprimé", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Annuler", null)
+                .show();
     }
 
     /**
