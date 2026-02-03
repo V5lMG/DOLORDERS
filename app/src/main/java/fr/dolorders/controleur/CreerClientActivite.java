@@ -90,13 +90,13 @@ public class CreerClientActivite extends BaseActivite {
 
     private void remplirFormulaire(Client client) {
         if (client != null) {
+            this.clientEnCours = client;
             champNom.setText(client.getNom());
             champAdresse.setText(client.getAdresse());
             champVille.setText(client.getVille());
             champCodePostal.setText(client.getCodePostal());
             champTelephone.setText(client.getTelephone());
             champMail.setText(client.getMail());
-            client.setMajEnCours(1);
         }
     }
 
@@ -157,7 +157,6 @@ public class CreerClientActivite extends BaseActivite {
         } else if (ClientService.RETOUR_ERREUR_TECHNIQUE.equals(codeRetour)) {
             messageGlobal = getString(R.string.erreur_sauvegarde);
         } else {
-            // Erreurs de validation champs
             appliquerErreurChamp(codeRetour);
         }
 
@@ -203,6 +202,10 @@ public class CreerClientActivite extends BaseActivite {
         client.setCodePostal(lire(champCodePostal));
         client.setTelephone(lire(champTelephone));
         client.setMail(lire(champMail));
+
+        if (modeModification) {
+            client.setMajEnCours(1);
+        }
 
         return client;
     }

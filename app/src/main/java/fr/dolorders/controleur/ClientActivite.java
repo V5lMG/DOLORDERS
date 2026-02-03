@@ -56,7 +56,7 @@ public class ClientActivite extends BaseActivite {
     /** Champ affichant la ville du client. */
     private TextView txtVille;
 
-    /** Champ affichant la date de derniere modification. */
+     /** Champ affichant la date de derniere modification. */
     private TextView txtModif;
 
     /** Bouton declenchant l'edition du client. */
@@ -261,7 +261,8 @@ public class ClientActivite extends BaseActivite {
     /**
      * Declenche par android:onClick sur le bouton delete d'une ligne.
      * Recupere le client via le tag de la vue et affiche la confirmation.
-     * * @param vue Vue declenchante (ImageButton)
+     *
+     * @param vue Vue declenchante (ImageButton)
      */
     public void onClickSupprimerClient(View vue) {
         final Client client = (Client) vue.getTag();
@@ -276,13 +277,17 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Realise la suppression effective dans le stockage et met a jour l'interface.
-     * * @param client Instance du client a supprimer
+     *
+     * @param client Instance du client a supprimer
      */
     private void executerSuppression(Client client) {
         if (clientService.supprimerClient(client)) {
             adapter.remove(client);
+            listeClients.remove(client);
+
             actualiserInterface();
-            Toast.makeText(this, "Client supprime", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
         }
     }
 

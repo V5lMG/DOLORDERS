@@ -46,7 +46,7 @@ public class Client implements Serializable {
 
     /** Identifiant unique du client (généré à la création). */
     @SerializedName("id")
-    private final String id;
+    private String id;
 
     /** Nom du client. */
     @SerializedName("nom_client")
@@ -115,6 +115,15 @@ public class Client implements Serializable {
         this.majEnCours = 0;
         this.majEffectue = 0;
         this.fkUserSaisie = "";
+    }
+
+    /**
+     * Définit l'id' du client.
+     *
+     * @param id id du client
+     */
+    public void setId(String id) {
+        this.id = id;
     }
 
     /**
@@ -393,6 +402,6 @@ public class Client implements Serializable {
      */
     @Override
     public String toString() {
-        return this.nom;
+        return nom;
     }
 }

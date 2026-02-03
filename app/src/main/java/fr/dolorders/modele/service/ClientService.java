@@ -63,41 +63,69 @@ public class ClientService {
      * @return un code indiquant le résultat
      */
     public String traiterEnregistrementClient(Client client) {
-
-        String resultat = RETOUR_OK;
         client.setFkUserSaisie("TOTO");
 
-        int estUneModification = client.getMajEnCours();
-        if (estUneModification == 1) {
-            client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
+        preparerHorodatages(client);
+
+        String resultat = validerDonnees(client);
+        if (RETOUR_OK.equals(resultat)) {
+            resultat = executerPersistance(client);
+        }
+
+        return resultat;
+    }
+
+    /**
+     * Gère l'écriture réelle dans le stockage.
+     */
+    private String executerPersistance(Client client) {
+        String resultat = RETOUR_OK;
+        boolean estModif = (client.getMajEnCours() == 1);
+
+        try {
+            if (estModif) {
+                clientStockage.supprimerDansLocal(client.getId());
+            }
+
+            if (clientStockage.clientExisteDeja(client)) {
+                resultat = RETOUR_CLIENT_EXISTE;
+            } else {
+                finaliserEnregistrement(client, estModif);
+            }
+        } catch (IOException | JSONException e) {
+            resultat = RETOUR_ERREUR_TECHNIQUE;
+        }
+
+        return resultat;
+    }
+
+    /**
+     * Appelle la bonne méthode de stockage et nettoie l'état.
+     */
+    private void finaliserEnregistrement(Client client, boolean estModif) throws IOException, JSONException {
+        if (estModif) {
+            clientStockage.modifierDansLocal(client);
             client.setMajEnCours(0);
+        } else {
+            clientStockage.ajouterDansLocal(client);
+        }
+    }
+
+    /**
+     * Initialise les marqueurs temporels et les indicateurs d'état du client.
+     * Distingue les champs de création (tmsSaisie) des champs
+     * de mise à jour (tmsModifiee, majEffectue).
+     *
+     * @param client L'objet client à horodater.
+     */
+    private void preparerHorodatages(Client client) {
+        if (client.getMajEnCours() == 1) {
+            client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
             client.setMajEffectue(1);
         } else {
             client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
             client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
         }
-
-        String resultatValidation = validerDonnees(client);
-
-        if (!RETOUR_OK.equals(resultatValidation)) {
-            resultat = resultatValidation;
-        } else {
-            try {
-                if (estUneModification == 1) {
-                    clientStockage.modifierDansLocal(client);
-                } else {
-                    if (clientStockage.clientExisteDeja(client)) {
-                        resultat = RETOUR_CLIENT_EXISTE;
-                    } else {
-                        clientStockage.ajouterDansLocal(client);
-                    }
-                }
-            } catch (IOException | JSONException e) {
-                resultat = RETOUR_ERREUR_TECHNIQUE;
-            }
-        }
-
-        return resultat;
     }
 
     /**
@@ -117,7 +145,7 @@ public class ClientService {
     /**
      * Récupère tous les clients stockés en local sous forme d'objets Java.
      *
-     * @return Liste d'objets Client
+     * @return Liste d'objets Client TODO revoir
      */
     public List<Client> recupererTousLesClientsLocaux() {
         List<Client> clients = new ArrayList<>();

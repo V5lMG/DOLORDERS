@@ -48,6 +48,7 @@
             android:onClick="onClickEditerClient"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="15dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/desc_ic_logo_crayon_pour_modifier_le_client"
             android:src="@android:drawable/ic_menu_edit"

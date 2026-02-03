@@ -179,37 +179,29 @@ public class ClientStockage {
     }
 
     /**
-     * Indique si un tableau contient déjà le client.
-     * La comparaison est faite sur le nom et l'email (insensible à la casse).
+     * Vérifie si un client identique existe déjà dans le tableau.
+     * Puisque les champs sont obligatoires dans le formulaire, on compare directement les valeurs.
      *
-     * @param tableau Le tableau JSON à parcourir
-     * @param nouveau Le client recherché
-     * @return Vrai si le client est présent, Faux sinon
-     * @throws JSONException Si une erreur survient lors de la lecture du JSON
+     * @param tableau Le tableau JSON à parcourir.
+     * @param nouveau Le client à comparer.
+     * @return Vrai si tous les champs correspondent exactement (insensible à la casse).
+     * @throws JSONException Si une erreur survient lors de la lecture du JSON.
      */
     private boolean contientClient(JSONArray tableau, Client nouveau) throws JSONException {
         boolean existe = false;
-
-        String nomNouveau = nouveau.getNom();
-        if (nomNouveau == null) {
-            nomNouveau = "";
-        }
-
-        String mailNouveau = nouveau.getMail();
-        if (mailNouveau == null) {
-            mailNouveau = "";
-        }
-
         int i = 0;
-        int taille = tableau.length();
 
-        while (i < taille && !existe) {
-            JSONObject objet = tableau.getJSONObject(i);
+        while (i < tableau.length() && !existe) {
+            JSONObject obj = tableau.getJSONObject(i);
 
-            String nom = objet.optString(CLE_JSON_NOM, "");
-            String mail = objet.optString(CLE_JSON_MAIL, "");
+            boolean match = nouveau.getNom().equalsIgnoreCase(obj.optString("nom_client", ""))
+                         && nouveau.getAdresse().equalsIgnoreCase(obj.optString("adresse", ""))
+                         && nouveau.getVille().equalsIgnoreCase(obj.optString("ville", ""))
+                         && nouveau.getCodePostal().equalsIgnoreCase(obj.optString("code_postal", ""))
+                         && nouveau.getTelephone().equalsIgnoreCase(obj.optString("telephone", ""))
+                         && nouveau.getMail().equalsIgnoreCase(obj.optString("email", ""));
 
-            if (nomNouveau.equalsIgnoreCase(nom) && mailNouveau.equalsIgnoreCase(mail)) {
+            if (match) {
                 existe = true;
             }
 
