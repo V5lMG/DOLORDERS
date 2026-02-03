@@ -29,12 +29,6 @@ import fr.dolorders.utilitaire.JsonUtilitaire;
  */
 public class ClientStockage {
 
-    /** Clé JSON pour le nom du client. */
-    private static final String CLE_JSON_NOM = "nom_client";
-
-    /** Clé JSON pour le mail du client. */
-    private static final String CLE_JSON_MAIL = "email";
-
     /** Service de gestion des fichiers (I/O). */
     private final FichierService fichierService;
 

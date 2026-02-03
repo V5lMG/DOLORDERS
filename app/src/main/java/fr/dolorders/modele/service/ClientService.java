@@ -77,6 +77,9 @@ public class ClientService {
 
     /**
      * Gère l'écriture réelle dans le stockage.
+     *
+     * @param client Le client à enregistrer
+     * @return un code indiquant le résultat
      */
     private String executerPersistance(Client client) {
         String resultat = RETOUR_OK;
@@ -101,6 +104,9 @@ public class ClientService {
 
     /**
      * Appelle la bonne méthode de stockage et nettoie l'état.
+     *
+     * @param client Le client à enregistrer
+     * @param estModif Indique si on est en train d'effectuer une modification
      */
     private void finaliserEnregistrement(Client client, boolean estModif) throws IOException, JSONException {
         if (estModif) {
@@ -145,7 +151,7 @@ public class ClientService {
     /**
      * Récupère tous les clients stockés en local sous forme d'objets Java.
      *
-     * @return Liste d'objets Client TODO revoir
+     * @return Liste d'objets Client
      */
     public List<Client> recupererTousLesClientsLocaux() {
         List<Client> clients = new ArrayList<>();
