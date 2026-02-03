@@ -16,100 +16,175 @@ import android.widget.TextView;
 
 import fr.dolorders.R;
 
+/**
+ * Service responsable de l'affichage des retours visuels à l'utilisateur via des boîtes de dialogue.
+ * <p>
+ * Ce service gère principalement la pop-up de synchronisation multi-étapes (Clients + Articles)
+ * et les messages d'erreur standards.
+ * </p>
+ *  @author Valentin Munier-Génie
+ */
 public class NotificationService {
+
+    private static final int COULEUR_SUCCES = Color.parseColor("#2E7D32"); // Vert sapin
+    private static final int COULEUR_ERREUR = Color.RED;
+    private static final int NOMBRE_TOTAL_TACHES = 2;
 
     private final Context context;
     private AlertDialog dialog;
-    
-    private ImageView iconClients, iconArticles;
-    private ProgressBar hBarClients, hBarArticles;
-    private TextView textClients, textArticles;
-    private Button btnOk;
 
-    private int tachesTerminees = 0;
-    private Runnable onFermetureListener;
+    private ImageView iconClients;
+    private TextView textClients;
+    private ProgressBar progressBarClients;
+    private ImageView iconArticles;
+    private TextView textArticles;
+    private ProgressBar progressBarArticles;
+    private Button btnTerminer;
 
+    private int compteurTachesTerminees = 0;
+    private Runnable actionFermeture;
+
+    /**
+     * Constructeur par défaut.
+     * @param context Le contexte de l'activité (nécessaire pour l'inflation des vues).
+     */
     public NotificationService(Context context) {
         this.context = context;
     }
 
     /**
-     * Lance la pop-up basée sur le layout XML dialog_synchronisation.xml
+     * Initialise et affiche la fenêtre modale de synchronisation.
+     * <p>
+     * Cette méthode prépare l'interface pour le suivi de deux tâches parallèles.
+     * La fenêtre est bloquante jusqu'à la fin des traitements.
+     * </p>
+     *
+     * @param onFermeture Action à exécuter lorsque l'utilisateur clique sur "TERMINER".
      */
     public void demarrerMultiSynchronisation(Runnable onFermeture) {
-        this.onFermetureListener = onFermeture;
-        this.tachesTerminees = 0;
+        initialiserEtat(onFermeture);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setCancelable(false);
+        View vueDialogue = gonflerVue();
+        lierVues(vueDialogue);
+        configurerListeners();
 
-        LayoutInflater inflater = LayoutInflater.from(context);
-        View view = inflater.inflate(R.layout.dialog_synchronisation, null);
+        afficherDialogue(vueDialogue);
+    }
 
+    /**
+     * Met à jour l'état visuel de la ligne "Clients".
+     *
+     * @param estEnSucces True si l'import a réussi, False sinon.
+     * @param message Le message de résultat à afficher.
+     */
+    public void setClientsTermine(boolean estEnSucces, String message) {
+        mettreAJourLigne(iconClients, textClients, progressBarClients, estEnSucces, message);
+        incrementerEtVerifierFin();
+    }
+
+    /**
+     * Met à jour l'état visuel de la ligne "Articles".
+     *
+     * @param estEnSucces True si l'import a réussi, False sinon.
+     * @param message Le message de résultat à afficher.
+     */
+    public void setArticlesTermine(boolean estEnSucces, String message) {
+        mettreAJourLigne(iconArticles, textArticles, progressBarArticles, estEnSucces, message);
+        incrementerEtVerifierFin();
+    }
+
+    /**
+     * Affiche une pop-up d'alerte simple (titre + message).
+     * Ferme toute pop-up précédente si elle est ouverte.
+     */
+    public void afficherMessageErreur(String titre, String message) {
+        fermerDialogueSiOuvert();
+
+        new AlertDialog.Builder(context)
+                .setTitle(titre)
+                .setMessage(message)
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setPositiveButton("Compris", (d, i) -> d.dismiss())
+                .show();
+    }
+
+    private void initialiserEtat(Runnable onFermeture) {
+        this.actionFermeture = onFermeture;
+        this.compteurTachesTerminees = 0;
+    }
+
+    private View gonflerVue() {
+        return LayoutInflater.from(context).inflate(R.layout.dialog_synchronisation, null);
+    }
+
+    private void lierVues(View view) {
+        // Partie Clients
         iconClients = view.findViewById(R.id.img_icon_clients);
         textClients = view.findViewById(R.id.tv_status_clients);
-        hBarClients = view.findViewById(R.id.pb_clients);
+        progressBarClients = view.findViewById(R.id.pb_clients);
 
+        // Partie Articles
         iconArticles = view.findViewById(R.id.img_icon_articles);
         textArticles = view.findViewById(R.id.tv_status_articles);
-        hBarArticles = view.findViewById(R.id.pb_articles);
+        progressBarArticles = view.findViewById(R.id.pb_articles);
 
-        btnOk = view.findViewById(R.id.btn_terminer_sync);
+        // Bouton
+        btnTerminer = view.findViewById(R.id.btn_terminer_sync);
+    }
 
-        btnOk.setOnClickListener(v -> {
-            if (dialog != null) dialog.dismiss();
-            if (onFermetureListener != null) onFermetureListener.run();
-        });
+    private void configurerListeners() {
+        if (btnTerminer != null) {
+            btnTerminer.setOnClickListener(v -> {
+                fermerDialogueSiOuvert();
+                if (actionFermeture != null) {
+                    actionFermeture.run();
+                }
+            });
+        }
+    }
 
+    private void afficherDialogue(View view) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setCancelable(false);
         builder.setView(view);
+
         dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.drawable.dialog_holo_light_frame);
+        }
+
         dialog.show();
     }
 
-    public void setClientsTermine(boolean succes, String message) {
-        ligneMiseAJour(iconClients, textClients, hBarClients, succes, message);
-        verifierFinSynchronisation();
-    }
-
-    public void setArticlesTermine(boolean succes, String message) {
-        ligneMiseAJour(iconArticles, textArticles, hBarArticles, succes, message);
-        verifierFinSynchronisation();
-    }
-
-    private void ligneMiseAJour(ImageView icon, TextView tv, ProgressBar pbHoriz, boolean succes, String msg) {
+    private void mettreAJourLigne(ImageView icon, TextView tv, ProgressBar pb, boolean succes, String msg) {
         if (dialog == null || !dialog.isShowing()) return;
 
-        pbHoriz.setVisibility(View.GONE);
+        pb.setVisibility(View.GONE);
 
-        if (succes) {
-            icon.setImageResource(android.R.drawable.btn_star_big_on);
-            icon.setColorFilter(Color.parseColor("#2E7D32")); // Vert
-            tv.setText(msg);
-            tv.setTextColor(Color.parseColor("#2E7D32"));
-        } else {
-            icon.setImageResource(android.R.drawable.ic_delete);
-            icon.setColorFilter(Color.RED);
-            tv.setText(msg);
-            tv.setTextColor(Color.RED);
+        int couleurFinale = succes ? COULEUR_SUCCES : COULEUR_ERREUR;
+        int iconeFinale = succes ? android.R.drawable.btn_star_big_on : android.R.drawable.ic_delete;
+
+        icon.setImageResource(iconeFinale);
+        icon.setColorFilter(couleurFinale);
+
+        tv.setText(msg);
+        tv.setTextColor(couleurFinale);
+    }
+
+    private void incrementerEtVerifierFin() {
+        compteurTachesTerminees++;
+
+        boolean toutesTachesFinies = compteurTachesTerminees >= NOMBRE_TOTAL_TACHES;
+
+        if (toutesTachesFinies && btnTerminer != null) {
+            btnTerminer.setVisibility(View.VISIBLE);
         }
     }
 
-    private void verifierFinSynchronisation() {
-        tachesTerminees++;
-        if (tachesTerminees >= 2) {
-            if (btnOk != null) {
-                btnOk.setVisibility(View.VISIBLE);
-            }
+    private void fermerDialogueSiOuvert() {
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
         }
-    }
-
-    public void afficherMessageErreur(String titre, String message) {
-        if (dialog != null && dialog.isShowing()) dialog.dismiss();
-        new AlertDialog.Builder(context)
-            .setTitle(titre)
-            .setMessage(message)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .setPositiveButton("Compris", (d, i) -> d.dismiss())
-            .show();
     }
 }
