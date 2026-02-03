@@ -44,7 +44,10 @@ public class ResumeCommandeActivite extends BaseActivite {
     private TextView lblNomClient,
             lblAdresseClient,
             lblTelClient,
-            lblMailClient;
+            lblMailClient,
+            aucunArticle;
+
+
 
     private ListView listView;
     private TextView lblTotalArticles,
@@ -66,11 +69,12 @@ public class ResumeCommandeActivite extends BaseActivite {
         lblAdresseClient = findViewById(R.id.lbl_client_adresse);
         lblTelClient = findViewById(R.id.lbl_client_tel);
         lblMailClient = findViewById(R.id.lbl_client_mail);
-
+        aucunArticle = findViewById(R.id.aucun_article);
         listView = findViewById(R.id.listview_resume_commande);
         lblTotalArticles = findViewById(R.id.lbl_total_articles);
         lblTotalPrix = findViewById(R.id.lbl_total_prix);
 
+        listView.setEmptyView(aucunArticle);
         // Configuration de la liste
         adapter = new ArrayAdapter<LigneCommande>(this, R.layout.item_ligne_commande, service.getLignesCommande()) {
             @NonNull

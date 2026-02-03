@@ -150,6 +150,8 @@
     <string name="commande_resume_partie_details_client_mail">Email : %s</string>
     <string name="commande_resume_partie_details_commande">Détails de la commande</string>
 
+    <string name="commande_resume_aucun_article_ajoute">Aucun article présent dans la commande.\nVeuillez en ajouter.</string>
+
     <string name="commande_resume_nb_articles">Nombre d\'articles : %d</string>
     <string name="commande_resume_total_commande">Total commande : %s</string>
 
