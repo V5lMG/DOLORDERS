@@ -52,7 +52,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
     @LayoutRes
     protected abstract int getLayoutContenu();
-    protected abstract int getNumeroPageAide();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -187,10 +187,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     public void onClickAide(View v) {
-
-        int page = getNumeroPageAide();
-
         // Lancement de l'ouverture du PDF via notre utilitaire
-        AideUtilitaire.ouvrirManuel(this, page);
+        AideUtilitaire.ouvrirManuel(this);
     }
 }

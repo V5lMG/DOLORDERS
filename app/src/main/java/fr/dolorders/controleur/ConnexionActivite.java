@@ -42,15 +42,6 @@ public class ConnexionActivite extends AppCompatActivity {
         redirigerSiSessionExiste();
     }
 
-    /**
-     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
-     *
-     * @return Le numéro de page (7) correspondant à la documentation de cette fonctionnalité.
-     */
-    protected int getNumeroPageAide() {
-        return 7;
-    }
-
     private void initialiserVues() {
         inputIdentifiant = findViewById(R.id.inputIdentifiant);
         inputMotDePasse = findViewById(R.id.inputPassword);
@@ -192,10 +183,6 @@ public class ConnexionActivite extends AppCompatActivity {
     }
 
     public void onClickAide(View v) {
-
-        int page = getNumeroPageAide();
-
-        // Lancement de l'ouverture du PDF via notre utilitaire
-        AideUtilitaire.ouvrirManuel(this, page);
+        AideUtilitaire.ouvrirManuel(this);
     }
 }

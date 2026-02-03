@@ -80,16 +80,6 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Définit la page du manuel d'utilisation associée à cet écran spécifique.
-     *
-     * @return Le numéro de page (4) correspondant à la documentation de cette fonctionnalité.
-     */
-    @Override
-    protected int getNumeroPageAide() {
-        return 4;
-    }
-
-    /**
      * Initialise l’activité : entête, vues, services et état initial du bandeau.
      *
      * @param savedInstanceState état sauvegardé

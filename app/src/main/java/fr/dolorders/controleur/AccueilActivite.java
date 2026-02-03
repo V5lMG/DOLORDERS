@@ -27,11 +27,6 @@ public class AccueilActivite extends BaseActivite {
     protected int getLayoutContenu() { return R.layout.accueil; }
 
     @Override
-    protected int getNumeroPageAide() {
-        return 1;
-    }
-
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(0, 0, false);
