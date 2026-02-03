@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.service.NotificationService;
@@ -21,12 +20,6 @@ public class AccueilActivite extends BaseActivite {
     private final ReseauService reseauService = new ReseauService();
 
     private SyncService syncService;
-
-    private ClientStockage clientStockage;
-
-    private ArticleStockage articleStockage;
-
-    private StockageSession stockageSession;
 
     private NotificationService notificationService;
 
@@ -46,12 +39,9 @@ public class AccueilActivite extends BaseActivite {
         binderVuesAccueil();
         appliquerStatutConnexion(reseauService.estConnecte());
 
-        // --- INITIALISATION DES SERVICES ---
-        // On initialise les dépendances nécessaires au SyncService
-        // Note : Assure-toi que les noms de fichiers correspondent à ceux utilisés dans ClientActivite
-        clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
-        articleStockage = new ArticleStockage(this);
-        stockageSession = new StockageSession(this);
+        ClientStockage clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
+        ArticleStockage articleStockage = new ArticleStockage(this);
+        StockageSession stockageSession = new StockageSession(this);
         syncService = new SyncService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
     }
@@ -129,43 +119,47 @@ public class AccueilActivite extends BaseActivite {
 
         if (!reseauService.estConnecte()) {
             notificationService.afficherMessageErreur(
-                    "Pas de connexion Internet",
-                    "Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr."
+                    getString(R.string.sync_msg_erreur_internet_titre),
+                    getString(R.string.sync_msg_erreur_internet)
             );
             return;
         }
 
         v.setEnabled(false);
-        notificationService.afficherChargement("Récupération des données...");
+
+        notificationService.demarrerMultiSynchronisation(() -> {
+            // Action au clic sur "TERMINER"
+            v.setEnabled(true);
+        });
 
         syncService.synchroniserClients(
-                // Cas SUCCÈS
-                messageSucces -> {
-                    notificationService.cacherChargement();
-                    Toast.makeText(this, messageSucces, Toast.LENGTH_LONG).show();
-                    v.setEnabled(true);
-                },
-                // Cas ERREUR
-                error -> {
-                    notificationService.cacherChargement();
-                    notificationService.afficherMessageErreur("Erreur Serveur", "Impossible de contacter Dolibarr. Vérifiez l'URL ou le VPN.");
-                    v.setEnabled(true);
+            msgSucces -> {
+                notificationService.setClientsTermine(true, msgSucces);
+            },
+            msgErreur -> {
+                String messageClair;
+                if (!reseauService.estConnecte()) {
+                    messageClair = getString(R.string.sync_msg_erreur_connexion);
+                } else {
+                    messageClair = getString(R.string.sync_msg_erreur_serveur);
                 }
+                notificationService.setClientsTermine(false, messageClair);
+            }
         );
 
         syncService.synchroniserArticles(
-                // Cas SUCCÈS
-                messageSucces -> {
-                    notificationService.cacherChargement();
-                    Toast.makeText(this, messageSucces, Toast.LENGTH_LONG).show();
-                    v.setEnabled(true);
-                },
-                // Cas ERREUR
-                error -> {
-                    notificationService.cacherChargement();
-                    notificationService.afficherMessageErreur("Erreur Serveur", "Impossible de contacter Dolibarr. Vérifiez l'URL ou le VPN.");
-                    v.setEnabled(true);
+            msgSucces -> {
+                notificationService.setArticlesTermine(true, msgSucces);
+            },
+            msgErreur -> {
+                String messageClair;
+                if (!reseauService.estConnecte()) {
+                    messageClair = getString(R.string.sync_msg_erreur_connexion);
+                } else {
+                    messageClair = getString(R.string.sync_msg_erreur_serveur);
                 }
+                notificationService.setArticlesTermine(false, messageClair);
+            }
         );
     }
 }

@@ -35,7 +35,18 @@
 
     <string name="acc_snackbar_rechargement">Rechargement des données…</string>
 
+    <!--====================== =========================== ======================-->
+    <!--====================== Synchronisation des données ======================-->
+    <!--====================== =========================== ======================-->
+    <string name="sync_dialog_titre">Synchronisation</string>
+    <string name="sync_dialog_loading_clients">Récupération Clients…</string>
+    <string name="sync_dialog_loading_articles">Récupération Articles…</string>
+    <string name="sync_dialog_btn_terminer">TERMINER</string>
 
+    <string name="sync_msg_erreur_serveur">Serveur injoignable</string>
+    <string name="sync_msg_erreur_connexion">Connexion perdue</string>
+    <string name="sync_msg_erreur_internet_titre">Pas de connexion Internet</string>
+    <string name="sync_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== Page création client   ======================-->
