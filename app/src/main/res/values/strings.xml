@@ -138,6 +138,8 @@
     <string name="pagination_precedent">&lt;</string>
     <string name="pagination_suivant">&gt;</string>
 
+    <string name="erreur_quantite_vide">Veuillez saisir une quantité.</string>
+    <string name="erreur_quantite_nulle">La quantité doit être supérieure à 0.</string>
     <!-- commande_resume -->
     <string name="commande_resume_titre">Résumé de la commande</string>
 

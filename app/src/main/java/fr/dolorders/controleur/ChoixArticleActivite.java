@@ -55,10 +55,14 @@ public class ChoixArticleActivite extends BaseActivite {
     // Le Modèle
     private ChoixArticleService service;
 
+    private TextView txtTitrePage;
+    private TextView bandeauErreur;
+
     // Logique du tri
     private String colonneTriActuelle = "LIBELLE";
     private boolean triAscendant = true;
-    private TextView headerLibelle, headerPrix;
+    private TextView headerLibelle,
+            headerPrix;
 
     // Pagination du ListView contenant les articles
     private List<Article> articlesAffiches = new ArrayList<>();
@@ -117,6 +121,8 @@ public class ChoixArticleActivite extends BaseActivite {
         headerLibelle = findViewById(R.id.header_libelle);
         headerPrix = findViewById(R.id.header_prix);
         btnAjouter = findViewById(R.id.btn_ajouter_article);
+        txtTitrePage = findViewById(R.id.txt_titre_page);
+        bandeauErreur = findViewById(R.id.bandeau_erreur);
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -155,6 +161,7 @@ public class ChoixArticleActivite extends BaseActivite {
         // Gestion du clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
             selectedPosition = position;
+            cacherErreur();
             adapter.notifyDataSetChanged();
             Article selected = articlesAffiches.get(position);
             inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", selected.getPrix()));
@@ -168,6 +175,7 @@ public class ChoixArticleActivite extends BaseActivite {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                cacherErreur();
                 calculerTotal();
             }
             @Override
@@ -207,6 +215,22 @@ public class ChoixArticleActivite extends BaseActivite {
 
         // Afficher la première page
         miseAJourPagination();
+    }
+
+    // Méthodes pour le bandeau d'erreur
+    private void afficherErreurGlobal(String message) {
+        bandeauErreur.setBackgroundResource(R.drawable.bg_bandeau_erreur);
+        bandeauErreur.setText(message);
+
+        txtTitrePage.setVisibility(View.GONE);
+        bandeauErreur.setVisibility(View.VISIBLE);
+    }
+
+    private void cacherErreur() {
+        if (bandeauErreur.getVisibility() == View.VISIBLE) {
+            bandeauErreur.setVisibility(View.GONE);
+            txtTitrePage.setVisibility(View.VISIBLE);
+        }
     }
 
     public void trierParLibelle(View v) {
@@ -367,15 +391,28 @@ public class ChoixArticleActivite extends BaseActivite {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
-        Article articleChoisi = adapter.getItem(selectedPosition);
         String qteStr = inputQuantite.getText().toString();
+
+        // Vérifier champ vide
+        if (qteStr.isEmpty()) {
+            afficherErreurGlobal(getString(R.string.erreur_quantite_vide));
+            return;
+        }
+
         int qte = qteStr.isEmpty() ? 1 : Integer.parseInt(qteStr);
+
+        if (qte <= 0) {
+            afficherErreurGlobal(getString(R.string.erreur_quantite_nulle));
+            return;
+        }
+
+        Article articleChoisi = adapter.getItem(selectedPosition);
 
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
         // On passe le client (reçu précédemment)
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
         // On passe l'article choisi
-        intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi); // Article doit être Serializable !
+        intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi);
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
 
         if (getIntent().hasExtra("est_modification")) {
