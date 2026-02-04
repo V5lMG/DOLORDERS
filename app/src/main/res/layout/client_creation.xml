@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/background_screen">
 
-    <!-- ================= BANDEAU INFO ================= -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bandeau_info"
         android:layout_width="0dp"
@@ -34,7 +33,6 @@
             app:layout_constraintEnd_toEndOf="parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- ================= FORMULAIRE ================= -->
     <androidx.cardview.widget.CardView
         android:id="@+id/card_formulaire"
         style="@style/Widget.Dol.CardWidget"
@@ -54,13 +52,13 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Nom -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_nom"
-                android:layout_marginBottom="15dp">
+                android:layout_marginBottom="15dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_nom_client"
@@ -72,13 +70,13 @@
                     android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Adresse -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_adresse"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_adresse"
@@ -90,13 +88,13 @@
                     android:maxLength="150"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Ville -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_ville"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_ville"
@@ -108,13 +106,13 @@
                     android:maxLength="60"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Code Postal -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_code_postal"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_code_postal"
@@ -128,13 +126,13 @@
                     android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Téléphone -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_telephone"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_telephone"
@@ -148,13 +146,13 @@
                     android:singleLine="true"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Mail -->
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_mail"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="20dp"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/champ_mail"
@@ -168,7 +166,6 @@
             </com.google.android.material.textfield.TextInputLayout>
 
 
-            <!-- Bouton -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/bouton_sauvegarder_client"
                 style="@style/Widget.Dol.PrimaryButton"

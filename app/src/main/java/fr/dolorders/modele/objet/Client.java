@@ -46,7 +46,7 @@ public class Client implements Serializable {
 
     /** Identifiant unique du client (généré à la création). */
     @SerializedName("id")
-    private final String id;
+    private String id;
 
     /** Nom du client. */
     @SerializedName("nom_client")
@@ -80,9 +80,19 @@ public class Client implements Serializable {
     @SerializedName("tms_remontee")
     private String tmsRemontee;
 
+    /** Horodatage de modification (format texte). */
+    @SerializedName("tms_modifiee")
+    private String tmsModifiee;
+
+
     /** Indicateur de mise à jour effectuée. */
     @SerializedName("maj_effectue")
     private int majEffectue;
+
+    /** Indicateur de mise à jour en cours. */
+    @SerializedName("maj_en_cours")
+    private int majEnCours;
+
 
     /** Identifiant de l’utilisateur ayant saisi le client. */
     @SerializedName("fk_user_saisie")
@@ -101,8 +111,19 @@ public class Client implements Serializable {
         this.mail = "";
         this.tmsSaisie = "";
         this.tmsRemontee = "";
+        this.tmsModifiee = "";
+        this.majEnCours = 0;
         this.majEffectue = 0;
         this.fkUserSaisie = "";
+    }
+
+    /**
+     * Définit l'id' du client.
+     *
+     * @param id id du client
+     */
+    public void setId(String id) {
+        this.id = id;
     }
 
     /**
@@ -175,6 +196,24 @@ public class Client implements Serializable {
      */
     public void setTmsRemontee(String tmsRemontee) {
         this.tmsRemontee = tmsRemontee;
+    }
+
+    /**
+     * Définit l’horodatage de modification.
+     *
+     * @param tmsModifiee horodatage de modification
+     */
+    public void setTmsModifiee(String tmsModifiee) {
+        this.tmsModifiee = tmsModifiee;
+    }
+
+    /**
+     * Définit l’indicateur de mise à jour.
+     *
+     * @param majEnCours valeur de mise à jour
+     */
+    public void setMajEnCours(int majEnCours) {
+        this.majEnCours = majEnCours;
     }
 
     /**
@@ -268,21 +307,21 @@ public class Client implements Serializable {
     }
 
     /**
-     * Retourne l’horodatage de remontée.
+     * Retourne l’horodatage de modification.
      *
-     * @return horodatage de remontée
+     * @return horodatage de modification
      */
-    public String getTmsRemontee() {
-        return tmsRemontee;
+    public String getTmsModifiee() {
+        return tmsModifiee;
     }
 
     /**
-     * Retourne l’indicateur de mise à jour effectuée.
+     * Retourne l’indicateur de mise à jour en cours.
      *
      * @return indicateur maj
      */
-    public int getMajEffectue() {
-        return majEffectue;
+    public int getMajEnCours() {
+        return majEnCours;
     }
 
     /**
@@ -296,7 +335,6 @@ public class Client implements Serializable {
 
     /**
      * Valide le numéro de téléphone.
-     *
      * Obligatoire
      * Longueur exacte : 10 caractères
      * Doit commencer par "0"
@@ -354,5 +392,16 @@ public class Client implements Serializable {
         }
 
         return null;
+    }
+
+    /**
+     * Retourne la representation textuelle du client.
+     * Cette methode est utilisee par l'adaptateur pour le filtrage de la liste.
+     *
+     * @return Le nom du client utilise comme reference pour l'affichage et la recherche.
+     */
+    @Override
+    public String toString() {
+        return nom;
     }
 }

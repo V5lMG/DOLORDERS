@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur           26/01/2026
+ * ConnexionActivite.java
+ */
 package fr.dolorders.controleur;
 
 import android.content.Intent;
@@ -17,18 +21,51 @@ import fr.dolorders.R;
 import fr.dolorders.modele.objet.Utilisateur;
 import fr.dolorders.modele.service.AuthentificationService;
 import fr.dolorders.modele.service.ApiService;
-import fr.dolorders.modele.stockage.StockageSession;
+import fr.dolorders.modele.stockage.SessionStockage;
+import fr.dolorders.utilitaire.AideUtilitaire;
 
+/**
+ * Écran de connexion à l'API.
+ * Valide les champs, déclenche l'auth,
+ * gère l'historique d'URL et redirige.
+ */
 public class ConnexionActivite extends AppCompatActivity {
 
+    /**
+     * Champ identifiant utilisateur.
+     */
     private EditText inputIdentifiant;
+
+    /**
+     * Champ mot de passe.
+     */
     private EditText inputMotDePasse;
+
+    /**
+     * Champ URL API avec autocomplétion.
+     */
     private AutoCompleteTextView autoCompleteUrlApi;
+
+    /**
+     * Bandeau d'erreur visible/masqué.
+     */
     private TextView bandeauErreur;
 
-    private StockageSession stockageSession;
+    /**
+     * Stockage local de la session.
+     */
+    private SessionStockage sessionStockage;
+
+    /**
+     * Service d'authentification réseau.
+     */
     private AuthentificationService authentificationService;
 
+    /**
+     * Initialise l'UI et les services.
+     *
+     * @param savedInstanceState état sauvegardé
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,6 +78,9 @@ public class ConnexionActivite extends AppCompatActivity {
         redirigerSiSessionExiste();
     }
 
+    /**
+     * Bind les vues de l'écran.
+     */
     private void initialiserVues() {
         inputIdentifiant = findViewById(R.id.inputIdentifiant);
         inputMotDePasse = findViewById(R.id.inputPassword);
@@ -48,11 +88,17 @@ public class ConnexionActivite extends AppCompatActivity {
         bandeauErreur = findViewById(R.id.txtErreurConnexion);
     }
 
+    /**
+     * Initialise le stockage et les services.
+     */
     private void initialiserModele() {
-        stockageSession = new StockageSession(this);
-        authentificationService = new AuthentificationService(this, stockageSession);
+        sessionStockage = new SessionStockage(this);
+        authentificationService = new AuthentificationService(this, sessionStockage);
     }
 
+    /**
+     * Configure l'autocomplétion d'URL.
+     */
     private void configurerInterface() {
         autoCompleteUrlApi.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
@@ -61,8 +107,11 @@ public class ConnexionActivite extends AppCompatActivity {
         });
     }
 
+    /**
+     * Charge l'historique d'URL dans l'UI.
+     */
     private void chargerHistoriqueUrls() {
-        List<String> urls = stockageSession.lireHistoriqueUrlsListe();
+        List<String> urls = sessionStockage.lireHistoriqueUrlsListe();
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
@@ -73,6 +122,9 @@ public class ConnexionActivite extends AppCompatActivity {
         autoCompleteUrlApi.setAdapter(adapter);
     }
 
+    /**
+     * Redirige si un token existe déjà.
+     */
     private void redirigerSiSessionExiste() {
         boolean sessionExiste = sessionExisteDeja();
 
@@ -81,8 +133,13 @@ public class ConnexionActivite extends AppCompatActivity {
         }
     }
 
+    /**
+     * Vérifie la présence du token local.
+     *
+     * @return true si session existante
+     */
     private boolean sessionExisteDeja() {
-        String token = stockageSession.recupererTokenSecurise();
+        String token = sessionStockage.recupererTokenSecurise();
 
         boolean existe = false;
 
@@ -95,6 +152,11 @@ public class ConnexionActivite extends AppCompatActivity {
         return existe;
     }
 
+    /**
+     * Lance la connexion via le bouton.
+     *
+     * @param v vue à l'origine du clic
+     */
     public void onClickConnexionUtilisateur(View v) {
         masquerErreur();
 
@@ -112,6 +174,13 @@ public class ConnexionActivite extends AppCompatActivity {
         }
     }
 
+    /**
+     * Envoie la demande d'authentification.
+     *
+     * @param login identifiant
+     * @param mdp mot de passe
+     * @param baseUrl url API
+     */
     private void lancerConnexion(String login, String mdp, String baseUrl) {
         authentificationService.seConnecter(
                 baseUrl,
@@ -122,17 +191,35 @@ public class ConnexionActivite extends AppCompatActivity {
         );
     }
 
+    /**
+     * Traite une connexion réussie.
+     *
+     * @param utilisateur utilisateur connecté
+     */
     private void onConnexionSucces(Utilisateur utilisateur) {
         Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show();
         lancerAccueil(utilisateur);
     }
 
+    /**
+     * Traite une erreur réseau/HTTP.
+     *
+     * @param erreur erreur Volley
+     */
     private void onConnexionErreur(com.android.volley.VolleyError erreur) {
         ApiService apiService = new ApiService(this);
         String message = apiService.messageLisibleVolley("Connexion impossible.", erreur);
         afficherErreur(message);
     }
 
+    /**
+     * Vérifie que tous les champs sont remplis.
+     *
+     * @param login identifiant
+     * @param mdp mot de passe
+     * @param baseUrl url API
+     * @return true si valide
+     */
     private boolean verifierChamps(String login, String mdp, String baseUrl) {
         boolean ok = true;
 
@@ -147,6 +234,12 @@ public class ConnexionActivite extends AppCompatActivity {
         return ok;
     }
 
+    /**
+     * Lit et nettoie le texte d'un champ.
+     *
+     * @param champ champ à lire
+     * @return valeur trim ou chaîne vide
+     */
     private String lireChamp(android.widget.TextView champ) {
         String valeur = "";
 
@@ -161,15 +254,28 @@ public class ConnexionActivite extends AppCompatActivity {
         return valeur;
     }
 
+    /**
+     * Affiche une erreur dans le bandeau.
+     *
+     * @param message message utilisateur
+     */
     private void afficherErreur(String message) {
         bandeauErreur.setText(message);
         bandeauErreur.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Masque le bandeau d'erreur.
+     */
     private void masquerErreur() {
         bandeauErreur.setVisibility(View.GONE);
     }
 
+    /**
+     * Ouvre l'accueil et ferme l'écran.
+     *
+     * @param utilisateur utilisateur à passer
+     */
     private void lancerAccueil(Utilisateur utilisateur) {
         Intent intent = new Intent(this, AccueilActivite.class);
 
@@ -179,5 +285,15 @@ public class ConnexionActivite extends AppCompatActivity {
 
         startActivity(intent);
         finish();
+    }
+
+    /**
+     * Ouvre le pdf pour l'aide.
+     *
+     * @param v Vue à passer
+     */
+    public void onClickAide(View v) {
+        // Lancement de l'ouverture du PDF via notre utilitaire
+        AideUtilitaire.ouvrirManuel(this);
     }
 }

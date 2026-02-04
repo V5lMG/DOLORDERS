@@ -10,18 +10,15 @@
 
 
     <!--====================== ====================== ======================-->
-    <!--====================== Page menu              ======================-->
+    <!--====================== Page accueil           ======================-->
     <!--====================== ====================== ======================-->
-    <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant de faciliter la saisie des commandes et des clients de votre entreprise !</string>
-
-    <string name="acc_btn_creer_client">Créer un client</string>
-    <string name="acc_btn_creer_commande">Créer une commande</string>
-    <string name="acc_btn_envoyer_donnees">Envoyer les données</string>
-    <string name="acc_btn_recharger_donnees">Recharger les données</string>
+    <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant la saisie des commandes et des clients de votre entreprise !</string>
 
     <!-- temps -->
-    <string name="acc_titre">DolOrders</string>
     <string name="acc_sous_titre">Tableau de bord</string>
+
+    <string name="acc_barre_textuel">—</string>
+    <string name="acc_valeur_defaut_pour_donnee_en_attente">0</string>
 
     <string name="acc_statut_titre">Statut</string>
     <string name="acc_derniere_synchro">Dernière synchronisation</string>
@@ -31,23 +28,10 @@
     <string name="acc_connexion_ok">En ligne</string>
     <string name="acc_connexion_ko">Hors ligne</string>
 
-    <!-- Format : valeur dynamiquement insérée -->
-    <string name="acc_valeur_derniere_synchro">%1$s</string>
-    <string name="acc_valeur_elements_en_attente">%1$d</string>
-
-    <string name="acc_snackbar_rechargement">Rechargement des données…</string>
-
-
 
     <!--====================== ====================== ======================-->
     <!--====================== Page création client   ======================-->
     <!--====================== ====================== ======================-->
-    <!-- Titres -->
-    <string name="creation_client_titre">Création Client</string>
-
-    <!-- Icon -->
-    <string name="creation_client_icon_ajout">Icon pour la page de création d\'un client</string>
-
     <!-- Labels -->
     <string name="creation_client_label_nom">Nom du client</string>
     <string name="creation_client_label_adresse">Adresse</string>
@@ -60,30 +44,23 @@
     <string name="erreur_nom_obligatoire">Le nom est obligatoire</string>
     <string name="erreur_adresse_obligatoire">L’adresse est obligatoire</string>
     <string name="erreur_ville_obligatoire">La ville est obligatoire</string>
-
-
     <string name="erreur_code_postal_obligatoire">Le code postal est obligatoire</string>
     <string name="erreur_code_postal_5_chiffres">Le code postal doit contenir exactement 5 chiffres (ex : 31000)</string>
-
     <string name="erreur_telephone_invalide">Numéro de téléphone invalide</string>
     <string name="erreur_telephone_obligatoire">Le numéro de téléphone est obligatoire</string>
     <string name="erreur_telephone_10_chiffres">Le téléphone doit contenir 10 chiffres (ex : 0612345678)</string>
     <string name="erreur_telephone_commence_par_0">Le téléphone doit commencer par 0</string>
-
     <string name="erreur_mail_invalide">Adresse e-mail invalide</string>
     <string name="erreur_mail_obligatoire">L’adresse e-mail est obligatoire</string>
     <string name="erreur_mail_sans_arobase">L’adresse e-mail doit contenir un @</string>
     <string name="erreur_mail_arobase_position">L’arobase (@) est mal placée dans l’adresse e-mail</string>
     <string name="erreur_mail_domaine_invalide">Le domaine de l’e-mail est invalide (ex : exemple@domaine.fr)</string>
     <string name="erreur_mail_format">Format d’e-mail invalide (ex : exemple@domaine.fr)</string>
-
     <string name="erreur_formulaire">Veuillez corriger les erreurs du formulaire</string>
     <string name="erreur_sauvegarde">Erreur lors de l’enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
 
     <string name="info_placeholder">Information</string>
-    <string name="client_ajoute_succes">Client ajouté avec succès : %1$s</string>
-    <string name="client_enregistre">Client enregistré avec succès</string>
 
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
@@ -158,31 +135,30 @@
     <string name="commande_resume_btn_ajouter_autre_article">Ajouter un autre article</string>
     <string name="commande_choix_article_btn_modifier">Mise à jour de l\'article</string>
     <string name="commande_resume_btn_sauvegarder">Sauvegarder la commande</string>
+    <string name="creation_client_bouton_maj">Mettre à jour</string>
 
     <!-- ========================================================= -->
-    <!--  Toolbar                                                  -->
+    <!--  Toolbar    /         Titre                               -->
     <!-- ========================================================= -->
-
-    <string name="tool_bar_utilisateur_co">Nom Utilisateur</string>
-    <string name="tool_bar_action_se_deconnecter">Se déconnecter</string>
 
     <!-- menu -->
     <string name="tool_bar_item_menu_clients">Créer un client</string>
     <string name="tool_bar_item_menu_commandes">Créer une commande</string>
-    <string name="tool_bar_item_menu_envoi_données">Envoyer les données</string>
-    <string name="tool_bar_item_menu_synchro_donnees">Recharger les données</string>
+    <string name="tool_bar_item_menu_envoi_donnees">Envoyer les données</string>
+    <string name="tool_bar_item_menu_recuperer_donnees">Recharger les données</string>
 
-    <string name="tool_bar_section_synchronisation">Synchronisation</string>
-
-
-
-    <string name="toolbar_utilisateur_demo">Rodrigo</string>
-    <string name="menu_clients">Création Client</string>
+    <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
+    <string name="menu_accueil">Accueil</string>
+    <string name="menu_clients">Clients</string>
     <string name="menu_commandes">Commandes</string>
+    <string name="menu_clients_synchro">Clients non synchronisés</string>
+
     <string name="menu_section_synchro">Synchronisation</string>
-    <string name="menu_section_action">Actions</string>
-    <string name="menu_envoi_donnees">Envoyer les données</string>
-    <string name="menu_synchro_donnees">Recharger les données</string>
+    <string name="menu_section_raccourci">Raccourcis</string>
+
+    <string name="menu_envoi_donnees">Envoyer</string>
+    <string name="menu_synchro_donnees">Recharger depuis Dolibarr</string>
+
     <string name="action_deconnexion">Se déconnecter</string>
 
     <string name="desc_menu_hamburger">Ouvrir le menu</string>
@@ -193,19 +169,8 @@
 
 
     <!-- ========================================================= -->
-    <!--  Page de recherche d'un client (Création commande)        -->
+    <!--  Commande non scynchro                                    -->
     <!-- ========================================================= -->
-
-    <!-- Recherche du client -->
-    <string name="titre_recherche_client">Recherche du client</string>
-
-
-    <!-- ========================================================= -->
-    <!--  Page de queue pour les données non synchro               -->
-    <!-- ========================================================= -->
-
-    <string name="queue_message_vide">Aucun client en attente\nde synchronisation.</string>
-    <string name="queue_btn_synchroniser">Synchroniser les clients</string>
 
     <string name="queue_commande_vide">Aucune commande en attente\nde synchronisation.</string>
     <string name="queue_btn_synchroniser_cmd">Synchroniser les commandes</string>
@@ -213,16 +178,36 @@
     <!--====================== ====================== ======================-->
     <!--====================== Page de connexion      ======================-->
     <!--====================== ====================== ======================-->
-    <string name="txtBienvenue">Bienvenue\nsur l’application\nAndroid</string>
     <string name="identifiant">Identifiant</string>
     <string name="motDePasse">Mot de passe</string>
-    <string name="urlApi">URL de l\'API :</string>
+    <string name="urlApi">URL de l\'API</string>
     <string name="login_btn_connexion">Se connecter</string>
-    <string name="aide">Besoin d\'aide ?</string>
     <string name="titre_connexion">Connexion</string>
     <string name="logo_dolibarr">Logo Dolibarr</string>
     <string name="erreur_identifiant_ou_mdp">Erreur d\'identifiant ou de mot de passe</string>
     <string name="besoin_aide">Besoin d\'aide ?</string>
     <string name="dolorders_mobile_v">DolOrders Mobile v1.0</string>
+    <string name="descr_ic_fond_ecran_connexion">Fond bleu et blanc pour la page de connexion.</string>
+
+    <string name="auth_utilisateur_non_trouve">Utilisateur introuvable.</string>
+    <string name="auth_erreur_traitement_utilisateur">Erreur traitement utilisateur.</string>
+    <string name="auth_erreur_token">Impossible de récupérer le token.</string>
+
+    <string name="deconnexion_toast">Déconnexion … </string>
+    <string name="synchronisation_des_donnees">Synchronisation des données</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Client non syncro      ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="queue_message_vide">Aucun client en attente\nde synchronisation.</string>
+    <string name="queue_btn_synchroniser">Synchroniser les clients</string>
+    <string name="tab_entete_nom_du_client">Nom du client</string>
+    <string name="tab_entete_ville">Ville</string>
+    <string name="tab_entete_date_cr_ation">Date Création</string>
+    <string name="tab_entete_date_modification">Date Modification</string>
+    <string name="desc_ic_logo_crayon_pour_modifier_le_client">Logo crayon pour modifier le client</string>
+    <string name="descr_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
+
+
 
 </resources>
