@@ -1,6 +1,6 @@
 /*
- * Pas de copyright ni de droit d'auteur           04/12/2025
  * NotificationServiceTest.java
+ * Refactored for Clean Code compliance
  */
 package fr.dolorders;
 
@@ -10,177 +10,162 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.view.ContextThemeWrapper;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.test.core.app.ApplicationProvider;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import fr.dolorders.R;
 import fr.dolorders.modele.service.NotificationService;
 
-/**
- * Classe de tests unitaires pour NotificationService.
- * <p>
- * Utilise Robolectric pour simuler l'environnement graphique Android.
- * Permet de vérifier que les Dialogs sont bien créés avec les bons textes
- * sans avoir besoin d'un émulateur physique.
- * </p>
- */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE) // Évite de chercher le manifest Android réel
+@Config(sdk = 33)
 public class NotificationServiceTest {
+
+    // Constantes pour éviter les "Magic Values"
+    private static final int COULEUR_SUCCES = Color.parseColor("#2E7D32");
+    private static final int COULEUR_ERREUR = Color.RED;
+    private static final String MSG_OK = "OK";
+    private static final String MSG_ERREUR_RESEAU = "Erreur réseau";
+    private static final String MSG_CLIENTS_IMPORTES = "Clients importés";
 
     private NotificationService notificationService;
     private Context context;
 
+    static {
+        AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
+    }
+
     @Before
     public void setUp() {
-        // Pour afficher des Dialogs, il faut un contexte d'Activité.
-        // Robolectric nous permet d'en créer une "fausse" très rapidement.
-        Activity activity = Robolectric.buildActivity(Activity.class).create().get();
-        context = activity;
-        notificationService = new NotificationService(context);
+        Context app = ApplicationProvider.getApplicationContext();
+        // Utilisation du thème NoActionBar pour garantir la compatibilité des Dialogs
+        this.context = new ContextThemeWrapper(app, androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar);
+        this.notificationService = new NotificationService(context);
     }
 
-    /**
-     * Teste l'affichage de la modale de chargement.
-     * Vérifie :
-     * 1. Que la fenêtre s'ouvre.
-     * 2. Qu'elle n'est pas annulable (setCancelable(false)).
-     * 3. Que le texte affiché correspond au paramètre.
-     */
     @Test
-    public void afficherChargement_OuvertureCorrecte() {
-        String messageAttendu = "Chargement en cours...";
-        notificationService.afficherChargement(messageAttendu);
+    public void demarrerSync_DoitOuvrirDialogueNonAnnulable() {
+        demarrerSynchronisationStandard();
 
-        // On demande à Robolectric de récupérer la dernière Dialog affichée
-        AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+        AlertDialog dialog = recupererDialogActuel();
 
-        assertNotNull("Une dialog devrait être affichée", dialog);
-        assertTrue("La dialog doit être visible", dialog.isShowing());
-        assertFalse("Le chargement ne doit pas être annulable par l'utilisateur", isCancelable(dialog));
-
-        // Inspection de la vue interne pour trouver le TextView créé dynamiquement
-        // Le layout créé dans le service est un LinearLayout contenant un TextView en premier enfant (ou parmi les enfants)
-        TextView textVus = findTextViewInDialog(dialog, messageAttendu);
-        assertNotNull("Le message doit être présent dans la vue", textVus);
-        assertEquals(messageAttendu, textVus.getText().toString());
+        assertNotNull("La pop-up doit être créée", dialog);
+        assertTrue("La pop-up doit être visible", dialog.isShowing());
+        assertFalse("L'utilisateur ne doit pas pouvoir annuler la pop-up", shadowOf(dialog).isCancelable());
     }
 
-    /**
-     * Vérifie que si on appelle deux fois afficherChargement,
-     * une seule fenêtre reste gérée (pas de superposition).
-     */
     @Test
-    public void afficherChargement_EmpecheDoublons() {
-        notificationService.afficherChargement("Premier");
-        AlertDialog dialog1 = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+    public void demarrerSync_DoitInitialiserBoutonInvisible() {
+        demarrerSynchronisationStandard();
 
-        notificationService.afficherChargement("Deuxieme");
+        Button btnTerminer = recupererVue(R.id.btn_terminer_sync);
 
-        // Comme le service fait "if (dialog != null && dialog.isShowing()) return;",
-        // la deuxième demande est ignorée. Le message affiché doit rester "Premier".
-        TextView textVus = findTextViewInDialog(dialog1, "Premier");
-        assertNotNull("Le premier message doit toujours être là", textVus);
-        assertEquals("Premier", textVus.getText().toString());
+        assertEquals(View.INVISIBLE, btnTerminer.getVisibility());
     }
 
-    /**
-     * Teste la fermeture de la modale de chargement.
-     */
     @Test
-    public void cacherChargement_FermeLaFenetre() {
-        notificationService.afficherChargement("Test");
-        AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+    public void setClientsTermine_Succes_AfficheTexteVert() {
+        demarrerSynchronisationStandard();
 
-        assertTrue(dialog.isShowing());
+        notificationService.setClientsTermine(true, MSG_CLIENTS_IMPORTES);
 
-        notificationService.cacherChargement();
-
-        assertFalse("La dialog devrait être fermée (dismiss)", dialog.isShowing());
+        TextView tvStatus = recupererVue(R.id.tv_status_clients);
+        assertEquals(MSG_CLIENTS_IMPORTES, tvStatus.getText().toString());
+        assertEquals(COULEUR_SUCCES, tvStatus.getCurrentTextColor());
     }
 
-    /**
-     * Vérifie que cacherChargement ne plante pas si aucune fenêtre n'est ouverte.
-     */
     @Test
-    public void cacherChargement_SansFenetreOuverte_NePlantePas() {
-        // Aucun appel préalable à afficherChargement
-        try {
-            notificationService.cacherChargement();
-        } catch (Exception e) {
-            throw new AssertionError("La méthode ne devrait pas lever d'exception si dialog est null", e);
-        }
+    public void setClientsTermine_Echec_AfficheTexteRouge() {
+        demarrerSynchronisationStandard();
+
+        notificationService.setClientsTermine(false, MSG_ERREUR_RESEAU);
+
+        TextView tvStatus = recupererVue(R.id.tv_status_clients);
+        assertEquals(MSG_ERREUR_RESEAU, tvStatus.getText().toString());
+        assertEquals(COULEUR_ERREUR, tvStatus.getCurrentTextColor());
     }
 
-    /**
-     * Teste l'affichage d'un message d'erreur standard.
-     * Vérifie le titre, le message et la présence du bouton positif.
-     */
     @Test
-    public void afficherMessageErreur_AfficheContenuCorrect() {
-        String titre = "Erreur Critique";
-        String message = "Impossible de joindre le serveur.";
+    public void progression_BoutonResteInvisible_SiIncomplet() {
+        demarrerSynchronisationStandard();
 
-        notificationService.afficherMessageErreur(titre, message);
+        notificationService.setClientsTermine(true, MSG_OK);
 
-        AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
-        ShadowAlertDialog shadowDialog = shadowOf(dialog);
-
-        assertNotNull(dialog);
-        assertEquals(titre, shadowDialog.getTitle());
-        assertEquals(message, shadowDialog.getMessage());
-
-        // Vérifie que l'icône est bien définie (on compare la ressource ID)
-        assertEquals(R.drawable.ic_attention, shadowDialog.getIconId());
-
-        // Vérifie qu'il y a un bouton "Compris" (Positive Button)
-        assertNotNull("Le bouton positif doit exister", dialog.getButton(AlertDialog.BUTTON_POSITIVE));
-        assertEquals("Compris", dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText());
+        Button btnTerminer = recupererVue(R.id.btn_terminer_sync);
+        assertEquals("Le bouton ne doit pas apparaître si une seule tâche est finie",
+                View.INVISIBLE, btnTerminer.getVisibility());
     }
 
-    // --- Méthodes utilitaires pour inspecter les vues ---
+    @Test
+    public void progression_BoutonDevientVisible_SiComplet() {
+        demarrerSynchronisationStandard();
+
+        validerToutesLesTaches();
+
+        Button btnTerminer = recupererVue(R.id.btn_terminer_sync);
+        assertEquals("Le bouton doit apparaître quand tout est fini",
+                View.VISIBLE, btnTerminer.getVisibility());
+    }
+
+    @Test
+    public void clicBoutonTerminer_DoitExecuterCallback() {
+        AtomicBoolean callbackAppele = new AtomicBoolean(false);
+        // On utilise ici la méthode explicite car on a besoin d'un callback spécifique
+        notificationService.demarrerMultiSynchronisation(() -> callbackAppele.set(true));
+
+        validerToutesLesTaches();
+
+        Button btnTerminer = recupererVue(R.id.btn_terminer_sync);
+        btnTerminer.performClick();
+
+        assertTrue("Le callback de fin doit être appelé au clic", callbackAppele.get());
+    }
+
+    // -------------------------------------------------------------------------
+    // HELPERS (Méthodes utilitaires pour alléger les tests)
+    // -------------------------------------------------------------------------
 
     /**
-     * Helper pour vérifier si une dialog est annulable via Robolectric.
-     * (La méthode isCancelable() n'est pas toujours exposée directement sur l'objet Dialog).
+     * Démarre la synchro avec un callback vide (cas le plus fréquent).
      */
-    private boolean isCancelable(AlertDialog dialog) {
-        return shadowOf(dialog).isCancelable();
+    private void demarrerSynchronisationStandard() {
+        notificationService.demarrerMultiSynchronisation(() -> {});
     }
 
     /**
-     * Parcourt l'arborescence de la Dialog pour trouver un TextView contenant le texte cherché.
-     * Nécessaire car la vue est construite programmatically (new LinearLayout...).
+     * Simule la fin de toutes les tâches requises pour afficher le bouton.
      */
-    private TextView findTextViewInDialog(AlertDialog dialog, String expectedText) {
-        // On récupère la vue racine personnalisée injectée par builder.setView()
-        View view = shadowOf(dialog).getView();
-        if (view == null) return null;
+    private void validerToutesLesTaches() {
+        notificationService.setClientsTermine(true, MSG_OK);
+        notificationService.setArticlesTermine(true, MSG_OK);
+    }
 
-        // Recherche naïve dans les enfants directs (suffisant vu le code du Service)
-        if (view instanceof android.view.ViewGroup) {
-            android.view.ViewGroup group = (android.view.ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child instanceof TextView) {
-                    TextView tv = (TextView) child;
-                    if (tv.getText().toString().equals(expectedText)) {
-                        return tv;
-                    }
-                }
-            }
-        }
-        return null;
+    private AlertDialog recupererDialogActuel() {
+        return (AlertDialog) ShadowAlertDialog.getLatestDialog();
+    }
+
+    private <T extends View> T recupererVue(int viewId) {
+        AlertDialog dialog = recupererDialogActuel();
+        assertNotNull("Aucune boîte de dialogue n'est active", dialog);
+
+        T vue = dialog.findViewById(viewId);
+        assertNotNull("Vue introuvable ID: " + viewId, vue);
+        return vue;
     }
 }
