@@ -65,4 +65,12 @@
     <dimen name="cli_marge_bas_champ_petit">15dp</dimen>
 
     <dimen name="cli_taille_texte_info">14sp</dimen>
+
+    <dimen name="cli_item_liste_padding_global">10dp</dimen>
+    <dimen name="cli_item_liste_padding_interne_colonne">8dp</dimen>
+
+    <dimen name="cli_marge_entre_boutons_action">15dp</dimen>
+
+    <dimen name="cli_taille_texte_liste_principal">14sp</dimen>
+    <dimen name="cli_taille_texte_liste_secondaire">13sp</dimen>
 </resources>
