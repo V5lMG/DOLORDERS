@@ -132,6 +132,13 @@
     <string name="tab_entete_date_modification">Date Modification</string>
     <string name="desc_ic_logo_crayon_pour_modifier_le_client">Logo crayon pour modifier le client</string>
     <string name="descr_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
+    <string name="synchro_titre">Synchronisation</string>
+
+    <string name="synchro_en_cours">Envoi des clients vers Dolibarr…</string>
+    <string name="synchro_succes">Synchronisation terminée avec succès !</string>
+    <string name="synchro_liste_vide">Aucun client à synchroniser.</string>
+
+    <string name="synchro_etape">Synchronisation : %1$d / %2$d</string>
 
 
 

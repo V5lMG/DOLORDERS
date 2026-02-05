@@ -23,6 +23,7 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
+import fr.dolorders.modele.service.SyncService;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -68,6 +69,9 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
+    /** Service metier pour l'envoie des données'. */
+    private SyncService syncService;
+
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
      * @return ID du layout XML.
@@ -88,6 +92,7 @@ public class ClientActivite extends BaseActivite {
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
+        syncService = new SyncService(this);
 
         initialiserVues();
         configurerFiltrage();
@@ -292,9 +297,57 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Declenche par android:onClick sur le bouton de synchronisation.
+     * Déclenché par android:onClick sur le bouton de synchronisation.
+     * Utilise le SyncService pour envoyer les clients vers Dolibarr.
      */
     public void onClickTraiterDonnees(View vue) {
-        Toast.makeText(this, "Synchronisation lancee...", Toast.LENGTH_SHORT).show();
+        if (listeClients == null || listeClients.isEmpty()) {
+            Toast.makeText(this, R.string.synchro_liste_vide, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final android.app.ProgressDialog progressDialog = new android.app.ProgressDialog(this);
+        progressDialog.setTitle(getString(R.string.synchro_titre));
+        progressDialog.setMessage(getString(R.string.synchro_en_cours));
+        progressDialog.setCancelable(false); // Empêche de fermer en cliquant à côté
+        progressDialog.show();
+
+        syncService = new SyncService(this);
+
+        syncService.lancerSynchronisation(listeClients, new SyncService.OnSyncListener() {
+
+            @Override
+            public void onProgress(int actuel, int total) {
+                // Mise à jour du message dans la boîte de dialogue
+                runOnUiThread(() -> {
+                    progressDialog.setMessage("Synchronisation : " + actuel + " / " + total);
+                });
+            }
+
+            @Override
+            public void onTermine() {
+                // Succès global
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    rafraichirDonnees();
+                    Toast.makeText(ClientActivite.this,
+                            R.string.synchro_succes, Toast.LENGTH_LONG).show();
+                });
+            }
+
+            @Override
+            public void onErreur(String message) {
+                // En cas d'erreur (réseau, ID non trouvé, etc.)
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    rafraichirDonnees(); // On rafraîchit quand même pour voir ce qui a réussi
+                    new AlertDialog.Builder(ClientActivite.this)
+                            .setTitle("Erreur de synchronisation")
+                            .setMessage(message)
+                            .setPositiveButton("OK", null)
+                            .show();
+                });
+            }
+        });
     }
 }
