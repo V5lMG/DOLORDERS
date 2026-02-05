@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.FichierUtilitaire;
+import fr.dolorders.modele.service.FichierService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
@@ -46,8 +46,9 @@ public class ChoixClientService {
         List<Client> resultats = new ArrayList<>();
 
         try {
+            FichierService fichierService = new FichierService(context);
             // Lecture fichier local
-            String jsonLocal = FichierUtilitaire.lireFichier(context, NOM_FICHIER_CLIENTS_LOCAL);
+            String jsonLocal = fichierService.lireFichier(NOM_FICHIER_CLIENTS_LOCAL);
             JSONArray arrayLocal = JsonUtilitaire.ObjetToJsonArray(jsonLocal);
 
             for (int i = 0; i < arrayLocal.length(); i++) {
@@ -60,7 +61,7 @@ public class ChoixClientService {
             }
 
             // TODO : Ajouter ici la lecture du fichier contenant les clients
-            //  importé de Dolibarr quand il existera
+            //  importé de Dolibarr quand il existera :
 
         } catch (Exception e) {
             e.printStackTrace();
