@@ -1,17 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item android:title="@string/menu_section_action">
+    <group android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/accueil"
+            android:icon="@drawable/ic_maison"
+            android:title="@string/menu_accueil"/>
+
+        <item
+            android:id="@+id/nav_clients"
+            android:icon="@drawable/ic_client"
+            android:title="@string/menu_clients" />
+
+        <item
+            android:id="@+id/nav_commandes"
+            android:icon="@drawable/ic_commande"
+            android:title="@string/menu_commandes" />
+    </group>
+
+    <item android:title="@string/menu_section_raccourci">
         <menu>
             <item
-                android:id="@+id/nav_clients"
-                android:icon="@android:drawable/ic_menu_myplaces"
-                android:title="@string/menu_clients" />
+                android:id="@+id/nav_creer_client"
+                android:icon="@drawable/ic_croix_ajout"
+                android:title="@string/tool_bar_item_menu_clients" />
 
             <item
-                android:id="@+id/nav_commandes"
-                android:icon="@android:drawable/ic_menu_agenda"
-                android:title="@string/menu_commandes" />
+                android:id="@+id/nav_creer_commande"
+                android:icon="@drawable/ic_croix_ajout"
+                android:title="@string/tool_bar_item_menu_commandes" />
         </menu>
     </item>
 
@@ -19,12 +37,12 @@
         <menu>
             <item
                 android:id="@+id/nav_envoi_donnees"
-                android:icon="@android:drawable/ic_menu_upload"
+                android:icon="@drawable/ic_envoyer_donnee"
                 android:title="@string/menu_envoi_donnees" />
 
             <item
                 android:id="@+id/nav_synchro_donnees"
-                android:icon="@android:drawable/ic_menu_rotate"
+                android:icon="@drawable/ic_recuperer_donnee"
                 android:title="@string/menu_synchro_donnees" />
         </menu>
     </item>

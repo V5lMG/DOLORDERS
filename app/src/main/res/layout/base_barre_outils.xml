@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.Toolbar
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/app_tool_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/primary_blue"
+    android:minHeight="?attr/actionBarSize"
+    app:contentInsetStart="0dp"
+    app:contentInsetStartWithNavigation="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/menu_hamburger"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:src="@drawable/ic_menu"
+            android:contentDescription="@string/desc_menu_hamburger"
+            app:tint="@color/white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="@+id/container_user_dropdown"/>
+
+        <LinearLayout
+            android:id="@+id/container_user_dropdown"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:padding="10dp"
+            android:layout_marginStart="12dp"
+            app:layout_constraintStart_toEndOf="@id/menu_hamburger"
+            app:layout_constraintEnd_toStartOf="@id/statut_wifi"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="10dp"
+                android:src="@drawable/ic_utilisateur"
+                app:tint="@color/white"
+                android:contentDescription="@null"/>
+
+            <TextView
+                android:id="@+id/utilisateur_connecte"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/toolbar_utilisateur_defaut"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+
+            <ImageView
+                android:id="@+id/icone_chevron_user"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginStart="15dp"
+                android:src="@drawable/ic_fleche_bas"
+                android:contentDescription="@string/desc_fleche_user"
+                app:tint="@color/white"/>
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/statut_wifi"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_wifi_off"
+            android:contentDescription="@string/desc_statut_wifi"
+            app:layout_constraintEnd_toStartOf="@id/logo_entreprise"
+            app:layout_constraintTop_toTopOf="@id/container_user_dropdown"
+            app:layout_constraintBottom_toBottomOf="@id/container_user_dropdown"/>
+
+        <ImageView
+            android:id="@+id/logo_entreprise"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:padding="4dp"
+            android:src="@android:drawable/ic_menu_gallery"
+            android:contentDescription="@string/desc_logo"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/container_user_dropdown"
+            app:layout_constraintBottom_toBottomOf="@id/container_user_dropdown" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/header_bas"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintTop_toBottomOf="@id/container_user_dropdown"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <View
+                android:id="@+id/separateur_header"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:background="@color/gris_texte"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"/>
+
+            <LinearLayout
+                android:id="@+id/container_titre_standard"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/separateur_header"
+                app:layout_constraintBottom_toBottomOf="parent">
+
+                <ImageView
+                    android:id="@+id/page_logo"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:contentDescription="@string/desc_logo_page"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/page_titre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:textSize="18sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.appcompat.widget.Toolbar>

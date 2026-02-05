@@ -1,338 +1,300 @@
 /*
- * Pas de copyright ni de droit d'auteur           04/12/2025
+ * Pas de copyright ni de droit d'auteur           28/01/2026
  * ClientActivite.java
  */
 package fr.dolorders.controleur;
 
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.constraintlayout.widget.ConstraintLayout;
-
-import com.google.android.material.textfield.TextInputEditText;
-
-import org.json.JSONException;
-
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.utilitaire.DateUtilitaire;
+import fr.dolorders.modele.service.ClientService;
 
 /**
- * Activité de création d’un client.
- * Cette activité permet de saisir les informations d’un client,
- * de valider les champs (obligatoiresbet formats), puis
- * d’enregistrer le client dans le stockage local si celui-ci
- * n’existe pas déjà.
- * Un bandeau d’information est utilisé pour afficher les messages
- * globaux (succès/erreur).
- * Les erreurs de saisie sont affichées directement
- * sur les champs via setError().
+ * Activite de gestion et d'affichage de la liste des clients locaux.
+ * Respecte les standards de developpement Android du cours.
  *
  * @author Valentin Munier-Génie
  */
 public class ClientActivite extends BaseActivite {
 
-    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
-    private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
+    /** Vue de la liste. */
+    private ListView listView;
 
-    /** Nom du fichier contenant les clients importés (référence). */
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
+    /** Adaptateur pour la gestion des lignes de clients. */
+    private ArrayAdapter<Client> adapter;
 
-    /** Texte affiché dans le bandeau d’information. */
-    private TextView texteBandeau;
+    /** Liste des objets clients. */
+    private List<Client> listeClients;
 
-    /** Conteneur du bandeau d’information (succès/erreur). */
-    private ConstraintLayout bandeauInfo;
+    /** Message affiche quand la liste est vide. */
+    private TextView txtListeVide;
 
-    /** Champ de saisie : nom du client. */
-    private TextInputEditText champNom;
+    /** Entete du tableau. */
+    private View layoutHeader;
 
-    /** Champ de saisie : adresse du client. */
-    private TextInputEditText champAdresse;
+    /** Champ affichant la date de creation du client. */
+    private TextView txtCrea;
 
-    /** Champ de saisie : ville du client. */
-    private TextInputEditText champVille;
+    /** Champ affichant le nom du client. */
+    private TextView txtNom;
 
-    /** Champ de saisie : code postal du client. */
-    private TextInputEditText champCodePostal;
+    /** Champ affichant la ville du client. */
+    private TextView txtVille;
 
-    /** Champ de saisie : téléphone du client. */
-    private TextInputEditText champTelephone;
+     /** Champ affichant la date de derniere modification. */
+    private TextView txtModif;
 
-    /** Champ de saisie : e-mail du client. */
-    private TextInputEditText champMail;
+    /** Bouton declenchant l'edition du client. */
+    private View btnEdit;
 
-    /** Service de stockage des clients (local + importé). */
-    private ClientStockage clientStockage;
+    /** Bouton declenchant la suppression du client. */
+    private View btnDelete;
+
+    /** Service metier pour la gestion des clients. */
+    private ClientService clientService;
 
     /**
-     * Retourne le layout principal de l’écran de création client.
-     *
-     * @return identifiant du layout
+     * Retourne l'identifiant de la ressource layout de l'activite.
+     * @return ID du layout XML.
      */
     @Override
     protected int getLayoutContenu() {
-        return R.layout.client_creation;
+        return R.layout.donnee_stockee_client;
     }
 
     /**
-     * Initialise l’activité : entête, vues, services et état initial du bandeau.
-     *
-     * @param savedInstanceState état sauvegardé
+     * Initialise l'activite, les services et la configuration de base.
+     * @param savedInstanceState Etat sauvegarde de l'instance.
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_clients, R.mipmap.ic_account_circle, true);
+        configurerEntete(R.string.menu_clients_synchro, R.drawable.ic_client, true);
+
+        listeClients = new ArrayList<>();
+        clientService = new ClientService(this);
+
         initialiserVues();
-        initialiserServices();
-        masquerBandeau();
+        configurerFiltrage();
+        configurerAdapter();
     }
 
     /**
-     * Initialise les vues (champs + bandeau) à partir du layout.
+     * Configure le filtrage dynamique de la liste via le champ de recherche.
+     */
+    private void configurerFiltrage() {
+        EditText editRecherche = findViewById(R.id.edit_recherche_nom);
+
+        editRecherche.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence sequence, int start, int count, int after) {
+                // Pas d'action ici
+            }
+
+            @Override
+            public void onTextChanged(CharSequence sequence, int start, int before, int count) {
+                adapter.getFilter().filter(sequence);
+            }
+
+            @Override
+            public void afterTextChanged(Editable sequence) {
+                // Pas d'action ici
+            }
+        });
+    }
+
+    /**
+     * Rafraichit la liste des clients a chaque retour sur l'activite.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        rafraichirDonnees();
+    }
+
+    /**
+     * Lie les composants XML aux objets Java.
      */
     private void initialiserVues() {
-        champNom = findViewById(R.id.champ_nom_client);
-        champAdresse = findViewById(R.id.champ_adresse);
-        champVille = findViewById(R.id.champ_ville);
-        champCodePostal = findViewById(R.id.champ_code_postal);
-        champTelephone = findViewById(R.id.champ_telephone);
-        champMail = findViewById(R.id.champ_mail);
-
-        bandeauInfo = findViewById(R.id.bandeau_info);
-        texteBandeau = findViewById(R.id.texte_bandeau_info);
+        listView = findViewById(R.id.listview_clients);
+        txtListeVide = findViewById(R.id.txt_liste_vide);
+        layoutHeader = findViewById(R.id.layout_header_tableau);
     }
 
     /**
-     * Initialise les services utilisés par l’activité.
+     * Initialise l'adaptateur pour la liste.
+     * Utilise une structure de controle explicite pour le recyclage des vues.
      */
-    private void initialiserServices() {
-        clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
-    }
+    private void configurerAdapter() {
+        this.adapter = new ArrayAdapter<Client>(this, R.layout.item_client_ligne, listeClients) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                View row = initialiserVueLigne(convertView, parent);
 
-    /**
-     * Action de sauvegarde déclenchée par le bouton de validation.
-     * Réinitialisation du bandeau et des erreurs
-     * Construction du client depuis les champs
-     * Validation des champs obligatoires et formats
-     * Vérification doublon puis sauvegarde si nécessaire
-     *
-     * @param bouton vue déclenchant l’action (non utilisé)
-     */
-    public void enregistrerClient(View bouton) {
-        masquerBandeau();
-        effacerErreursChamps();
+                final Client client = getItem(position);
+                remplirLigneClient(row, client);
 
-        Client client = construireClientDepuisFormulaire();
-
-        boolean formulaireValide = validerChampsObligatoires(client);
-        formulaireValide = validerFormats(client) && formulaireValide;
-
-        if (!formulaireValide) {
-            afficherErreurGlobal(getString(R.string.erreur_formulaire));
-            return;
-        }
-
-        try {
-            boolean existe = clientStockage.clientExisteDeja(client);
-
-            if (existe) {
-                afficherErreurGlobal(getString(R.string.erreur_client_deja_existant));
-            } else {
-                clientStockage.ajouterDansLocal(client);
-                afficherSuccesGlobal(getString(R.string.client_ajoute_succes, client.getNom()));
+                return row;
             }
-        } catch (IOException | JSONException e) {
-            afficherErreurGlobal(getString(R.string.erreur_sauvegarde));
+        };
+        this.listView.setAdapter(adapter);
+    }
+
+    /**
+     * Gere le recyclage de la vue ou l'inflation du layout XML.
+     * Remplace l'operateur ternaire par une structure if pour plus de clarte.
+     * * @param convertView Vue potentiellement recyclable
+     * @param parent Parent pour l'inflation
+     * @return La vue de la ligne prete a etre remplie
+     */
+    private View initialiserVueLigne(View convertView, ViewGroup parent) {
+        View row = convertView;
+
+        if (row == null) {
+            row = getLayoutInflater().inflate(R.layout.item_client_ligne, parent, false);
+        }
+
+        return row;
+    }
+
+    /**
+     * Met a jour le contenu graphique d'une ligne.
+     * @param vue Vue de la ligne
+     * @param client Instance du client
+     */
+    private void remplirLigneClient(View vue, Client client) {
+        if (client != null) {
+
+            txtCrea   = vue.findViewById(R.id.txt_date_creation);
+            txtNom    = vue.findViewById(R.id.txt_nom_client);
+            txtVille  = vue.findViewById(R.id.txt_ville_client);
+            txtModif  = vue.findViewById(R.id.txt_date_modif);
+            btnEdit   = vue.findViewById(R.id.btn_edit);
+            btnDelete = vue.findViewById(R.id.btn_delete);
+
+            txtCrea.setText(client.getTmsSaisie());
+            txtNom.setText(client.getNom());
+            txtVille.setText(client.getVille());
+
+            configurerDateModif(txtModif, client.getTmsModifiee());
+
+            btnEdit.setTag(client);
+            btnDelete.setTag(client);
         }
     }
 
     /**
-     * Construit un objet Client à partir des valeurs présentes dans le formulaire.
+     * Applique la date ou les tirets si vide.
      *
-     * @return client construit depuis les champs
+     * @param txt  Le TextView cible
+     * @param date La chaine de caracteres de la date
      */
-    private Client construireClientDepuisFormulaire() {
-        Client client = new Client();
-
-        client.setNom(lire(champNom));
-        client.setAdresse(lire(champAdresse));
-        client.setVille(lire(champVille));
-        client.setCodePostal(lire(champCodePostal));
-        client.setTelephone(lire(champTelephone));
-        client.setMail(lire(champMail));
-
-        client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-        client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
-        client.setMajEffectue(0);
-        client.setFkUserSaisie("TOTO"); // STUB TODO revoir le nom de l'utilisateur connecté
-
-        return client;
+    private void configurerDateModif(TextView txt, String date) {
+        if (date == null || date.isEmpty()) {
+            txt.setText("—");
+        } else {
+            txt.setText(date);
+        }
     }
 
     /**
-     * Valide les champs obligatoires et place les erreurs sur les champs concernés.
-     * Nom, adresse, ville obligatoires
-     * Code postal obligatoire et composé de 5 chiffres
-     * @param client client à valider
-     * @return true si tous les champs obligatoires sont valides, sinon false
+     * Synchronise la liste avec le stockage interne.
      */
-    private boolean validerChampsObligatoires(Client client) {
-        boolean ok = true;
-
-        if (client.getNom().isEmpty()) {
-            champNom.setError(getString(R.string.erreur_nom_obligatoire));
-            ok = false;
+    private void rafraichirDonnees() {
+        List<Client> nouveauxClients = clientService.recupererTousLesClientsLocaux();
+        if (nouveauxClients != null) {
+            this.listeClients = nouveauxClients;
+            this.adapter.clear();
+            this.adapter.addAll(listeClients);
+            this.adapter.notifyDataSetChanged();
         }
-
-        if (client.getAdresse().isEmpty()) {
-            champAdresse.setError(getString(R.string.erreur_adresse_obligatoire));
-            ok = false;
-        }
-
-        if (client.getVille().isEmpty()) {
-            champVille.setError(getString(R.string.erreur_ville_obligatoire));
-            ok = false;
-        }
-
-        if (client.getCodePostal().isEmpty()) {
-            champCodePostal.setError(getString(R.string.erreur_code_postal_obligatoire));
-            ok = false;
-        } else if (!client.getCodePostal().matches("^\\d{5}$")) {
-            champCodePostal.setError(getString(R.string.erreur_code_postal_5_chiffres));
-            ok = false;
-        }
-
-        return ok;
+        actualiserInterface();
     }
 
     /**
-     * Valide les formats du téléphone et de l’e-mail
-     * et place les erreurs sur les champs concernés.
+     * Gere l'alternance d'affichage entre liste et message vide.
+     */
+    private void actualiserInterface() {
+        if (listeClients.isEmpty()) {
+            listView.setVisibility(View.GONE);
+            layoutHeader.setVisibility(View.GONE);
+            txtListeVide.setVisibility(View.VISIBLE);
+        } else {
+            listView.setVisibility(View.VISIBLE);
+            layoutHeader.setVisibility(View.VISIBLE);
+            txtListeVide.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * Declenche par android:onClick sur le bouton d'ajout.
+     */
+    public void onClickAjouterClient(View vue) {
+        startActivity(new Intent(this, CreerClientActivite.class));
+    }
+
+    /**
+     * Declenche par android:onClick sur le bouton edit d'une ligne.
+     */
+    public void onClickEditerClient(View vue) {
+        Client client = (Client) vue.getTag();
+        Intent intent = new Intent(this, CreerClientActivite.class);
+        intent.putExtra("client_a_modifier", client);
+        startActivity(intent);
+    }
+
+    /**
+     * Declenche par android:onClick sur le bouton delete d'une ligne.
+     * Recupere le client via le tag de la vue et affiche la confirmation.
      *
-     * @param client client à valider
-     * @return true si les formats sont valides, sinon false
+     * @param vue Vue declenchante (ImageButton)
      */
-    private boolean validerFormats(Client client) {
-        boolean ok = true;
+    public void onClickSupprimerClient(View vue) {
+        final Client client = (Client) vue.getTag();
 
-        String codeTel = client.validerTelephone();
-        if (codeTel != null) {
-            champTelephone.setError(messageErreurTelephone(codeTel));
-            ok = false;
-        }
-
-        String codeMail = client.validerEmail();
-        if (codeMail != null) {
-            champMail.setError(messageErreurMail(codeMail));
-            ok = false;
-        }
-
-        return ok;
+        new AlertDialog.Builder(this)
+                       .setTitle("Confirmation")
+                       .setMessage("Supprimer le client : " + client.getNom())
+                       .setPositiveButton("Supprimer", (dialog, which) -> executerSuppression(client))
+                       .setNegativeButton("Annuler", null)
+                       .show();
     }
 
     /**
-     * Affiche un bandeau de succès.
+     * Realise la suppression effective dans le stockage et met a jour l'interface.
      *
-     * @param message message à afficher
+     * @param client Instance du client a supprimer
      */
-    private void afficherSuccesGlobal(String message) {
-        bandeauInfo.setBackgroundResource(R.drawable.bg_bandeau_succes);
-        texteBandeau.setText(message);
-        bandeauInfo.setVisibility(View.VISIBLE);
-    }
+    private void executerSuppression(Client client) {
+        if (clientService.supprimerClient(client)) {
+            adapter.remove(client);
+            listeClients.remove(client);
 
-    /**
-     * Affiche un bandeau d’erreur.
-     *
-     * @param message message à afficher
-     */
-    private void afficherErreurGlobal(String message) {
-        bandeauInfo.setBackgroundResource(R.drawable.bg_bandeau_erreur);
-        texteBandeau.setText(message);
-        bandeauInfo.setVisibility(View.VISIBLE);
-    }
+            actualiserInterface();
 
-    /**
-     * Masque le bandeau d’information si celui-ci est initialisé.
-     */
-    private void masquerBandeau() {
-        if (bandeauInfo != null) {
-            bandeauInfo.setVisibility(View.GONE);
+            Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
         }
     }
 
     /**
-     * Supprime toutes les erreurs affichées sur les champs du formulaire.
+     * Declenche par android:onClick sur le bouton de synchronisation.
      */
-    private void effacerErreursChamps() {
-        champNom.setError(null);
-        champAdresse.setError(null);
-        champVille.setError(null);
-        champCodePostal.setError(null);
-        champTelephone.setError(null);
-        champMail.setError(null);
-    }
-
-    /**
-     * Lit le texte d’un champ de saisie.
-     *
-     * @param editText champ à lire
-     * @return texte saisi ou chaîne vide si null
-     */
-    private String lire(TextInputEditText editText) {
-        if (editText.getText() == null) {
-            return "";
-        }
-        return editText.getText().toString();
-    }
-
-    /**
-     * Convertit un code d’erreur téléphone en message utilisateur.
-     *
-     * @param code code retourné par Client.validerTelephone()
-     * @return message associé
-     */
-    private String messageErreurTelephone(String code) {
-        String message = getString(R.string.erreur_telephone_invalide);
-
-        if (Client.CODE_TEL_OBLIGATOIRE.equals(code)) {
-            message = getString(R.string.erreur_telephone_obligatoire);
-        } else if (Client.CODE_TEL_10_CHIFFRES.equals(code)) {
-            message = getString(R.string.erreur_telephone_10_chiffres);
-        } else if (Client.CODE_TEL_COMMENCE_0.equals(code)) {
-            message = getString(R.string.erreur_telephone_commence_par_0);
-        }
-
-        return message;
-    }
-
-    /**
-     * Convertit un code d’erreur e-mail en message utilisateur.
-     *
-     * @param code code retourné par Client.validerEmail()
-     * @return message associé
-     */
-    private String messageErreurMail(String code) {
-        String message = getString(R.string.erreur_mail_invalide);
-
-        if (Client.CODE_MAIL_OBLIGATOIRE.equals(code)) {
-            message = getString(R.string.erreur_mail_obligatoire);
-        } else if (Client.CODE_MAIL_SANS_AROBASE.equals(code)) {
-            message = getString(R.string.erreur_mail_sans_arobase);
-        } else if (Client.CODE_MAIL_AROBASE_POSITION.equals(code)) {
-            message = getString(R.string.erreur_mail_arobase_position);
-        } else if (Client.CODE_MAIL_DOMAINE_INVALIDE.equals(code)) {
-            message = getString(R.string.erreur_mail_domaine_invalide);
-        } else if (Client.CODE_MAIL_FORMAT.equals(code)) {
-            message = getString(R.string.erreur_mail_format);
-        }
-
-        return message;
+    public void onClickTraiterDonnees(View vue) {
+        Toast.makeText(this, "Synchronisation lancee...", Toast.LENGTH_SHORT).show();
     }
 }

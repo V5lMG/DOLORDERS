@@ -1,8 +1,13 @@
+/*
+ * Pas de copyright ni de droit d'auteur           04/12/2025
+ * AideUtilitaire.java
+ */
 package fr.dolorders.utilitaire;
 
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.util.Log;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
@@ -12,10 +17,11 @@ import java.io.OutputStream;
 
 /**
  * Classe utilitaire pour la gestion du manuel d'utilisation au format PDF.
- * <p>
  * Cette classe permet de copier le fichier PDF depuis les ressources (assets)
  * vers le cache de l'application, puis de l'ouvrir via une application tierce
  * (lecteur PDF) en tentant de cibler une page spécifique.
+ *
+ * @author Erwan Thierry
  */
 public final class AideUtilitaire {
 
@@ -55,9 +61,6 @@ public final class AideUtilitaire {
         intent.setDataAndType(uri, "application/pdf");
         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-        // Tente de forcer l'ouverture à la page spécifique (support variable selon les lecteurs)
-        intent.putExtra("page",1);
-
         try {
             context.startActivity(Intent.createChooser(intent, "Consulter le manuel"));
         } catch (Exception e) {
@@ -91,7 +94,7 @@ public final class AideUtilitaire {
             output.flush();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("AideUtilitaire", "Erreur lors d'une copie vers le cache", e);
             return null;
         }
         return file;

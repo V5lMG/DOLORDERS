@@ -1,212 +1,274 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/contenu_home"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-    <!-- Titre -->
-    <TextView
-        android:id="@+id/sous_titre"
-        android:layout_width="0dp"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/contenu_home"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/acc_sous_titre"
-        android:textColor="@color/text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- Bandeau info -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_welcome"
-        style="@style/Widget.Dol.CardWidget"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        app:layout_constraintTop_toBottomOf="@id/sous_titre"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:paddingBottom="20dp">
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/sous_titre"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:text="@string/acc_message_bienvenue"
-            android:textColor="@color/text_secondary"
-            android:textSize="15sp"/>
-    </com.google.android.material.card.MaterialCardView>
+            android:layout_margin="16dp"
+            android:text="@string/acc_sous_titre"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Statut : widget type tableau -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_statut"
-        style="@style/Widget.Dol.CardWidget"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        app:layout_constraintTop_toBottomOf="@id/card_welcome"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_welcome"
+            style="@style/Widget.Dol.CardWidget"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/sous_titre">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/acc_statut_titre"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp"/>
+                android:padding="16dp"
+                android:text="@string/acc_message_bienvenue"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+        </com.google.android.material.card.MaterialCardView>
 
-            <!-- Ligne : Dernière synchro -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_statut"
+            style="@style/Widget.Dol.CardWidget"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/card_welcome">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/acc_derniere_synchro"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
-
-                <TextView
-                    android:id="@+id/texte_derniere_synchro"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="—"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/acc_statut_titre"
                     android:textColor="@color/text_primary"
-                    android:textStyle="bold"
-                    android:textSize="14sp"/>
-            </LinearLayout>
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-            <!-- Ligne : En attente -->
-            <LinearLayout
-                android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/acc_derniere_synchro"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/texte_derniere_synchro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/acc_barre_textuel"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/acc_elements_en_attente"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/texte_elements_en_attente"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/acc_valeur_defaut_pour_donnee_en_attente"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/acc_connexion"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/texte_statut_connexion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/acc_connexion_ok"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <GridLayout
+            android:id="@+id/grille_actions"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="2dp"
+            android:layout_marginHorizontal="8dp"
+            android:columnCount="2"
+            android:rowCount="2"
+            android:useDefaultMargins="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/card_statut">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_create_client"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickListeClients"
+                android:text="@string/menu_clients"
+                app:icon="@drawable/ic_client"
+                app:iconGravity="textStart" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/acc_elements_en_attente"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
-
-                <TextView
-                    android:id="@+id/texte_elements_en_attente"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0"
-                    android:textColor="@color/text_primary"
-                    android:textStyle="bold"
-                    android:textSize="14sp"/>
-            </LinearLayout>
-
-            <!-- Ligne : Connexion -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_create_order"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickListeCommandes"
+                android:text="@string/menu_commandes"
+                app:icon="@drawable/ic_commande"
+                app:iconGravity="textStart" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/acc_connexion"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ajout_client"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickCreerClient"
+                android:text="@string/tool_bar_item_menu_clients"
+                app:icon="@drawable/ic_croix_ajout"
+                app:iconGravity="textStart" />
 
-                <TextView
-                    android:id="@+id/texte_statut_connexion"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/acc_connexion_ok"
-                    android:textColor="@color/text_primary"
-                    android:textStyle="bold"
-                    android:textSize="14sp"/>
-            </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ajout_commande"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickCreerCommande"
+                android:text="@string/tool_bar_item_menu_commandes"
+                app:icon="@drawable/ic_croix_ajout"
+                app:iconGravity="textStart" />
 
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+        </GridLayout>
 
-    <!-- Actions : style “ERP” -->
-    <GridLayout
-        android:id="@+id/grille_actions"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="14dp"
-        android:columnCount="2"
-        android:rowCount="2"
-        android:useDefaultMargins="true"
-        app:layout_constraintTop_toBottomOf="@id/card_statut"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        <TextView
+            android:id="@+id/titre_synchro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/synchronisation_des_donnees"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/grille_actions" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_create_client"
-            style="@style/Widget.Dol.ActionTile"
+        <GridLayout
+            android:id="@+id/grille_syncro"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:minHeight="56dp"
-            android:onClick="onClickCreerClient"
-            android:text="@string/acc_btn_creer_client"
-            app:icon="@android:drawable/ic_menu_myplaces"
-            app:iconGravity="textStart"/>
+            android:layout_marginHorizontal="8dp"
+            android:columnCount="2"
+            android:rowCount="1"
+            android:useDefaultMargins="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/titre_synchro"
+            app:layout_constraintVertical_bias="0.0">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_create_order"
-            style="@style/Widget.Dol.ActionTile"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:minHeight="56dp"
-            android:onClick="onClickCreerCommande"
-            android:text="@string/acc_btn_creer_commande"
-            app:icon="@android:drawable/ic_menu_agenda"
-            app:iconGravity="textStart"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_send_data"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickEnvoyerDonnees"
+                android:text="@string/tool_bar_item_menu_envoi_donnees"
+                app:icon="@drawable/ic_envoyer_donnee"
+                app:iconGravity="textStart" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_send_data"
-            style="@style/Widget.Dol.ActionTile"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:minHeight="56dp"
-            android:onClick="onClickEnvoyerDonnees"
-            android:text="@string/acc_btn_envoyer_donnees"
-            app:icon="@android:drawable/ic_menu_upload"
-            app:iconGravity="textStart"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_reload_data"
+                style="@style/Widget.Dol.ActionTile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill"
+                android:minHeight="60dp"
+                android:onClick="onClickRechargerDonnees"
+                android:text="@string/tool_bar_item_menu_recuperer_donnees"
+                app:icon="@drawable/ic_recuperer_donnee"
+                app:iconGravity="textStart" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_reload_data"
-            style="@style/Widget.Dol.ActionTile"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_columnWeight="1"
-            android:minHeight="56dp"
-            android:onClick="onClickRechargerDonnees"
-            android:text="@string/acc_btn_recharger_donnees"
-            app:icon="@android:drawable/ic_menu_rotate"
-            app:iconGravity="textStart"/>
+        </GridLayout>
 
-    </GridLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
