@@ -56,7 +56,7 @@ public class SyncService {
      */
     public SyncService(Context context,
                        ClientStockage clientStockage,
-                       ArticleStockage articleStockage, // NOUVEAU
+                       ArticleStockage articleStockage,
                        StockageSession stockageSession) {
         this.context = context;
         this.clientStockage = clientStockage;
@@ -96,25 +96,25 @@ public class SyncService {
 
         // Configuration de la requête Volley
         JsonArrayRequest request = new JsonArrayRequest(
-                Request.Method.GET,
-                url,
-                null,
-                response -> {
-                    try {
-                        List<Client> clientsDolibarr = parserClientsDolibarr(response);
+            Request.Method.GET,
+            url,
+            null,
+            response -> {
+                try {
+                    List<Client> clientsDolibarr = parserClientsDolibarr(response);
 
-                        clientStockage.sauvegarderClientsImportes(clientsDolibarr);
+                    clientStockage.sauvegarderClientsImportes(clientsDolibarr);
 
-                        if (successListener != null) {
-                            successListener.onResponse("Succès : " + clientsDolibarr.size() + " clients récupérés.");
-                        }
-
-                    } catch (Exception e) {
-                        Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
-                        apiService.afficherToast("Erreur lors de l'écriture des données.");
+                    if (successListener != null) {
+                        successListener.onResponse("Succès : " + clientsDolibarr.size() + " clients récupérés.");
                     }
-                },
-                errorListener
+
+                } catch (Exception e) {
+                    Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
+                    apiService.afficherToast("Erreur lors de l'écriture des données.");
+                }
+            },
+            errorListener
         ) {
             @Override
             public Map<String, String> getHeaders() {
@@ -144,23 +144,23 @@ public class SyncService {
         String url = buildArticlesUrl(apiService.nettoyerBaseUrl(baseUrl));
 
         JsonArrayRequest request = new JsonArrayRequest(
-                Request.Method.GET,
-                url,
-                null,
-                response -> {
-                    try {
-                        List<Article> articlesDolibarr = parserArticlesDolibarr(response);
-                        articleStockage.sauvegarderArticlesImportes(articlesDolibarr);
+            Request.Method.GET,
+            url,
+            null,
+            response -> {
+                try {
+                    List<Article> articlesDolibarr = parserArticlesDolibarr(response);
+                    articleStockage.sauvegarderArticlesImportes(articlesDolibarr);
 
-                        if (successListener != null) {
-                            successListener.onResponse("Succès : " + articlesDolibarr.size() + " articles récupérés.");
-                        }
-                    } catch (Exception e) {
-                        Log.e("SYNC", "Erreur critique articles", e);
-                        apiService.afficherToast("Erreur lors de l'écriture des articles.");
+                    if (successListener != null) {
+                        successListener.onResponse("Succès : " + articlesDolibarr.size() + " articles récupérés.");
                     }
-                },
-                errorListener
+                } catch (Exception e) {
+                    Log.e("SYNC", "Erreur critique articles", e);
+                    apiService.afficherToast("Erreur lors de l'écriture des articles.");
+                }
+            },
+            errorListener
         ) {
             @Override
             public Map<String, String> getHeaders() {
@@ -217,6 +217,7 @@ public class SyncService {
         }
         return liste;
     }
+
     /**
      * Parse les articles reçus de Dolibarr.
      * Mappe 'price' vers 'prixHT' et 'tva_tx' vers 'tvaTx'.
@@ -257,25 +258,25 @@ public class SyncService {
      */
     private String buildClientsUrl(String baseUrl) {
         return Uri.parse(baseUrl)
-                .buildUpon()
-                .appendPath("thirdparties")
-                .appendQueryParameter("mode", "1") // Filtre Clients/Prospects
-                .appendQueryParameter("limit", "2222") // Limite arbitraire de sécurité
-                .appendQueryParameter("sortfield", "t.nom")
-                .appendQueryParameter("sortorder", "ASC")
-                .build()
-                .toString();
+            .buildUpon()
+            .appendPath("thirdparties")
+            .appendQueryParameter("mode", "1") // Filtre Clients/Prospects
+            .appendQueryParameter("limit", "2222") // Limite arbitraire de sécurité
+            .appendQueryParameter("sortfield", "t.nom")
+            .appendQueryParameter("sortorder", "ASC")
+            .build()
+            .toString();
     }
 
     private String buildArticlesUrl(String baseUrl) {
         return Uri.parse(baseUrl)
-                .buildUpon()
-                .appendPath("products")
-                .appendQueryParameter("limit", "1000") // Limite raisonnable pour éviter les timeouts
-                .appendQueryParameter("sortfield", "t.ref") // Tri par référence
-                .appendQueryParameter("sortorder", "ASC")
-                .build()
-                .toString();
+            .buildUpon()
+            .appendPath("products")
+            .appendQueryParameter("limit", "1000") // Limite raisonnable pour éviter les timeouts
+            .appendQueryParameter("sortfield", "t.ref") // Tri par référence
+            .appendQueryParameter("sortorder", "ASC")
+            .build()
+            .toString();
     }
 
     /**
