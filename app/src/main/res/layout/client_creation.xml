@@ -10,10 +10,10 @@
         android:id="@+id/bandeau_info"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="20dp"
-        android:padding="12dp"
+        android:layout_marginStart="@dimen/cli_marge_bord_ecran"
+        android:layout_marginEnd="@dimen/cli_marge_bord_ecran"
+        android:layout_marginTop="@dimen/cli_marge_haut_bandeau"
+        android:padding="@dimen/cli_remplissage_standard"
         android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -24,7 +24,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="@string/info_placeholder"
-            android:textSize="14sp"
+            android:textSize="@dimen/cli_taille_texte_info"
             android:textStyle="bold"
             android:textColor="@android:color/white"
             app:layout_constraintTop_toTopOf="parent"
@@ -38,10 +38,10 @@
         style="@style/Widget.Dol.CardWidget"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="@dimen/cli_marge_bord_ecran"
+        android:layout_marginEnd="@dimen/cli_marge_bord_ecran"
+        android:layout_marginBottom="@dimen/cli_marge_bord_ecran"
+        android:layout_marginTop="@dimen/cli_espacement_entre_elements"
         app:layout_constraintTop_toBottomOf="@id/bandeau_info"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -50,14 +50,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="@dimen/cli_remplissage_formulaire">
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_nom"
-                android:layout_marginBottom="15dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ_petit"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -75,7 +75,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_adresse"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -93,7 +93,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_ville"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -111,7 +111,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_code_postal"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -131,7 +131,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_telephone"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -151,7 +151,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/creation_client_label_mail"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="@dimen/cli_marge_bas_champ"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -164,7 +164,6 @@
                     android:singleLine="true"
                     android:imeOptions="actionDone"/>
             </com.google.android.material.textfield.TextInputLayout>
-
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/bouton_sauvegarder_client"

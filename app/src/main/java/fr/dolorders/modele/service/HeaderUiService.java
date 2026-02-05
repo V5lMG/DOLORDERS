@@ -53,7 +53,7 @@ public class HeaderUiService {
      * @param zoneNom zone d'affichage du nom
      */
     public void appliquerNomUtilisateur(TextView zoneNom) {
-        if (zoneNom != null) {
+        if (zoneNom != null) { // TODO passer cette méthode dans l'objet utilisateur
             String affichage = buildNomUtilisateur();
 
             if (affichage.isEmpty()) {
@@ -125,7 +125,7 @@ public class HeaderUiService {
      *
      * @return nom complet "Nom Prénom", ou vide si absent
      */
-    private String buildNomUtilisateur() {
+    public String buildNomUtilisateur() {
         String prenom = fichierService.getPrenom();
         String nom = fichierService.getNom();
 
