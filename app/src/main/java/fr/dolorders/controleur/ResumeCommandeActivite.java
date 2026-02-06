@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import java.util.Locale;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.service.CommandeService;
 import fr.dolorders.modele.service.ResumeCommandeService;
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
@@ -27,7 +28,12 @@ import fr.dolorders.modele.objet.LigneCommande;
 
 /**
  * Activité finale du processus de création d'une commande :
- * Résumé, Modification et Validation.
+ * <ul>
+ * <li>Visualiser le récapitulatif (Client, Articles, Totaux).</li>
+ * <li>Modifier une ligne (quantité) ou la supprimer.</li>
+ * <li>Ajouter d'autres articles (retour à la sélection).</li>
+ * <li>Valider et sauvegarder définitivement la commande.</li>
+ * </ul>
  *
  * @author Xavier Taborda Rodrigo
  */
@@ -37,8 +43,10 @@ public class ResumeCommandeActivite extends BaseActivite {
     public static final String EXTRA_ARTICLE_AJOUTE = "article_ajoute";
     public static final String EXTRA_QUANTITE_AJOUTEE = "quantite_ajoutee";
 
-    // Modèle
-    private ResumeCommandeService service;
+    // Modèles
+    private ResumeCommandeService resumeService;
+    private CommandeService commandeService;
+
     private ArrayAdapter<LigneCommande> adapter;
 
     private TextView lblNomClient,
@@ -63,7 +71,8 @@ public class ResumeCommandeActivite extends BaseActivite {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_resume_titre, R.drawable.ic_caddie, true);
 
-        service = new ResumeCommandeService();
+        resumeService = new ResumeCommandeService();
+        commandeService = new CommandeService(this);
 
         lblNomClient = findViewById(R.id.lbl_client_nom);
         lblAdresseClient = findViewById(R.id.lbl_client_adresse);
@@ -76,7 +85,7 @@ public class ResumeCommandeActivite extends BaseActivite {
 
         listView.setEmptyView(aucunArticle);
         // Configuration de la liste
-        adapter = new ArrayAdapter<LigneCommande>(this, R.layout.item_ligne_commande, service.getLignesCommande()) {
+        adapter = new ArrayAdapter<LigneCommande>(this, R.layout.item_ligne_commande, resumeService.getLignesCommande()) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -103,7 +112,7 @@ public class ResumeCommandeActivite extends BaseActivite {
                 // Action Modifier
                 btnEdit.setOnClickListener(v -> {
                     Intent intentEdit = new Intent(ResumeCommandeActivite.this, ChoixArticleActivite.class);
-                    intentEdit.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, service.getClient());
+                    intentEdit.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
                     intentEdit.putExtra("article_a_modifier", art);
                     intentEdit.putExtra("quantite_initiale", ligne.getQuantite());
 
@@ -122,7 +131,7 @@ public class ResumeCommandeActivite extends BaseActivite {
         // Client
         if (intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
             Client client = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
-            service.setClient(client);
+            resumeService.setClient(client);
         }
 
         // Article (Ajout ou modif)
@@ -133,17 +142,17 @@ public class ResumeCommandeActivite extends BaseActivite {
             boolean estRetourModif = intent.getBooleanExtra("retour_modification", false);
 
             if (estRetourModif) {
-                service.ajouterOuRemplacerLigne(article, quantite);
+                resumeService.ajouterOuRemplacerLigne(article, quantite);
                 rafraichirInterface();
                 Toast.makeText(this, "Ligne modifiée", Toast.LENGTH_SHORT).show();
             }
             // Sinon, si l'article existe déjà -> on affiche la boite de dialogue
-            else if (service.estArticleDejaPresent(article)) {
+            else if (resumeService.estArticleDejaPresent(article)) {
                 afficherBoiteDialogueCumul(article, quantite);
             }
             // Sinon (nouvel article) -> on ajoute direct
             else {
-                service.ajouterOuRemplacerLigne(article, quantite);
+                resumeService.ajouterOuRemplacerLigne(article, quantite);
                 rafraichirInterface();
             }
         }
@@ -153,15 +162,17 @@ public class ResumeCommandeActivite extends BaseActivite {
     }
 
     /**
-     * Affiche la boîte de dialogue pour confirmer la suppression (Appelée par l'adapter lors du
-     * sur le bouton de suppression).
+     * Affiche une boîte de dialogue demandant confirmation avant de supprimer une ligne.
+     *
+     * @param position position de l'article dans la liste.
+     * @param article l'article concerné (pour affichage du nom).
      */
     private void confirmerSuppressionLigne(int position, Article article) {
         new AlertDialog.Builder(this)
                 .setTitle("Suppression")
                 .setMessage("Voulez-vous vraiment supprimer l'article \"" + article.getLabel() + "\" ?")
                 .setPositiveButton("Supprimer", (dialog, which) -> {
-                    service.supprimerLigne(position);
+                    resumeService.supprimerLigne(position);
                     rafraichirInterface();
                     Toast.makeText(this, "Article supprimé", Toast.LENGTH_SHORT).show();
                 })
@@ -170,20 +181,27 @@ public class ResumeCommandeActivite extends BaseActivite {
     }
 
     /**
-     * Construit et affiche la boîte de dialogue pour le choix Cumul/Remplacement.
-     * Cette méthode sert uniquement à alléger le onCreate.
+     * Affiche une boîte de dialogue pour gérer les doublons d'articles.
+     * Permet à l'utilisateur de choisir entre :
+     * <ul>
+     * <li>Cumuler : Ajoute la nouvelle quantité à l'ancienne.</li>
+     * <li>Remplacer : Écrase l'ancienne quantité par la nouvelle.</li>
+     * </ul>
+     *
+     * @param article l'article ajouté.
+     * @param nouvelleQuantite la quantité saisie.
      */
     private void afficherBoiteDialogueCumul(Article article, int nouvelleQuantite) {
         new AlertDialog.Builder(this)
                 .setTitle("Article déjà présent")
                 .setMessage("L'article \"" + article.getLabel() + "\" est déjà dans votre panier.\n\nVoulez-vous cumuler la quantité ou remplacer l'ancienne ?\n\n")
                 .setPositiveButton("Cumuler", (dialog, which) -> {
-                    service.cumulerQuantite(article, nouvelleQuantite);
+                    resumeService.cumulerQuantite(article, nouvelleQuantite);
                     rafraichirInterface();
                     Toast.makeText(this, "Quantités cumulées", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Remplacer", (dialog, which) -> {
-                    service.ajouterOuRemplacerLigne(article, nouvelleQuantite);
+                    resumeService.ajouterOuRemplacerLigne(article, nouvelleQuantite);
                     rafraichirInterface();
                     Toast.makeText(this, "Quantité remplacée", Toast.LENGTH_SHORT).show();
                 })
@@ -191,13 +209,20 @@ public class ResumeCommandeActivite extends BaseActivite {
                 .show();
     }
 
+    /**
+     * Met à jour la liste visuelle et recalcule les totaux.
+     * Doit être appelé après toute modification de la commande.
+     */
     private void rafraichirInterface() {
         adapter.notifyDataSetChanged();
         mettreAJourTotaux();
     }
 
+    /**
+     * Remplit les champs textes avec les informations du client.
+     */
     private void afficherInfosClient() {
-        Client client = service.getClient();
+        Client client = resumeService.getClient();
         if (client != null) {
             lblNomClient.setText(getString(R.string.commande_resume_partie_details_client_nom, client.getNom()));
             lblAdresseClient.setText(getString(R.string.commande_resume_partie_details_client_adresse, client.getAdresse(), client.getVille()));
@@ -206,25 +231,72 @@ public class ResumeCommandeActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Calcule le nombre total d'articles et le prix total, puis met à jour l'affichage.
+     */
     private void mettreAJourTotaux() {
-        int nbArticles = service.getNombreArticlesTotal();
+        int nbArticles = resumeService.getNombreArticlesTotal();
         lblTotalArticles.setText(getString(R.string.commande_resume_nb_articles, nbArticles));
 
-        double prixTotal = service.getPrixTotalCommande();
+        double prixTotal = resumeService.getPrixTotalCommande();
         String prixFormate = String.format(Locale.FRANCE, "%.2f €", prixTotal);
         lblTotalPrix.setText(getString(R.string.commande_resume_total_commande, prixFormate));
     }
 
+    /**
+     * Action du bouton "Ajouter un autre article".
+     * Redirige l'utilisateur vers la page de choix d'article en conservant le client.
+     *
+     * @param v La vue cliquée.
+     */
     public void ajouterAutreArticle(View v) {
         // On retourne à la page précédente (Choix Article)
         // On repasse le client pour être sûr qu'il suive
         Intent intent = new Intent(this, ChoixArticleActivite.class);
-        intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, service.getClient());
+        intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
         startActivity(intent);
     }
 
+    /**
+     * Action du bouton "Sauvegarder la commande".
+     * <p>
+     * Étapes :
+     * 1. Vérifie que la commande contient des articles et qu'un client est associé.
+     * 2. Appelle CommandeService pour persister la commande.
+     * 3. En cas de succès, redirige vers l'accueil en nettoyant l'historique de navigation.
+     * </p>
+     *
+     * @param v La vue cliquée.
+     */
     public void sauvegarderCommande(View v) {
-        // TODO: Logique de sauvegarde dans le fichier JSON (Prochaine étape)
-        Toast.makeText(this, "Sauvegarde non implémentée", Toast.LENGTH_SHORT).show();
+        if (resumeService.getLignesCommande().isEmpty()) {
+            Toast.makeText(this, R.string.commande_resume_aucun_article_ajoute, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Client client = resumeService.getClient();
+        if (client == null) {
+            Toast.makeText(this, "Erreur : Aucun client sélectionné", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Lancement de la sauvegarde
+        boolean succes = commandeService.sauvegarderNouvelleCommande(
+                client,
+                resumeService.getLignesCommande(),
+                resumeService.getPrixTotalCommande()
+        );
+
+        if (succes) {
+            // Succès : On affiche un message et on retourne à l'accueil
+            Toast.makeText(this, "Commande sauvegardée localement !", Toast.LENGTH_LONG).show();
+
+            Intent intent = new Intent(this, AccueilActivite.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+            finish();
+        } else {
+            Toast.makeText(this, "Erreur lors de la sauvegarde JSON", Toast.LENGTH_LONG).show();
+        }
     }
 }
