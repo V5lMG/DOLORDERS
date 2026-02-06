@@ -24,6 +24,9 @@ import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.stockage.ArticleStockage;
+import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -32,6 +35,12 @@ import fr.dolorders.modele.service.SyncService;
  * @author Valentin Munier-Génie
  */
 public class ClientActivite extends BaseActivite {
+
+    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
+    private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
+
+    /** Nom du fichier contenant les clients importés (référence). */
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     /** Vue de la liste. */
     private ListView listView;
@@ -69,6 +78,15 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
+    /** Service metier pour la gestion des clients. */
+    private ClientStockage clientStockage;
+
+    /** Service metier pour la gestion des article */
+    private ArticleStockage articleStockage;
+
+    /** Service metier pour la gestion de la session */
+    private SessionStockage sessionStockage;
+
     /** Service metier pour l'envoie des données'. */
     private SyncService syncService;
 
@@ -92,7 +110,10 @@ public class ClientActivite extends BaseActivite {
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
-        syncService = new SyncService(this);
+        clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
+        articleStockage = new ArticleStockage(this);
+        sessionStockage = new SessionStockage(this);
+        syncService = new SyncService(this, clientStockage, articleStockage, sessionStockage);
 
         initialiserVues();
         configurerFiltrage();
@@ -294,60 +315,5 @@ public class ClientActivite extends BaseActivite {
 
             Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    /**
-     * Déclenché par android:onClick sur le bouton de synchronisation.
-     * Utilise le SyncService pour envoyer les clients vers Dolibarr.
-     */
-    public void onClickTraiterDonnees(View vue) {
-        if (listeClients == null || listeClients.isEmpty()) {
-            Toast.makeText(this, R.string.synchro_liste_vide, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        final android.app.ProgressDialog progressDialog = new android.app.ProgressDialog(this);
-        progressDialog.setTitle(getString(R.string.synchro_titre));
-        progressDialog.setMessage(getString(R.string.synchro_en_cours));
-        progressDialog.setCancelable(false); // Empêche de fermer en cliquant à côté
-        progressDialog.show();
-
-        syncService = new SyncService(this);
-
-        syncService.lancerSynchronisation(listeClients, new SyncService.OnSyncListener() {
-
-            @Override
-            public void onProgress(int actuel, int total) {
-                // Mise à jour du message dans la boîte de dialogue
-                runOnUiThread(() -> {
-                    progressDialog.setMessage("Synchronisation : " + actuel + " / " + total);
-                });
-            }
-
-            @Override
-            public void onTermine() {
-                // Succès global
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    rafraichirDonnees();
-                    Toast.makeText(ClientActivite.this,
-                            R.string.synchro_succes, Toast.LENGTH_LONG).show();
-                });
-            }
-
-            @Override
-            public void onErreur(String message) {
-                // En cas d'erreur (réseau, ID non trouvé, etc.)
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    rafraichirDonnees(); // On rafraîchit quand même pour voir ce qui a réussi
-                    new AlertDialog.Builder(ClientActivite.this)
-                            .setTitle("Erreur de synchronisation")
-                            .setMessage(message)
-                            .setPositiveButton("OK", null)
-                            .show();
-                });
-            }
-        });
     }
 }
