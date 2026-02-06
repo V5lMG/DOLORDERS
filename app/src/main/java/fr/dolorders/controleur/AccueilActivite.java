@@ -16,7 +16,7 @@ import fr.dolorders.modele.service.ReseauService;
 import fr.dolorders.modele.service.SyncService;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.ArticleStockage;
-import fr.dolorders.modele.stockage.StockageSession;
+import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Activité d'accueil.
@@ -65,7 +65,7 @@ public class AccueilActivite extends BaseActivite {
 
         ClientStockage clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
         ArticleStockage articleStockage = new ArticleStockage(this);
-        StockageSession stockageSession = new StockageSession(this);
+        SessionStockage stockageSession = new SessionStockage(this);
         syncService = new SyncService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
     }

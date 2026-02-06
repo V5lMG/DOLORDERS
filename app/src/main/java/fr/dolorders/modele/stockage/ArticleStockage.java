@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Article;
-import fr.dolorders.utilitaire.FichierUtilitaire;
+import fr.dolorders.modele.service.FichierService;
 
 /**
  * Gestion du stockage des articles (produits/services) sur fichiers internes.
@@ -34,6 +34,8 @@ public class ArticleStockage {
 
     private final Context context;
 
+    private final FichierService fichierService;
+
     /**
      * Constructeur.
      *
@@ -41,6 +43,7 @@ public class ArticleStockage {
      */
     public ArticleStockage(Context context) {
         this.context = context;
+        this.fichierService = new FichierService(context);
     }
 
     /**
@@ -73,7 +76,7 @@ public class ArticleStockage {
         }
 
         // Écriture dans le fichier via l'utilitaire
-        FichierUtilitaire.ecrireFichier(context, FICHIER_ARTICLES, jsonArray.toString());
+        fichierService.ecrireFichier(FICHIER_ARTICLES, jsonArray.toString());
     }
 
     /**
@@ -83,7 +86,7 @@ public class ArticleStockage {
      */
     public List<Article> recupererArticles() throws IOException {
         List<Article> articles = new ArrayList<>();
-        String jsonContent = FichierUtilitaire.lireFichier(context, FICHIER_ARTICLES);
+        String jsonContent = fichierService.lireFichier(FICHIER_ARTICLES);
 
         if (jsonContent == null || jsonContent.isEmpty()) {
             return articles;

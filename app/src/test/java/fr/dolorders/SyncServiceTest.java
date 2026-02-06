@@ -40,7 +40,7 @@ import fr.dolorders.modele.service.ApiService;
 import fr.dolorders.modele.service.SyncService;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.ClientStockage;
-import fr.dolorders.modele.stockage.StockageSession;
+import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Tests unitaires pour SyncService.
@@ -54,7 +54,7 @@ public class SyncServiceTest {
     @Mock private Context context;
     @Mock private ClientStockage clientStockage;
     @Mock private ArticleStockage articleStockage;
-    @Mock private StockageSession stockageSession;
+    @Mock private SessionStockage stockageSession;
     @Mock private ApiService apiService;
     @Mock private RequestQueue requestQueue;
     @Mock private Response.Listener<String> successListener;

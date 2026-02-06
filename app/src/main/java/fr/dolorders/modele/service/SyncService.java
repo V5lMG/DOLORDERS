@@ -21,11 +21,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.ArticleStockage;
-import fr.dolorders.modele.stockage.StockageSession;
+import fr.dolorders.modele.stockage.SessionStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
@@ -48,7 +49,7 @@ public class SyncService {
     private final ApiService apiService;
     private final ClientStockage clientStockage;
     private final ArticleStockage articleStockage;
-    private final StockageSession stockageSession;
+    private final SessionStockage stockageSession;
     private RequestQueue fileRequete;
 
     /**
@@ -57,7 +58,7 @@ public class SyncService {
     public SyncService(Context context,
                        ClientStockage clientStockage,
                        ArticleStockage articleStockage,
-                       StockageSession stockageSession) {
+                       SessionStockage stockageSession) {
         this.context = context;
         this.clientStockage = clientStockage;
         this.articleStockage = articleStockage;
@@ -88,7 +89,7 @@ public class SyncService {
 
         // Guard Clause : On arrête tout si la session est invalide
         if (token == null || baseUrl == null) {
-            apiService.afficherToast("Erreur : Non connecté ou URL invalide");
+            apiService.afficherToast(R.string.sync_msg_erreur_url);
             return;
         }
 
@@ -111,7 +112,7 @@ public class SyncService {
 
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
-                    apiService.afficherToast("Erreur lors de l'écriture des données.");
+                    apiService.afficherToast(R.string.sync_msg_erreur_ecriture);
                 }
             },
             errorListener
@@ -137,7 +138,7 @@ public class SyncService {
         String baseUrl = stockageSession.recupererUrl();
 
         if (token == null || baseUrl == null) {
-            apiService.afficherToast("Erreur : Non connecté ou URL invalide");
+            apiService.afficherToast(R.string.sync_msg_erreur_url);
             return;
         }
 
@@ -157,7 +158,7 @@ public class SyncService {
                     }
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique articles", e);
-                    apiService.afficherToast("Erreur lors de l'écriture des articles.");
+                    apiService.afficherToast(R.string.sync_msg_erreur_ecriture);
                 }
             },
             errorListener

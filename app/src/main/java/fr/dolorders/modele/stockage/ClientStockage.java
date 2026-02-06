@@ -227,6 +227,6 @@ public class ClientStockage {
         }
 
         // On écrit uniquement dans le fichier dédié aux imports
-        FichierUtilitaire.ecrireFichier(context, fichierImporte, tableau.toString());
+        fichierService.ecrireFichier(fichierImporte, tableau.toString());
     }
 }
