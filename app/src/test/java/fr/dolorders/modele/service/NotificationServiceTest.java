@@ -2,7 +2,7 @@
  * NotificationServiceTest.java
  * Refactored for Clean Code compliance
  */
-package fr.dolorders;
+package fr.dolorders.modele.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -31,7 +31,6 @@ import org.robolectric.shadows.ShadowAlertDialog;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import fr.dolorders.R;
-import fr.dolorders.modele.service.NotificationService;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)

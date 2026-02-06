@@ -2,12 +2,12 @@
  * Pas de copyright ni de droit d'auteur           04/12/2025
  * SyncServiceTest.java
  */
-package fr.dolorders;
+package fr.dolorders.modele.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,52 +36,66 @@ import java.util.List;
 
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.modele.service.ApiService;
-import fr.dolorders.modele.service.SyncService;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
- * Tests unitaires pour SyncService.
- * Correctif : Gestion de l'erasure générique Volley et des exceptions checkées.
+ * Tests unitaires pour la classe SyncService.
+ *
+ * <p>Ce test vérifie :
+ * <ul>
+ * <li>Les clauses de garde (paramètres manquants).</li>
+ * <li>Le filtrage métier des données reçues (ex: ignorer les clients sans nom).</li>
+ * <li>Le mapping correct des champs JSON vers les objets Java.</li>
+ * <li>La gestion des erreurs réseau via les listeners.</li>
+ * </ul>
+ *
+ * Utilise Robolectric pour simuler le framework Android et Mockito pour isoler les dépendances.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE)
+@Config(manifest = Config.NONE , sdk = 33)
 public class SyncServiceTest {
 
-    // --- DÉPENDANCES MOCKÉES ---
     @Mock private Context context;
     @Mock private ClientStockage clientStockage;
     @Mock private ArticleStockage articleStockage;
     @Mock private SessionStockage stockageSession;
     @Mock private ApiService apiService;
     @Mock private RequestQueue requestQueue;
+
     @Mock private Response.Listener<String> successListener;
     @Mock private Response.ErrorListener errorListener;
 
-    // --- SUJET DU TEST ---
     private SyncService syncService;
 
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Instanciation avec injection constructeur
+        // Initialisation du service avec les mocks
         syncService = new SyncService(context, clientStockage, articleStockage, stockageSession);
 
-        // 2. Injection des champs privés via Robolectric
+        // Injection de dépendances privées via ReflectionHelpers
+        // Nécessaire car 'apiService' et 'fileRequete' n'ont pas de setters publics ou de constructeur dédié
         ReflectionHelpers.setField(syncService, "apiService", apiService);
         ReflectionHelpers.setField(syncService, "fileRequete", requestQueue);
 
-        // 3. Comportement par défaut
-        configurerComportementApiParDefaut();
+        // --- CORRECTIF CRITIQUE ---
+        // Par défaut, un Mock renvoie "null" pour les méthodes qui retournent un objet.
+        // Ici, on force le mock à renvoyer l'argument qu'il reçoit (identity function).
+        // Sans cela, "apiService.nettoyerBaseUrl(url)" renvoie null et provoque un crash dans Uri.parse().
+        when(apiService.nettoyerBaseUrl(anyString())).thenAnswer(i -> i.getArgument(0));
     }
 
     // =============================================================================================
-    // TESTS : GUARD CLAUSES (Paramètres invalides)
+    // TESTS : GUARD CLAUSES (Validation des prérequis)
     // =============================================================================================
 
+    /**
+     * Vérifie que la synchronisation s'arrête immédiatement si le Token d'authentification est absent.
+     * Doit afficher un Toast d'erreur et ne pas envoyer de requête.
+     */
     @Test
     public void synchroniserClients_DoitEchouer_QuandTokenNull() {
         // Arrange
@@ -92,10 +106,13 @@ public class SyncServiceTest {
         syncService.synchroniserClients(successListener, errorListener);
 
         // Assert
-        verify(apiService).afficherToast(anyString());
-        verify(requestQueue, never()).add(any());
+        verify(apiService).afficherToast(anyInt()); // Vérifie l'appel UI
+        verify(requestQueue, never()).add(any());   // Vérifie qu'aucune requête réseau n'est partie
     }
 
+    /**
+     * Vérifie que la synchronisation s'arrête si l'URL de l'API n'est pas configurée.
+     */
     @Test
     public void synchroniserClients_DoitEchouer_QuandUrlNull() {
         // Arrange
@@ -106,38 +123,43 @@ public class SyncServiceTest {
         syncService.synchroniserClients(successListener, errorListener);
 
         // Assert
-        verify(apiService).afficherToast(anyString());
+        verify(apiService).afficherToast(anyInt());
         verify(requestQueue, never()).add(any());
     }
 
     // =============================================================================================
-    // TESTS : FLUX CLIENTS
+    // TESTS : FLUX MÉTIER CLIENTS
     // =============================================================================================
 
+    /**
+     * Teste le scénario nominal de réception des clients avec filtrage.
+     * Le service doit ignorer les clients dont le nom est vide.
+     */
     @Test
     public void synchroniserClients_Succes_DoitSauvegarderUniquementClientsValides() throws Exception {
-        // Arrange
+        // Arrange : Simuler une session active
         simulerSessionValide();
 
-        // Act
+        // Act : Lancer la sync
         syncService.synchroniserClients(successListener, errorListener);
 
-        // Capture
+        // Simulation Réseau (Volley)
+        // On capture la requête qui a été mise dans la file d'attente
         JsonArrayRequest request = capturerRequeteEnvoyee();
 
-        // Simulation Réponse JSON
+        // On prépare une réponse JSON simulée (1 valide, 1 invalide)
         JSONArray jsonResponse = new JSONArray();
         jsonResponse.put(creerJsonClient("1", "Client Ok"));
-        jsonResponse.put(creerJsonClient("2", "")); // Nom vide -> Ignoré
+        jsonResponse.put(creerJsonClient("2", "")); // Cas limite : Nom vide -> Doit être ignoré
 
-        // APPEL ROBOLECTRIC CORRIGÉ : On force le type Object pour matcher deliverResponse(T)
+        // On force la livraison de la réponse (callback onResponse) via Reflection
         ReflectionHelpers.callInstanceMethod(
                 request,
                 "deliverResponse",
                 ClassParameter.from(Object.class, jsonResponse)
         );
 
-        // Assert
+        // Assert : Vérification du stockage
         ArgumentCaptor<List<Client>> captorListe = ArgumentCaptor.forClass(List.class);
         verify(clientStockage).sauvegarderClientsImportes(captorListe.capture());
 
@@ -145,42 +167,44 @@ public class SyncServiceTest {
         assertEquals("Seul le client valide doit être sauvegardé", 1, resultats.size());
         assertEquals("Client Ok", resultats.get(0).getNom());
 
+        // Vérifier que le listener de succès UI est bien notifié
         verify(successListener).onResponse(anyString());
     }
 
     // =============================================================================================
-    // TESTS : FLUX ARTICLES
+    // TESTS : FLUX MÉTIER ARTICLES
     // =============================================================================================
 
+    /**
+     * Vérifie le mapping des données JSON vers l'objet Article.
+     * S'assure que les clés spécifiques (ex: "price", "tva_tx") sont bien affectées aux bons champs Java.
+     */
     @Test
     public void synchroniserArticles_Succes_DoitSauvegarderArticlesEtMapperChamps() throws Exception {
-        // Arrange
         simulerSessionValide();
 
-        // Act
         syncService.synchroniserArticles(successListener, errorListener);
 
-        // Capture
         JsonArrayRequest request = capturerRequeteEnvoyee();
 
-        // Simulation Réponse JSON
+        // Construction manuelle du JSON reçu de l'API
         JSONArray jsonResponse = new JSONArray();
         JSONObject articleJson = new JSONObject();
         articleJson.put("id", "100");
         articleJson.put("ref", "REF001");
         articleJson.put("label", "Produit Test");
-        articleJson.put("price", "50.0");   // Mapping vers prixHT
-        articleJson.put("tva_tx", "20.0");  // Mapping vers tvaTx
+        articleJson.put("price", "50.0");   // Mapping critique : price -> prixHT
+        articleJson.put("tva_tx", "20.0");  // Mapping critique : tva_tx -> tvaTx
         jsonResponse.put(articleJson);
 
-        // APPEL ROBOLECTRIC CORRIGÉ
+        // Simulation de la réponse serveur
         ReflectionHelpers.callInstanceMethod(
                 request,
                 "deliverResponse",
                 ClassParameter.from(Object.class, jsonResponse)
         );
 
-        // Assert
+        // Vérification des valeurs stockées
         ArgumentCaptor<List<Article>> captorListe = ArgumentCaptor.forClass(List.class);
         verify(articleStockage).sauvegarderArticlesImportes(captorListe.capture());
 
@@ -189,49 +213,50 @@ public class SyncServiceTest {
 
         Article art = resultats.get(0);
         assertEquals("REF001", art.getRef());
-        assertEquals("50.0", art.getPrixHT());
-        assertEquals("20.0", art.getTvaTx());
+        assertEquals("Le prix doit être correctement mappé", "50.0", art.getPrixHT());
+        assertEquals("La TVA doit être correctement mappée", "20.0", art.getTvaTx());
     }
 
+    /**
+     * Vérifie le comportement en cas d'échec réseau (Timeout, 404, etc.).
+     * Aucune sauvegarde ne doit être faite et l'erreur doit être remontée.
+     */
     @Test
     public void synchroniserArticles_ErreurReseau_DoitDeclencherListenerErreur() throws Exception {
-        // Arrange
         simulerSessionValide();
         syncService.synchroniserArticles(successListener, errorListener);
         JsonArrayRequest request = capturerRequeteEnvoyee();
 
-        // Act
+        // Simulation d'une erreur Volley
         VolleyError erreurVolley = new VolleyError("Timeout");
         request.deliverError(erreurVolley);
 
-        // Assert
+        // Vérification
         verify(errorListener).onErrorResponse(erreurVolley);
-
-        // CORRECTION: 'throws Exception' sur la méthode @Test permet de gérer
-        // l'exception potentielle de sauvegarderArticlesImportes ici.
         verify(articleStockage, never()).sauvegarderArticlesImportes(any());
     }
 
     // =============================================================================================
-    // HELPERS
+    // HELPERS (Méthodes utilitaires pour alléger les tests)
     // =============================================================================================
 
-    private void configurerComportementApiParDefaut() {
-        when(apiService.nettoyerBaseUrl(anyString())).thenAnswer(i -> i.getArgument(0));
-        doNothing().when(apiService).afficherToast(anyString());
-    }
-
+    /** Configure les mocks pour simuler une session utilisateur valide (Token + URL présents). */
     private void simulerSessionValide() {
         when(stockageSession.recupererTokenSecurise()).thenReturn("TOKEN_VALID");
         when(stockageSession.recupererUrl()).thenReturn("https://api.dolibarr.com");
     }
 
+    /**
+     * Capture la requête JsonArrayRequest envoyée à la RequestQueue.
+     * Permet ensuite de manipuler cette requête pour simuler une réponse serveur.
+     */
     private JsonArrayRequest capturerRequeteEnvoyee() {
         ArgumentCaptor<JsonArrayRequest> captor = ArgumentCaptor.forClass(JsonArrayRequest.class);
         verify(requestQueue).add(captor.capture());
         return captor.getValue();
     }
 
+    /** Helper pour construire rapidement un objet JSON Client. */
     private JSONObject creerJsonClient(String id, String nom) throws Exception {
         JSONObject obj = new JSONObject();
         obj.put("id", id);
