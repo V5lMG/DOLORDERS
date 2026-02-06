@@ -11,7 +11,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
+import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.ArticleStockage;
+import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Activité d'accueil.
@@ -33,6 +38,10 @@ public class AccueilActivite extends BaseActivite {
      */
     private final ReseauService reseauService = new ReseauService();
 
+    private SyncService syncService;
+
+    private NotificationService notificationService;
+
     /**
      * Retourne le layout de contenu spécifique à l'écran d'accueil.
      *
@@ -53,6 +62,12 @@ public class AccueilActivite extends BaseActivite {
 
         binderVuesAccueil();
         appliquerStatutConnexion(reseauService.estConnecte());
+
+        ClientStockage clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
+        ArticleStockage articleStockage = new ArticleStockage(this);
+        SessionStockage stockageSession = new SessionStockage(this);
+        syncService = new SyncService(this, clientStockage, articleStockage, stockageSession);
+        notificationService = new NotificationService(this);
     }
 
     /**
@@ -156,10 +171,63 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Clic sur le bouton "Recharger les données".
-     * XML: android:onClick="onClickRechargerDonnees"
+     * Action déclenchée par le clic sur le bouton "Recharger Données".
+     * <p>
+     * Orchestre le flux de synchronisation :
+     * <ol>
+     * <li>Vérifie les pré-requis réseaux (Fail-fast).</li>
+     * <li>Verrouille l'interface pour empêcher les actions concurrentes.</li>
+     * <li>Délègue le traitement lourd au service asynchrone.</li>
+     * </ol>
+     * </p>
+     *
+     * @param v La vue (bouton) à l'origine de l'événement.
      */
     public void onClickRechargerDonnees(View v) {
-        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
+
+        if (!reseauService.estConnecte()) {
+            notificationService.afficherMessageErreur(
+                    getString(R.string.sync_msg_erreur_internet_titre),
+                    getString(R.string.sync_msg_erreur_internet)
+            );
+            return;
+        }
+
+        v.setEnabled(false);
+
+        notificationService.demarrerMultiSynchronisation(() -> {
+            // Action au clic sur "TERMINER"
+            v.setEnabled(true);
+        });
+
+        syncService.synchroniserClients(
+            msgSucces -> {
+                notificationService.setClientsTermine(true, msgSucces);
+            },
+            msgErreur -> {
+                String messageClair;
+                if (!reseauService.estConnecte()) {
+                    messageClair = getString(R.string.sync_msg_erreur_connexion);
+                } else {
+                    messageClair = getString(R.string.sync_msg_erreur_serveur);
+                }
+                notificationService.setClientsTermine(false, messageClair);
+            }
+        );
+
+        syncService.synchroniserArticles(
+            msgSucces -> {
+                notificationService.setArticlesTermine(true, msgSucces);
+            },
+            msgErreur -> {
+                String messageClair;
+                if (!reseauService.estConnecte()) {
+                    messageClair = getString(R.string.sync_msg_erreur_connexion);
+                } else {
+                    messageClair = getString(R.string.sync_msg_erreur_serveur);
+                }
+                notificationService.setArticlesTermine(false, messageClair);
+            }
+        );
     }
 }

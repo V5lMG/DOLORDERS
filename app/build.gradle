@@ -32,6 +32,11 @@ android {
     testOptions {
         unitTests {
             returnDefaultValues = true
+            includeAndroidResources = true
+
+            all {
+                jvmArgs '-noverify'
+            }
         }
     }
 }
@@ -51,6 +56,7 @@ dependencies {
     testImplementation libs.junit
     testImplementation libs.test.core
     testImplementation libs.mockito.core
+    testImplementation libs.robolectric
 
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core

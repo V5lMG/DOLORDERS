@@ -145,9 +145,9 @@ public class ApiService {
     public void afficherToast(int messageRes) {
         if (appContext != null && messageRes != 0) {
             Toast.makeText(
-                appContext,
-                appContext.getString(messageRes),
-                Toast.LENGTH_LONG
+                    appContext,
+                    appContext.getString(messageRes),
+                    Toast.LENGTH_LONG
             ).show();
         }
     }
