@@ -24,8 +24,30 @@ public class LigneCommande implements Serializable {
     public int getQuantite() { return quantite; }
     public void setQuantite(int quantite) { this.quantite = quantite; }
 
-    // Calcul automatique du prix total de la ligne
+    /**
+     * Récupère le prix unitaire de l'article en format Double.
+     * Gère la conversion du format String (Dolibarr) vers Double.
+     *
+     * @return Le prix unitaire (0.0 si erreur de format).
+     */
+    public double getPrixUnitaire() {
+        if (article == null || article.getPrixHT() == null) {
+            return 0.0;
+        }
+        try {
+            String prixClean = article.getPrixHT().replace(",", ".");
+            return Double.parseDouble(prixClean);
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    /**
+     * Calcule le prix total de la ligne (Prix Unitaire * Quantité).
+     *
+     * @return Le montant total de la ligne.
+     */
     public double getPrixTotalLigne() {
-        return article.getPrix() * quantite;
+        return getPrixUnitaire() * quantite;
     }
 }

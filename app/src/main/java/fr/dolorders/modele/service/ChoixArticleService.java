@@ -13,6 +13,7 @@ import fr.dolorders.modele.objet.Article;
 
 /**
  * Service gérant les articles, la pagination et le calcul des prix.
+ * Il gère la conversion des prix (String Dolibarr -> Double Java).
  */
 public class ChoixArticleService {
 
@@ -40,7 +41,32 @@ public class ChoixArticleService {
             double prix = 5.0 + (i * 0.5);
             // On génère un ID de test pour tester les filtres
             String id = String.valueOf(1000 + i);
-            toutLesArticles.add(new Article(id,"Article Test N°" + i, prix));
+            Article a = new Article();
+            a.setId(id);
+            a.setLabel("Article Test N°" + i);
+            a.setRef("REF-" + i);
+            // On stocke le prix en String comme le ferait Dolibarr
+            a.setPrixHT(String.valueOf(prix));
+
+            toutLesArticles.add(a);
+        }
+    }
+
+    /**
+     * Méthode qui converti le prix.
+     * @param article L'article dont on veut le prix.
+     * @return Le prix en double (0.0 si erreur ou null).
+     */
+    public double getPrixArticle(Article article) {
+        if (article == null || article.getPrixHT() == null) {
+            return 0.0;
+        }
+        try {
+            // Remplacement virgule par point pour sécurité
+            String prixClean = article.getPrixHT().replace(",", ".");
+            return Double.parseDouble(prixClean);
+        } catch (NumberFormatException e) {
+            return 0.0;
         }
     }
 
@@ -58,10 +84,10 @@ public class ChoixArticleService {
 
         for (Article article : toutLesArticles) {
             boolean matchLibelle = libelleClean.isEmpty() ||
-                    article.getLabel().toLowerCase().contains(libelleClean);
+                    (article.getLabel() != null && article.getLabel().toLowerCase().contains(libelleClean));
 
             boolean matchId = idClean.isEmpty() ||
-                    article.getId().contains(idClean);
+                    (article.getId() != null && article.getId().contains(idClean));
 
             // Si ça correspond aux deux critères, on ajoute
             if (matchLibelle && matchId) {
@@ -105,11 +131,15 @@ public class ChoixArticleService {
 
         switch (critere) {
             case "LIBELLE":
-                comparator = (a1, a2) -> a1.getLabel().compareToIgnoreCase(a2.getLabel());
+                comparator = (a1, a2) -> {
+                    String L1 = a1.getLabel() == null ? "" : a1.getLabel();
+                    String L2 = a2.getLabel() == null ? "" : a2.getLabel();
+                    return L1.compareToIgnoreCase(L2);
+                };
                 break;
             case "PRIX":
                 // Comparaison de double
-                comparator = (a1, a2) -> Double.compare(a1.getPrix(), a2.getPrix());
+                comparator = (a1, a2) -> Double.compare(getPrixArticle(a1), getPrixArticle(a2));
                 break;
         }
 
@@ -130,7 +160,7 @@ public class ChoixArticleService {
 
         try {
             int qte = quantiteStr.isEmpty() ? 0 : Integer.parseInt(quantiteStr);
-            return article.getPrix() * qte;
+            return getPrixArticle(article) * qte;
         } catch (NumberFormatException e) {
             return 0.0;
         }
@@ -145,7 +175,7 @@ public class ChoixArticleService {
         if (idArticle == null) return -1;
 
         for (int i = 0; i < articlesFiltres.size(); i++) {
-            if (articlesFiltres.get(i).getId().equals(idArticle)) {
+            if (articlesFiltres.get(i).getId() != null && articlesFiltres.get(i).getId().equals(idArticle)) {
                 return i;
             }
         }

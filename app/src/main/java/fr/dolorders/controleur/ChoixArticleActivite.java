@@ -141,7 +141,8 @@ public class ChoixArticleActivite extends BaseActivite {
 
                 if (article != null) {
                     txtLibelle.setText(article.getLabel());
-                    txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", article.getPrix()));
+                    double prixDouble = service.getPrixArticle(article);
+                    txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
                 }
 
                 // Gestion de la selection et de la couleur du radio
@@ -164,7 +165,8 @@ public class ChoixArticleActivite extends BaseActivite {
             cacherErreur();
             adapter.notifyDataSetChanged();
             Article selected = articlesAffiches.get(position);
-            inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", selected.getPrix()));
+            double prixDouble = service.getPrixArticle(selected);
+            inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
             calculerTotal();
         });
 
@@ -201,7 +203,8 @@ public class ChoixArticleActivite extends BaseActivite {
                 selectedPosition = indexGlobal % 10;
 
                 inputQuantite.setText(String.valueOf(qteInitiale));
-                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", articleAModifier.getPrix()));
+                double prixDouble = service.getPrixArticle(articleAModifier);
+                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
 
                 // On lance le calcul total pour que tout soit cohérent visuellement
                 double total = service.calculerTotal(articleAModifier, String.valueOf(qteInitiale));

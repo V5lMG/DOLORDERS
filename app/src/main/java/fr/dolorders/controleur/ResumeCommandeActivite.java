@@ -101,7 +101,7 @@ public class ResumeCommandeActivite extends BaseActivite {
 
                 txtTitre.setText(String.format(Locale.FRANCE, "%dx %s", ligne.getQuantite(), art.getLabel()));
                 txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Prix total : %.2f€",
-                        art.getPrix(), ligne.getPrixTotalLigne()));
+                        ligne.getPrixUnitaire(), ligne.getPrixTotalLigne()));
 
                 ImageView btnEdit = convertView.findViewById(R.id.btn_modifier_ligne);
                 ImageView btnDelete = convertView.findViewById(R.id.btn_supprimer_ligne);
