@@ -109,6 +109,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau" />
 
+    <TextView
+        android:id="@+id/aucun_client"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="20dp"
+        android:text=""
+        android:textColor="@color/gris_texte"
+        android:textSize="16sp"
+        android:visibility="gone"/>
+
     <LinearLayout
         android:id="@+id/layout_boutons_bas"
         android:layout_width="match_parent"

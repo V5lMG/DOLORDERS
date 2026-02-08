@@ -4,12 +4,16 @@
  */
 package fr.dolorders.modele.service;
 
+import android.content.Context;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Article;
+import fr.dolorders.modele.stockage.ArticleStockage;
 
 /**
  * Service gérant les articles, la pagination et le calcul des prix.
@@ -20,35 +24,30 @@ public class ChoixArticleService {
     private final List<Article> toutLesArticles;
     private List<Article> articlesFiltres;
     private final int ARTICLES_PAR_PAGE = 10;
+    private final ArticleStockage articleStockage;
 
-    public ChoixArticleService() {
+    public ChoixArticleService(Context context) {
         this.toutLesArticles = new ArrayList<>();
         this.articlesFiltres = new ArrayList<>();
+        this.articleStockage = new ArticleStockage(context);
 
-        // Génération des articles des fausses données
-        genererArticlesTest();
+        chargerArticlesImportes();
 
         // Le tableau affiche tout par défaut
         this.articlesFiltres.addAll(toutLesArticles);
     }
 
     /**
-     * Simule la récupération des articles (Mock).
+     * Charge les articles depuis le fichier 'articles_importe.json'.
      */
-    private void genererArticlesTest() {
+    private void chargerArticlesImportes() {
         toutLesArticles.clear();
-        for (int i = 1; i <= 40; i++) {
-            double prix = 5.0 + (i * 0.5);
-            // On génère un ID de test pour tester les filtres
-            String id = String.valueOf(1000 + i);
-            Article a = new Article();
-            a.setId(id);
-            a.setLabel("Article Test N°" + i);
-            a.setRef("REF-" + i);
-            // On stocke le prix en String comme le ferait Dolibarr
-            a.setPrixHT(String.valueOf(prix));
-
-            toutLesArticles.add(a);
+        try {
+            // Appel au stockage de ton camarade
+            List<Article> articlesRecuperes = articleStockage.recupererArticles();
+            toutLesArticles.addAll(articlesRecuperes);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -180,5 +179,13 @@ public class ChoixArticleService {
             }
         }
         return -1;
+    }
+
+    /**
+     * Indique si la base de données locale d'articles est vide.
+     * @return true si aucun article n'est chargé (ni importé, ni test).
+     */
+    public boolean estBaseArticlesVide() {
+        return toutLesArticles.isEmpty();
     }
 }

@@ -32,6 +32,7 @@ public class ChoixClientService {
 
     private final Context context;
     private final Gson gson;
+    private boolean baseClientsVide = true;
 
     public ChoixClientService(Context context) {
         this.context = context;
@@ -44,17 +45,22 @@ public class ChoixClientService {
     public List<Client> chargerClientsFiltres(String fId, String fNom, String fAdresse,
                                               String fCp, String fVille, String fTel) {
         List<Client> resultats = new ArrayList<>();
+        baseClientsVide = true;
 
         try {
             FichierService fichierService = new FichierService(context);
             // Lecture fichier local
             String jsonLocal = fichierService.lireFichier(NOM_FICHIER_CLIENTS_LOCAL);
+
+            if (jsonLocal != null && !jsonLocal.isEmpty() && !jsonLocal.equals("[]")) {
+                baseClientsVide = false;
+            }
+
             JSONArray arrayLocal = JsonUtilitaire.ObjetToJsonArray(jsonLocal);
 
             for (int i = 0; i < arrayLocal.length(); i++) {
                 JSONObject obj = arrayLocal.getJSONObject(i);
                 Client client = gson.fromJson(obj.toString(), Client.class);
-
                 if (correspondAuxFiltres(client, fId, fNom, fAdresse, fCp, fVille, fTel)) {
                     resultats.add(client);
                 }
@@ -68,6 +74,13 @@ public class ChoixClientService {
         }
 
         return resultats;
+    }
+
+    /**
+     * Indique si aucun client n'existe dans les fichiers (avant filtres).
+     */
+    public boolean estBaseClientsVide() {
+        return baseClientsVide;
     }
 
     /**

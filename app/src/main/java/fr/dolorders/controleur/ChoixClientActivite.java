@@ -47,7 +47,8 @@ public class ChoixClientActivite extends BaseActivite {
     private boolean triAscendant = true;       // Par défaut
     private TextView headerNom,
             headerAdresse,
-            headerVille;
+            headerVille,
+            emptyViewClients;
 
     @Override
     protected int getLayoutContenu() {
@@ -62,8 +63,10 @@ public class ChoixClientActivite extends BaseActivite {
         headerNom = findViewById(R.id.header_nom);
         headerAdresse = findViewById(R.id.header_adresse);
         headerVille = findViewById(R.id.header_ville);
-
+        emptyViewClients = findViewById(R.id.aucun_client);
         listView = findViewById(R.id.listview_clients);
+
+        listView.setEmptyView(emptyViewClients);
 
         // Initialisation du Service
         service = new ChoixClientService(this);
@@ -78,6 +81,12 @@ public class ChoixClientActivite extends BaseActivite {
         String fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
 
         clientsAffiches = service.chargerClientsFiltres(fId, fNom, fAdresse, fCp, fVille, fTel);
+
+        if (service.estBaseClientsVide()) {
+            emptyViewClients.setText(R.string.liste_vide_client_base_vide);
+        } else {
+            emptyViewClients.setText(R.string.liste_vide_client_recherche);
+        }
 
         // Tri par défaut
         service.trierClients(clientsAffiches, "NOM", true);

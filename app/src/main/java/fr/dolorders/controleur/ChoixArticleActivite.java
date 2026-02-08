@@ -4,7 +4,6 @@
  */
 package fr.dolorders.controleur;
 
-import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -81,6 +80,8 @@ public class ChoixArticleActivite extends BaseActivite {
     private TextInputEditText inputRechercheId;
 
     private MaterialButton btnAjouter;
+
+    private TextView emptyViewArticles;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_article;
@@ -92,7 +93,7 @@ public class ChoixArticleActivite extends BaseActivite {
         configurerEntete(R.string.commande_choix_article_titre, R.drawable.ic_caddie, true);
 
         // Initialisation du Service
-        service = new ChoixArticleService();
+        service = new ChoixArticleService(this);
 
         // Récupération du client transmis
         Intent intent = getIntent();
@@ -123,6 +124,9 @@ public class ChoixArticleActivite extends BaseActivite {
         btnAjouter = findViewById(R.id.btn_ajouter_article);
         txtTitrePage = findViewById(R.id.txt_titre_page);
         bandeauErreur = findViewById(R.id.bandeau_erreur);
+        emptyViewArticles = findViewById(R.id.aucun_article_trouve);
+
+        listView.setEmptyView(emptyViewArticles);
 
         // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
@@ -157,6 +161,8 @@ public class ChoixArticleActivite extends BaseActivite {
                 return convertView;
             }
         };
+        miseAJourMessageVide();
+
         listView.setAdapter(adapter);
 
         // Gestion du clic sur une ligne qui met à jour les lignes de prix
@@ -301,11 +307,23 @@ public class ChoixArticleActivite extends BaseActivite {
         pageActuelle = 0;
         selectedPosition = -1;
 
+        miseAJourMessageVide();
         miseAJourPagination();
 
         // Feedback si aucun résultat
         if (service.getNombreTotalPages() == 1 && articlesAffiches.isEmpty()) {
             Toast.makeText(this, "Aucun article trouvé", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Définit le texte du message vide selon l'état des données.
+     */
+    private void miseAJourMessageVide() {
+        if (service.estBaseArticlesVide()) {
+            emptyViewArticles.setText(R.string.liste_vide_article_base_vide);
+        } else {
+            emptyViewArticles.setText(R.string.liste_vide_article_recherche);
         }
     }
 
