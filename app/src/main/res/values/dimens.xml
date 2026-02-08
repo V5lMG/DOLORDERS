@@ -37,17 +37,40 @@
     <!-- ========================================================= -->
     <!--  Connexion                                                -->
     <!-- ========================================================= -->
-        <dimen name="logo_taille">200dp</dimen>
+    <dimen name="logo_taille">200dp</dimen>
 
-        <!-- Marge globale -->
-        <dimen name="tres_petite_marge">24dp</dimen>
-        <dimen name="petite_marge">36dp</dimen>
-        <dimen name="moyenne_marge">48dp</dimen>
-        <dimen name="grande_marge">60dp</dimen>
-        <dimen name="tres_grande_marge">72dp</dimen>
+    <!-- Marge globale -->
+    <dimen name="tres_petite_marge">24dp</dimen>
+    <dimen name="petite_marge">36dp</dimen>
+    <dimen name="moyenne_marge">48dp</dimen>
+    <dimen name="grande_marge">60dp</dimen>
+    <dimen name="tres_grande_marge">72dp</dimen>
 
-        <!-- Taille texte -->
-        <dimen name="petite_police">18sp</dimen>
-        <dimen name="moyenne_police">22sp</dimen>
-        <dimen name="grande_police">26sp</dimen>
+    <!-- Taille texte -->
+    <dimen name="petite_police">18sp</dimen>
+    <dimen name="moyenne_police">22sp</dimen>
+    <dimen name="grande_police">26sp</dimen>
+
+
+    <!-- ========================================================= -->
+    <!--  Création client                                          -->
+    <!-- ========================================================= -->
+    <dimen name="cli_marge_bord_ecran">16dp</dimen>
+    <dimen name="cli_marge_haut_bandeau">20dp</dimen>
+    <dimen name="cli_espacement_entre_elements">12dp</dimen>
+    <dimen name="cli_remplissage_standard">12dp</dimen>
+    <dimen name="cli_remplissage_formulaire">20dp</dimen>
+
+    <dimen name="cli_marge_bas_champ">20dp</dimen>
+    <dimen name="cli_marge_bas_champ_petit">15dp</dimen>
+
+    <dimen name="cli_taille_texte_info">14sp</dimen>
+
+    <dimen name="cli_item_liste_padding_global">10dp</dimen>
+    <dimen name="cli_item_liste_padding_interne_colonne">8dp</dimen>
+
+    <dimen name="cli_marge_entre_boutons_action">15dp</dimen>
+
+    <dimen name="cli_taille_texte_liste_principal">14sp</dimen>
+    <dimen name="cli_taille_texte_liste_secondaire">13sp</dimen>
 </resources>

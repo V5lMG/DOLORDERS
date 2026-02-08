@@ -103,4 +103,19 @@ public class SessionStockage {
 
         return resultat;
     }
+
+
+    /**
+     * Récupère l'URL de base de l'API Dolibarr actuellement configurée.
+     * <p>
+     * Cette méthode effectue un nettoyage systématique (trim) pour éviter les
+     * erreurs HTTP causées par des espaces invisibles copier-collés par l'utilisateur.
+     * </p>
+     *
+     * @return L'URL assainie, ou null si aucune configuration valide n'est trouvée.
+     */
+    public String recupererUrl() {
+        String url = fichierService.getUrlCourante();
+        return (url != null && !url.trim().isEmpty()) ? url.trim() : null;
+    }
 }

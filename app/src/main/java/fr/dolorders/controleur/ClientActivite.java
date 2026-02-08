@@ -23,6 +23,10 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
+import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.stockage.ArticleStockage;
+import fr.dolorders.modele.stockage.ClientStockage;
+import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -31,6 +35,12 @@ import fr.dolorders.modele.service.ClientService;
  * @author Valentin Munier-Génie
  */
 public class ClientActivite extends BaseActivite {
+
+    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
+    private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
+
+    /** Nom du fichier contenant les clients importés (référence). */
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     /** Vue de la liste. */
     private ListView listView;
@@ -68,6 +78,18 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
+    /** Service metier pour la gestion des clients. */
+    private ClientStockage clientStockage;
+
+    /** Service metier pour la gestion des article */
+    private ArticleStockage articleStockage;
+
+    /** Service metier pour la gestion de la session */
+    private SessionStockage sessionStockage;
+
+    /** Service metier pour l'envoie des données'. */
+    private SyncService syncService;
+
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
      * @return ID du layout XML.
@@ -88,6 +110,10 @@ public class ClientActivite extends BaseActivite {
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
+        clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
+        articleStockage = new ArticleStockage(this);
+        sessionStockage = new SessionStockage(this);
+        syncService = new SyncService(this, clientStockage, articleStockage, sessionStockage);
 
         initialiserVues();
         configurerFiltrage();
@@ -289,12 +315,5 @@ public class ClientActivite extends BaseActivite {
 
             Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    /**
-     * Declenche par android:onClick sur le bouton de synchronisation.
-     */
-    public void onClickTraiterDonnees(View vue) {
-        Toast.makeText(this, "Synchronisation lancee...", Toast.LENGTH_SHORT).show();
     }
 }

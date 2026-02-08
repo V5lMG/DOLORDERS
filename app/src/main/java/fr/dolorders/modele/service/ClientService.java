@@ -47,6 +47,9 @@ public class ClientService {
     /** Service de stockage. */
     private final ClientStockage clientStockage;
 
+    /** Service de pour le nom de l'utilisateur. */
+    private final HeaderUiService headerService;
+
     /**
      * Constructeur du service.
      *
@@ -54,6 +57,7 @@ public class ClientService {
      */
     public ClientService(Context context) {
         this.clientStockage = new ClientStockage(context, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
+        this.headerService = new HeaderUiService(context);
     }
 
     /**
@@ -63,7 +67,8 @@ public class ClientService {
      * @return un code indiquant le résultat
      */
     public String traiterEnregistrementClient(Client client) {
-        client.setFkUserSaisie("TOTO");
+        String nomUtilisateur = headerService.buildNomUtilisateur();
+        client.setFkUserSaisie(nomUtilisateur);
 
         preparerHorodatages(client);
 
@@ -127,10 +132,10 @@ public class ClientService {
     private void preparerHorodatages(Client client) {
         if (client.getMajEnCours() == 1) {
             client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
-            client.setMajEffectue(1);
+            //client.setMajEffectue(1);  //TODO mettre le maj en cours à 0
         } else {
             client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-            client.setTmsRemontee(DateUtilitaire.getDateTemporaire());
+            //client.setTmsRemontee(DateUtilitaire.getDateTemporaire()); //enlever
         }
     }
 
