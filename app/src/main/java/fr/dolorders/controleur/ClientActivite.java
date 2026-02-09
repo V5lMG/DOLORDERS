@@ -4,6 +4,8 @@
  */
 package fr.dolorders.controleur;
 
+import static fr.dolorders.utilitaire.DateUtilitaire.formaterDatePourAffichage;
+
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -23,7 +25,7 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
-import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -57,7 +59,7 @@ public class ClientActivite extends BaseActivite {
     /** Champ affichant la ville du client. */
     private TextView txtVille;
 
-     /** Champ affichant la date de derniere modification. */
+    /** Champ affichant la date de derniere modification. */
     private TextView txtModif;
 
     /** Bouton declenchant l'edition du client. */
@@ -69,8 +71,8 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
-    /** Service metier pour l'envoie des données'. */
-    private SyncService syncService;
+    /** Champ de recherche pour conserver la saisie. */
+    private EditText editRecherche;
 
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
@@ -88,11 +90,10 @@ public class ClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_clients_synchro, R.drawable.ic_client, true);
+        configurerEntete(R.string.menu_clients, R.drawable.ic_client, true);
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
-        syncService = new SyncService(this);
 
         initialiserVues();
         configurerFiltrage();
@@ -139,6 +140,7 @@ public class ClientActivite extends BaseActivite {
         listView = findViewById(R.id.listview_clients);
         txtListeVide = findViewById(R.id.txt_liste_vide);
         layoutHeader = findViewById(R.id.layout_header_tableau);
+        editRecherche = findViewById(R.id.edit_recherche_nom);
     }
 
     /**
@@ -162,8 +164,7 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Gere le recyclage de la vue ou l'inflation du layout XML.
-     * Remplace l'operateur ternaire par une structure if pour plus de clarte.
-     * * @param convertView Vue potentiellement recyclable
+     * @param convertView Vue potentiellement recyclable
      * @param parent Parent pour l'inflation
      * @return La vue de la ligne prete a etre remplie
      */
@@ -192,7 +193,7 @@ public class ClientActivite extends BaseActivite {
             btnEdit   = vue.findViewById(R.id.btn_edit);
             btnDelete = vue.findViewById(R.id.btn_delete);
 
-            txtCrea.setText(client.getTmsSaisie());
+            txtCrea.setText(formaterDatePourAffichage(client.getTmsSaisie()));
             txtNom.setText(client.getNom());
             txtVille.setText(client.getVille());
 
@@ -213,7 +214,7 @@ public class ClientActivite extends BaseActivite {
         if (date == null || date.isEmpty()) {
             txt.setText("—");
         } else {
-            txt.setText(date);
+            txt.setText(formaterDatePourAffichage(date));
         }
     }
 
@@ -226,6 +227,13 @@ public class ClientActivite extends BaseActivite {
             this.listeClients = nouveauxClients;
             this.adapter.clear();
             this.adapter.addAll(listeClients);
+
+            // Réactiver le filtre
+            String recherche = editRecherche.getText().toString();
+            if (!recherche.isEmpty()) {
+                this.adapter.getFilter().filter(recherche);
+            }
+
             this.adapter.notifyDataSetChanged();
         }
         actualiserInterface();
@@ -294,60 +302,5 @@ public class ClientActivite extends BaseActivite {
 
             Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
         }
-    }
-
-    /**
-     * Déclenché par android:onClick sur le bouton de synchronisation.
-     * Utilise le SyncService pour envoyer les clients vers Dolibarr.
-     */
-    public void onClickTraiterDonnees(View vue) {
-        if (listeClients == null || listeClients.isEmpty()) {
-            Toast.makeText(this, R.string.synchro_liste_vide, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        final android.app.ProgressDialog progressDialog = new android.app.ProgressDialog(this);
-        progressDialog.setTitle(getString(R.string.synchro_titre));
-        progressDialog.setMessage(getString(R.string.synchro_en_cours));
-        progressDialog.setCancelable(false); // Empêche de fermer en cliquant à côté
-        progressDialog.show();
-
-        syncService = new SyncService(this);
-
-        syncService.lancerSynchronisation(listeClients, new SyncService.OnSyncListener() {
-
-            @Override
-            public void onProgress(int actuel, int total) {
-                // Mise à jour du message dans la boîte de dialogue
-                runOnUiThread(() -> {
-                    progressDialog.setMessage("Synchronisation : " + actuel + " / " + total);
-                });
-            }
-
-            @Override
-            public void onTermine() {
-                // Succès global
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    rafraichirDonnees();
-                    Toast.makeText(ClientActivite.this,
-                            R.string.synchro_succes, Toast.LENGTH_LONG).show();
-                });
-            }
-
-            @Override
-            public void onErreur(String message) {
-                // En cas d'erreur (réseau, ID non trouvé, etc.)
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    rafraichirDonnees(); // On rafraîchit quand même pour voir ce qui a réussi
-                    new AlertDialog.Builder(ClientActivite.this)
-                            .setTitle("Erreur de synchronisation")
-                            .setMessage(message)
-                            .setPositiveButton("OK", null)
-                            .show();
-                });
-            }
-        });
     }
 }

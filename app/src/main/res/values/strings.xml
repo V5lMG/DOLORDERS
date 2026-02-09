@@ -56,6 +56,8 @@
     <string name="erreur_sauvegarde">Erreur lors de l’enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
 
+    <string name="client_txt_aucun_resultat">Aucun client trouvé pour cette recherche</string>
+
     <string name="info_placeholder">Information</string>
 
     <!-- Bouton -->
@@ -74,9 +76,10 @@
 
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_accueil">Accueil</string>
-    <string name="menu_clients">Clients</string>
-    <string name="menu_commandes">Commandes</string>
-    <string name="menu_clients_synchro">Clients non synchronisés</string>
+    <string name="menu_clients">Clients non synchronisés</string>
+    <string name="menu_commandes">Commandes non synchronisés</string>
+    <string name="menu_clients_ajout">Ajouter un Client</string>
+    <string name="menu_clients_modif">Modifier un Client</string>
 
     <string name="menu_section_synchro">Synchronisation</string>
     <string name="menu_section_raccourci">Raccourcis</string>
@@ -128,18 +131,15 @@
     <string name="queue_btn_synchroniser">Synchroniser les clients</string>
     <string name="tab_entete_nom_du_client">Nom du client</string>
     <string name="tab_entete_ville">Ville</string>
-    <string name="tab_entete_date_cr_ation">Date Création</string>
-    <string name="tab_entete_date_modification">Date Modification</string>
+    <string name="tab_entete_date_cr_ation">Date de Création</string>
+    <string name="tab_entete_date_modification">Date de Modification</string>
     <string name="desc_ic_logo_crayon_pour_modifier_le_client">Logo crayon pour modifier le client</string>
     <string name="descr_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
-    <string name="synchro_titre">Synchronisation</string>
 
     <string name="synchro_en_cours">Envoi des clients vers Dolibarr…</string>
     <string name="synchro_succes">Synchronisation terminée avec succès !</string>
     <string name="synchro_liste_vide">Aucun client à synchroniser.</string>
 
     <string name="synchro_etape">Synchronisation : %1$d / %2$d</string>
-
-
 
 </resources>

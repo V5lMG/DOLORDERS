@@ -1,17 +1,14 @@
 /*
- * Pas de copyright ni de droit d'auteur           04/12/2025
+ * Pas de copyright ni de droit d'auteur           09/02/2026
  * ClientService.java
  */
 package fr.dolorders.modele.service;
 
 import android.content.Context;
-
 import org.json.JSONException;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
@@ -44,10 +41,15 @@ public class ClientService {
     public static final String PREFIXE_TEL = "TEL_";
     public static final String PREFIXE_MAIL = "MAIL_";
 
+    /** Tableaux de constantes pour un retour propre et sans instanciation inutile. */
+    private static final String[] AUCUNE_ERREUR = {};
+    private static final String[] ERR_TECHNIQUE = {RETOUR_ERREUR_TECHNIQUE};
+    private static final String[] ERR_EXISTE    = {RETOUR_CLIENT_EXISTE};
+
     /** Service de stockage. */
     private final ClientStockage clientStockage;
 
-    /** Service de pour le nom de l'utilisateur. */
+    /** Service pour le nom de l'utilisateur. */
     private final HeaderUiService headerService;
 
     /**
@@ -64,30 +66,28 @@ public class ClientService {
      * Tente de créer ou de modifier un client.
      *
      * @param client Le client à traiter
-     * @return un code indiquant le résultat
+     * @return un tableau de codes indiquant le résultat (vide si succès)
      */
-    public String traiterEnregistrementClient(Client client) {
-        String nomUtilisateur = headerService.buildNomUtilisateur();
-        client.setFkUserSaisie(nomUtilisateur);
-
+    public String[] traiterEnregistrementClient(Client client) {
+        client.setFkUserSaisie(headerService.buildNomUtilisateur());
         preparerHorodatages(client);
 
-        String resultat = validerDonnees(client);
-        if (RETOUR_OK.equals(resultat)) {
-            resultat = executerPersistance(client);
+        String[] erreurs = validerDonnees(client);
+
+        if (erreurs.length > 0) {
+            return erreurs;
         }
 
-        return resultat;
+        return executerPersistance(client);
     }
 
     /**
-     * Gère l'écriture réelle dans le stockage.
+     * Gère l'écriture réelle dans le stockage et la détection de doublons.
      *
      * @param client Le client à enregistrer
-     * @return un code indiquant le résultat
+     * @return tableau de codes d'erreurs (ERR_EXISTE, ERR_TECHNIQUE ou AUCUNE_ERREUR)
      */
-    private String executerPersistance(Client client) {
-        String resultat = RETOUR_OK;
+    private String[] executerPersistance(Client client) {
         boolean estModif = (client.getMajEnCours() == 1);
 
         try {
@@ -96,22 +96,18 @@ public class ClientService {
             }
 
             if (clientStockage.clientExisteDeja(client)) {
-                resultat = RETOUR_CLIENT_EXISTE;
+                return ERR_EXISTE;
             } else {
                 finaliserEnregistrement(client, estModif);
+                return AUCUNE_ERREUR;
             }
         } catch (IOException | JSONException e) {
-            resultat = RETOUR_ERREUR_TECHNIQUE;
+            return ERR_TECHNIQUE;
         }
-
-        return resultat;
     }
 
     /**
-     * Appelle la bonne méthode de stockage et nettoie l'état.
-     *
-     * @param client Le client à enregistrer
-     * @param estModif Indique si on est en train d'effectuer une modification
+     * Appelle la méthode de stockage finale et réinitialise l'état de modification.
      */
     private void finaliserEnregistrement(Client client, boolean estModif) throws IOException, JSONException {
         if (estModif) {
@@ -123,95 +119,87 @@ public class ClientService {
     }
 
     /**
-     * Initialise les marqueurs temporels et les indicateurs d'état du client.
-     * Distingue les champs de création (tmsSaisie) des champs
-     * de mise à jour (tmsModifiee, majEffectue).
-     *
-     * @param client L'objet client à horodater.
+     * Initialise les marqueurs temporels du client.
      */
     private void preparerHorodatages(Client client) {
         if (client.getMajEnCours() == 1) {
             client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
-            //client.setMajEffectue(1);  //TODO mettre le maj en cours à 0
         } else {
             client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-            //client.setTmsRemontee(DateUtilitaire.getDateTemporaire()); //enlever
         }
     }
 
     /**
-     * Supprime définitivement un client du stockage local.
-     * * @param client Le client à supprimer
-     * @return true si la suppression a réussi
+     * Supprime un client du stockage local.
+     *
+     * @param client Le client à supprimer
+     * @return true si la suppression a réussi, false sinon
      */
     public boolean supprimerClient(Client client) {
+        boolean succes;
         try {
             clientStockage.supprimerDansLocal(client.getId());
-            return true;
+            succes = true;
         } catch (Exception e) {
-            return false;
+            succes = false;
         }
+        return succes;
     }
 
     /**
-     * Récupère tous les clients stockés en local sous forme d'objets Java.
-     *
-     * @return Liste d'objets Client
+     * Récupère la liste complète des clients locaux.
      */
     public List<Client> recupererTousLesClientsLocaux() {
-        List<Client> clients = new ArrayList<>();
         try {
-            clients = clientStockage.recupererListeComplete();
+            return clientStockage.recupererListeComplete();
         } catch (IOException | JSONException e) {
-            // liste vide
+            return new ArrayList<>();
         }
-        return clients;
     }
 
     /**
-     * Valide les règles métier sur les champs.
-     *
-     * @param client client à valider
-     * @return RETOUR_OK si valide, sinon le code erreur
+     * Valide les règles métier sur les champs (Validation cumulative).
      */
-    private String validerDonnees(Client client) {
-        String resultat = RETOUR_OK;
+    private String[] validerDonnees(Client client) {
+        List<String> erreurs = new ArrayList<>();
 
         if (estVide(client.getNom())) {
-            resultat = RETOUR_NOM_OBLIGATOIRE;
-        } else if (estVide(client.getAdresse())) {
-            resultat = RETOUR_ADRESSE_OBLIGATOIRE;
-        } else if (estVide(client.getVille())) {
-            resultat = RETOUR_VILLE_OBLIGATOIRE;
-        } else if (estVide(client.getCodePostal())) {
-            resultat = RETOUR_CP_OBLIGATOIRE;
+            erreurs.add(RETOUR_NOM_OBLIGATOIRE);
+        }
+        if (estVide(client.getAdresse())) {
+            erreurs.add(RETOUR_ADRESSE_OBLIGATOIRE);
+        }
+        if (estVide(client.getVille())) {
+            erreurs.add(RETOUR_VILLE_OBLIGATOIRE);
+        }
+        if (estVide(client.getCodePostal())) {
+            erreurs.add(RETOUR_CP_OBLIGATOIRE);
         } else if (!client.getCodePostal().matches("^\\d{5}$")) {
-            resultat = RETOUR_CP_FORMAT;
-        } else {
-            String codeTel = client.validerTelephone();
-            String codeMail = client.validerEmail();
-
-            if (codeTel != null) {
-                resultat = PREFIXE_TEL + codeTel;
-            } else if (codeMail != null) {
-                resultat = PREFIXE_MAIL + codeMail;
-            }
+            erreurs.add(RETOUR_CP_FORMAT);
         }
 
-        return resultat;
+        String codeTel = client.validerTelephone();
+        if (codeTel != null) {
+            erreurs.add(PREFIXE_TEL + codeTel);
+        }
+
+        String codeMail = client.validerEmail();
+        if (codeMail != null) {
+            erreurs.add(PREFIXE_MAIL + codeMail);
+        }
+
+        return erreurs.toArray(new String[0]);
     }
 
     /**
-     * Vérifie si une chaîne est vide ou nulle.
+     * Vérifie si une chaîne de caractères est considérée comme vide.
+     * Une chaîne est jugée vide si elle est nulle ou si elle ne contient
+     * que des espaces blancs après suppression des extremités (trim).
      *
-     * @param str chaîne à tester
-     * @return true si vide
+     * @param str La chaîne de caractères à tester.
+     * @return Vrai si la chaîne est nulle ou vide, faux sinon.
      */
     private boolean estVide(String str) {
-        boolean vide = false;
-        if (str == null || str.trim().isEmpty()) {
-            vide = true;
-        }
-        return vide;
+        return str == null || str.trim().isEmpty();
     }
 }

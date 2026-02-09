@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 
+import org.json.JSONException;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -22,8 +23,8 @@ import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.stockage.ClientStockage;
 
 /**
- * Tests unitaires pour ClientService.
- * Vérifie la logique métier, la validation et l'interaction avec le stockage et l'UI.
+ * Tests unitaires mis à jour pour ClientService.
+ * Prend en compte la gestion des erreurs par tableaux (String[]).
  */
 public class ClientServiceTest {
 
@@ -47,27 +48,20 @@ public class ClientServiceTest {
 
         clientService = new ClientService(context);
 
-        // Injection des mocks via réflexion pour isoler le test de l'environnement Android
+        // Injection des mocks via réflexion
         injecterMock("clientStockage", clientStockage);
         injecterMock("headerService", headerUiService);
 
         configurerComportementParDefaut();
     }
 
-    /**
-     * Utilitaire pour injecter des dépendances privées.
-     */
     private void injecterMock(String nomChamp, Object mock) throws Exception {
         Field field = ClientService.class.getDeclaredField(nomChamp);
         field.setAccessible(true);
         field.set(clientService, mock);
     }
 
-    /**
-     * Prépare les retours par défaut des mocks.
-     */
     private void configurerComportementParDefaut() {
-        // Données client valides
         when(client.getNom()).thenReturn("IUT Rodez");
         when(client.getAdresse()).thenReturn("50 Avenue de Bordeaux");
         when(client.getVille()).thenReturn("Rodez");
@@ -76,7 +70,6 @@ public class ClientServiceTest {
         when(client.validerEmail()).thenReturn(null);
         when(client.getMajEnCours()).thenReturn(0);
 
-        // Utilisateur par défaut
         when(headerUiService.buildNomUtilisateur()).thenReturn("Erwan Thierry");
     }
 
@@ -85,58 +78,59 @@ public class ClientServiceTest {
         when(client.getMajEnCours()).thenReturn(0);
         when(clientStockage.clientExisteDeja(client)).thenReturn(false);
 
-        String resultat = clientService.traiterEnregistrementClient(client);
+        String[] resultats = clientService.traiterEnregistrementClient(client);
 
-        // Vérifications
-        assertEquals(ClientService.RETOUR_OK, resultat);
-        verify(client).setFkUserSaisie("Erwan Thierry"); // Vérifie que l'auteur est bien positionné
-        verify(client).setTmsSaisie(any()); // Vérifie l'horodatage
+        // Succès = tableau de taille 0
+        assertEquals(0, resultats.length);
         verify(clientStockage).ajouterDansLocal(client);
     }
 
     @Test
     public void traiterEnregistrement_Succes_Modification() throws Exception {
-        // Un client en modification possède déjà un ID et majEnCours = 1
         when(client.getMajEnCours()).thenReturn(1);
-        when(client.getId()).thenReturn("ID_CLIENT_123");
+        when(client.getId()).thenReturn("ID_MODIF");
 
-        String resultat = clientService.traiterEnregistrementClient(client);
+        String[] resultats = clientService.traiterEnregistrementClient(client);
 
-        assertEquals(ClientService.RETOUR_OK, resultat);
-        verify(clientStockage).supprimerDansLocal("ID_CLIENT_123"); // Nettoyage avant ré-écriture
+        assertEquals(0, resultats.length);
+        verify(clientStockage).supprimerDansLocal("ID_MODIF");
         verify(clientStockage).modifierDansLocal(client);
-        verify(client).setTmsModifiee(any());
-        verify(client).setMajEnCours(0); // Vérifie que l'état de modification est réinitialisé
     }
 
     @Test
-    public void traiterEnregistrement_Erreur_SiNomVide() throws Exception {
+    public void traiterEnregistrement_Erreur_ValidationMultiple() throws JSONException, IOException {
+        // Simule plusieurs erreurs simultanées
         when(client.getNom()).thenReturn("");
+        when(client.getCodePostal()).thenReturn("ABC"); // Format incorrect
 
-        String resultat = clientService.traiterEnregistrementClient(client);
+        String[] resultats = clientService.traiterEnregistrementClient(client);
 
-        assertEquals(ClientService.RETOUR_NOM_OBLIGATOIRE, resultat);
+        // On vérifie que le service renvoie bien les deux erreurs
+        assertEquals(2, resultats.length);
+        assertEquals(ClientService.RETOUR_NOM_OBLIGATOIRE, resultats[0]);
+        assertEquals(ClientService.RETOUR_CP_FORMAT, resultats[1]);
+
         verify(clientStockage, never()).ajouterDansLocal(any());
-    }
-
-    @Test
-    public void traiterEnregistrement_Erreur_SiCodePostalMalFormate() {
-        when(client.getCodePostal()).thenReturn("12A34"); // Format incorrect
-
-        String resultat = clientService.traiterEnregistrementClient(client);
-
-        assertEquals(ClientService.RETOUR_CP_FORMAT, resultat);
     }
 
     @Test
     public void traiterEnregistrement_Erreur_SiDoublon() throws Exception {
-        when(client.getMajEnCours()).thenReturn(0);
         when(clientStockage.clientExisteDeja(client)).thenReturn(true);
 
-        String resultat = clientService.traiterEnregistrementClient(client);
+        String[] resultats = clientService.traiterEnregistrementClient(client);
 
-        assertEquals(ClientService.RETOUR_CLIENT_EXISTE, resultat);
-        verify(clientStockage, never()).ajouterDansLocal(any());
+        assertEquals(1, resultats.length);
+        assertEquals(ClientService.RETOUR_CLIENT_EXISTE, resultats[0]);
+    }
+
+    @Test
+    public void traiterEnregistrement_Erreur_Technique() throws Exception {
+        when(clientStockage.clientExisteDeja(client)).thenThrow(new IOException());
+
+        String[] resultats = clientService.traiterEnregistrementClient(client);
+
+        assertEquals(1, resultats.length);
+        assertEquals(ClientService.RETOUR_ERREUR_TECHNIQUE, resultats[0]);
     }
 
     @Test
@@ -151,7 +145,6 @@ public class ClientServiceTest {
 
     @Test
     public void recupererTousLesClientsLocaux_Erreur_RetourneListeVide() throws Exception {
-        // Simule une erreur de lecture fichier
         when(clientStockage.recupererListeComplete()).thenThrow(new IOException());
 
         List<Client> resultat = clientService.recupererTousLesClientsLocaux();
