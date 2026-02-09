@@ -204,4 +204,29 @@ public class ClientStockage {
 
         return existe;
     }
+
+    /**
+     * Persiste la liste complète des clients récupérés depuis Dolibarr.
+     * <p>
+     * Cette méthode agit comme une mise à jour du cache "Miroir" :
+     * <ul>
+     * <li>Elle <b>écrase</b> totalement l'ancien fichier des imports (refresh complet).</li>
+     * <li>Elle garantit que les clients locaux (créés manuellement sur le mobile) ne sont pas touchés.</li>
+     * </ul>
+     * </p>
+     *
+     * @param clientsListe La liste fraîchement téléchargée et parsée depuis l'API.
+     * @throws IOException   En cas d'erreur d'accès au stockage interne du téléphone.
+     * @throws JSONException Si la conversion d'un objet Client en JSON échoue.
+     */
+    public void sauvegarderClientsImportes(List<Client> clientsListe) throws IOException, JSONException {
+        JSONArray tableau = new JSONArray();
+
+        for (Client client : clientsListe) {
+            tableau.put(JsonUtilitaire.ObjetToJsonObject(client));
+        }
+
+        // On écrit uniquement dans le fichier dédié aux imports
+        fichierService.ecrireFichier(fichierImporte, tableau.toString());
+    }
 }

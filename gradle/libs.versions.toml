@@ -1,5 +1,6 @@
 [versions]
 agp = "8.13.2"
+androidxCore = "1.5.0"
 coreVersion = "1.7.0"
 json = "20251224"
 junit = "4.13.2"
@@ -11,6 +12,7 @@ activity = "1.12.3"
 constraintlayout = "2.2.1"
 mockitoAndroid = "5.21.0"
 mockitoCore = "5.21.0"
+robolectric = "4.11.1"
 securityCrypto = "1.1.0"
 volley = "1.2.1"
 core = "1.17.0"
@@ -19,6 +21,7 @@ cardview = "1.0.0"
 
 
 [libraries]
+core-v150 = { module = "androidx.test:core", version.ref = "androidxCore" }
 espresso-intents = { module = "androidx.test.espresso:espresso-intents", version.ref = "espressoCore" }
 json = { module = "org.json:json", version.ref = "json" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -30,6 +33,7 @@ activity = { group = "androidx.activity", name = "activity", version.ref = "acti
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 mockito-android = { module = "org.mockito:mockito-android", version.ref = "mockitoAndroid" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockitoCore" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 security-crypto = { module = "androidx.security:security-crypto", version.ref = "securityCrypto" }
 test-core = { module = "androidx.test:core", version.ref = "coreVersion" }
 volley = { group = "com.android.volley", name = "volley", version.ref = "volley" }

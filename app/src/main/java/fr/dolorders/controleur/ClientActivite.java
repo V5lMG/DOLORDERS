@@ -25,7 +25,6 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
-import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
