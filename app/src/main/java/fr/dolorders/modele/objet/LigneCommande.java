@@ -4,6 +4,8 @@
  */
 package fr.dolorders.modele.objet;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.io.Serializable;
 
 /**
@@ -12,17 +14,38 @@ import java.io.Serializable;
  * @author Xavier Taborda Rodrigo
  */
 public class LigneCommande implements Serializable {
+    @SerializedName("article")
     private Article article;
+
+    @SerializedName("quantite")
     private int quantite;
+
+    /** Date et heure de l'ajout/modification de la ligne. */
+    @SerializedName("tms_saisie")
+    private String tmsSaisie;
 
     public LigneCommande(Article article, int quantite) {
         this.article = article;
         this.quantite = quantite;
+        this.tmsSaisie = "";
     }
 
-    public Article getArticle() { return article; }
-    public int getQuantite() { return quantite; }
-    public void setQuantite(int quantite) { this.quantite = quantite; }
+    public Article getArticle() {
+        return article;
+    }
+    public int getQuantite() {
+        return quantite;
+    }
+    public void setQuantite(int quantite) {
+        this.quantite = quantite;
+    }
+
+    public String getTmsSaisie() {
+        return tmsSaisie;
+    }
+    public void setTmsSaisie(String tmsSaisie) {
+        this.tmsSaisie = tmsSaisie;
+    }
 
     /**
      * Récupère le prix unitaire de l'article en format Double.

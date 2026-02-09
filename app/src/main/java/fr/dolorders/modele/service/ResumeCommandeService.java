@@ -55,11 +55,12 @@ public class ResumeCommandeService {
     /**
      * Ajoute une quantité à la ligne existante (Ancienne Qte + Nouvelle Qte).
      */
-    public void cumulerQuantite(Article article, int quantiteAjout) {
+    public void cumulerQuantite(Article article, int quantiteAjout, String tmsSaisie) {
         for (LigneCommande ligne : lignesCommande) {
             if (ligne.getArticle().getId().equals(article.getId())) {
                 int nouvelleQte = ligne.getQuantite() + quantiteAjout;
                 ligne.setQuantite(nouvelleQte);
+                ligne.setTmsSaisie(tmsSaisie);
                 return;
             }
         }
@@ -68,18 +69,21 @@ public class ResumeCommandeService {
     /**
      * Ajoute un article ou met à jour la quantité s'il existe déjà.
      */
-    public void ajouterOuRemplacerLigne(Article article, int quantite) {
+    public void ajouterOuRemplacerLigne(Article article, int quantite, String tmsSaisie) {
         if (article == null || quantite <= 0) return;
 
         for (LigneCommande ligne : lignesCommande) {
             if (ligne.getArticle().getId().equals(article.getId())) {
                 ligne.setQuantite(quantite);
+                ligne.setTmsSaisie(tmsSaisie);
                 return;
             }
         }
 
         // Sinon on crée une nouvelle ligne
-        lignesCommande.add(new LigneCommande(article, quantite));
+        LigneCommande nouvelleLigne = new LigneCommande(article, quantite);
+        nouvelleLigne.setTmsSaisie(tmsSaisie);
+        lignesCommande.add(nouvelleLigne);
     }
 
     public void supprimerLigne(int position) {

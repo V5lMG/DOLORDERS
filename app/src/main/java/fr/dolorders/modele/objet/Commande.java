@@ -48,17 +48,13 @@ public class Commande implements Serializable {
     @SerializedName("lines")
     private List<LigneCommande> lignes;
 
-    /** Date de saisie sur la tablette. */
-    @SerializedName("tms_saisie")
-    private String tmsSaisie;
-
     /** Date de remontée vers l'ERP. */
     @SerializedName("tms_remontee")
     private String tmsRemontee;
 
-    /** Utilisateur ayant saisi la commande. */
-    @SerializedName("fk_user_saisie")
-    private String fkUserSaisie;
+    /** Nom et prénom de l'utilisateur ayant saisi la commande. */
+    @SerializedName("user_saisie")
+    private String userSaisie;
 
     /** Statut de synchronisation (0 = Non, 1 = Oui). */
     @SerializedName("maj_effectue")
@@ -71,7 +67,7 @@ public class Commande implements Serializable {
         this.idLocal = UUID.randomUUID().toString();
         this.lignes = new ArrayList<>();
         this.majEffectue = 0;
-        this.fkUserSaisie = "";
+        this.userSaisie = "";
     }
 
     /**
@@ -187,22 +183,6 @@ public class Commande implements Serializable {
     }
 
     /**
-     * Récupère la date de saisie sur la tablette.
-     * @return Date de saisie.
-     */
-    public String getTmsSaisie() {
-        return tmsSaisie;
-    }
-
-    /**
-     * Définit la date de saisie.
-     * @param tmsSaisie Date de saisie.
-     */
-    public void setTmsSaisie(String tmsSaisie) {
-        this.tmsSaisie = tmsSaisie;
-    }
-
-    /**
      * Récupère la date d'envoi vers le serveur.
      * @return Date d'envoi.
      */
@@ -222,16 +202,16 @@ public class Commande implements Serializable {
      * Récupère l'ID de l'utilisateur qui a saisi la commande.
      * @return ID utilisateur.
      */
-    public String getFkUserSaisie() {
-        return fkUserSaisie;
+    public String getUserSaisie() {
+        return userSaisie;
     }
 
     /**
      * Définit l'utilisateur qui a saisi la commande.
-     * @param fkUserSaisie ID utilisateur.
+     * @param userSaisie ID utilisateur.
      */
-    public void setFkUserSaisie(String fkUserSaisie) {
-        this.fkUserSaisie = fkUserSaisie;
+    public void setUserSaisie(String userSaisie) {
+        this.userSaisie = userSaisie;
     }
 
     /**

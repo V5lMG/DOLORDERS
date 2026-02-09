@@ -34,6 +34,7 @@ import fr.dolorders.R;
 import fr.dolorders.modele.service.ChoixArticleService;
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Activité permettant de sélectionner un article à ajouter dans la commande.
@@ -430,11 +431,10 @@ public class ChoixArticleActivite extends BaseActivite {
         Article articleChoisi = adapter.getItem(selectedPosition);
 
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
-        // On passe le client (reçu précédemment)
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
-        // On passe l'article choisi
         intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi);
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
+        intent.putExtra(ResumeCommandeActivite.EXTRA_TMS_SAISIE, DateUtilitaire.getMaintenantDate());
 
         if (getIntent().hasExtra("est_modification")) {
             intent.putExtra("retour_modification", true);

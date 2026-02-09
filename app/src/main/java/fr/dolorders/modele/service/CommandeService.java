@@ -27,6 +27,7 @@ public class CommandeService {
     private static final String FICHIER_COMMANDES = "commandes_local.json";
 
     private final CommandeStockage stockage;
+    private final HeaderUiService headerService;
 
     /**
      * Initialise le service et la logique de stockage associée.
@@ -35,6 +36,7 @@ public class CommandeService {
      */
     public CommandeService(Context context) {
         this.stockage = new CommandeStockage(context, FICHIER_COMMANDES);
+        this.headerService = new HeaderUiService(context);
     }
 
     /**
@@ -52,16 +54,24 @@ public class CommandeService {
         }
 
         Commande commande = new Commande();
+        String dateActuelle = DateUtilitaire.getMaintenantDate();
 
         commande.setIdClient(client.getId()); // socid
         commande.setNomClient(client.getNom());
-        commande.setLignes(lignes);
         commande.setTotalTTC(totalTTC);
-        commande.setDateCommande(DateUtilitaire.getMaintenantDate());
-        commande.setTmsSaisie(DateUtilitaire.getMaintenantDate());
-        commande.setFkUserSaisie("1"); // À dynamiser après le merge avec la branche dev
-        commande.setMajEffectue(0);    // Pas encore envoyé à Dolibarr
+        commande.setDateCommande(dateActuelle); // Date avec heure
+        commande.setMajEffectue(0);
         commande.setIdCommandeErp(null);
+
+        // Gestion de l'utilisateur (Nom Prénom)
+        String nomUtilisateur = headerService.buildNomUtilisateur();
+        if (nomUtilisateur == null || nomUtilisateur.isEmpty()) {
+            nomUtilisateur = "Utilisateur Inconnu";
+        }
+        commande.setUserSaisie(nomUtilisateur);
+
+        // Gestion des lignes
+        commande.setLignes(lignes);
 
         try {
             stockage.ajouterCommandeLocal(commande);
