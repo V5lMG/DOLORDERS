@@ -17,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.objet.FiltreRechercheClient;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
@@ -28,15 +28,16 @@ public class ChoixClientService {
 
     private static final String NOM_FICHIER_CLIENTS_LOCAL = "clients_local.json";
 
-    //private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
-    private final Context context;
     private final Gson gson;
+    private final FichierService fichierService;
+
     private boolean baseClientsVide = true;
 
     public ChoixClientService(Context context) {
-        this.context = context;
         this.gson = new Gson();
+        this.fichierService = new FichierService(context);
     }
 
     /**
@@ -47,33 +48,46 @@ public class ChoixClientService {
         List<Client> resultats = new ArrayList<>();
         baseClientsVide = true;
 
+        FiltreRechercheClient filtres = new FiltreRechercheClient(fId, fNom, fAdresse, fCp, fVille, fTel);
+
+        // Traitement du fichier contenant les clients non synchro
+        traiterFichier(NOM_FICHIER_CLIENTS_LOCAL, resultats, filtres);
+
+        // Traitement du fichier contenant les clients importes depuis Dolibarr
+        traiterFichier(NOM_FICHIER_CLIENTS_IMPORTE, resultats, filtres);
+
+        return resultats;
+    }
+
+    /**
+     * Méthode utilitaire pour lire un fichier JSON et filtrer les résultats.
+     *
+     * @param nomFichier le nom du fichier à lire.
+     * @param listeResultat la liste où ajouter les clients trouvés.
+     * @param filtres l'objet contenant les critères de recherche.
+     */
+    private void traiterFichier(String nomFichier, List<Client> listeResultat, FiltreRechercheClient filtres) {
         try {
-            FichierService fichierService = new FichierService(context);
-            // Lecture fichier local
-            String jsonLocal = fichierService.lireFichier(NOM_FICHIER_CLIENTS_LOCAL);
+            String jsonContenu = fichierService.lireFichier(nomFichier);
 
-            if (jsonLocal != null && !jsonLocal.isEmpty() && !jsonLocal.equals("[]")) {
+            // Si on trouve des données, la base n'est pas vide
+            if (jsonContenu != null && !jsonContenu.isEmpty() && !jsonContenu.equals("[]")) {
                 baseClientsVide = false;
-            }
 
-            JSONArray arrayLocal = JsonUtilitaire.ObjetToJsonArray(jsonLocal);
+                JSONArray jsonArray = JsonUtilitaire.ObjetToJsonArray(jsonContenu);
 
-            for (int i = 0; i < arrayLocal.length(); i++) {
-                JSONObject obj = arrayLocal.getJSONObject(i);
-                Client client = gson.fromJson(obj.toString(), Client.class);
-                if (correspondAuxFiltres(client, fId, fNom, fAdresse, fCp, fVille, fTel)) {
-                    resultats.add(client);
+                for (int i = 0; i < jsonArray.length(); i++) {
+                    JSONObject obj = jsonArray.getJSONObject(i);
+                    Client client = gson.fromJson(obj.toString(), Client.class);
+
+                    if (correspondAuxFiltres(client, filtres)) {
+                        listeResultat.add(client);
+                    }
                 }
             }
-
-            // TODO : Ajouter ici la lecture du fichier contenant les clients
-            //  importé de Dolibarr quand il existera :
-
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-        return resultats;
     }
 
     /**
@@ -113,18 +127,47 @@ public class ChoixClientService {
     }
 
     /**
-     * Vérifie si un client correspond aux critères (Logique métier).
+     * Vérifie si un client correspond aux critères.
      */
-    private boolean correspondAuxFiltres(Client client, String fId, String fNom, String fAdresse,
-                                         String fCp, String fVille, String fTel) {
-        if (!estVide(fId) && !client.getId().toLowerCase().contains(fId.toLowerCase())) return false;
-        if (!estVide(fNom) && !client.getNom().toLowerCase().contains(fNom.toLowerCase())) return false;
-        if (!estVide(fAdresse) && !client.getAdresse().toLowerCase().contains(fAdresse.toLowerCase())) return false;
-        if (!estVide(fCp) && !client.getCodePostal().contains(fCp)) return false;
-        if (!estVide(fVille) && !client.getVille().toLowerCase().contains(fVille.toLowerCase())) return false;
-        if (!estVide(fTel) && !client.getTelephone().contains(fTel)) return false;
+    private boolean correspondAuxFiltres(Client client, FiltreRechercheClient f) {
+        boolean estValide = true;
 
-        return true;
+        if (estValide && !estVide(f.getId())) {
+            if (!client.getId().toLowerCase().contains(f.getId().toLowerCase())) {
+                estValide = false;
+            }
+        }
+
+        if (estValide && !estVide(f.getNom())) {
+            if (!client.getNom().toLowerCase().contains(f.getNom().toLowerCase())) {
+                estValide = false;
+            }
+        }
+
+        if (estValide && !estVide(f.getAdresse())) {
+            if (!client.getAdresse().toLowerCase().contains(f.getAdresse().toLowerCase())) {
+                estValide = false;
+            }
+        }
+
+        if (estValide && !estVide(f.getCodePostal())) {
+            if (!client.getCodePostal().contains(f.getCodePostal())) {
+                estValide = false;
+            }
+        }
+
+        if (estValide && !estVide(f.getVille())) {
+            if (!client.getVille().toLowerCase().contains(f.getVille().toLowerCase())) {
+                estValide = false;
+            }
+        }
+
+        if (estValide && !estVide(f.getTelephone())) {
+            if (!client.getTelephone().contains(f.getTelephone())) {
+                estValide = false;
+            }
+        }
+        return estValide;
     }
 
     private boolean estVide(String s) {
