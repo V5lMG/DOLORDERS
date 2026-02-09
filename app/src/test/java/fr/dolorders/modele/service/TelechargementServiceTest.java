@@ -55,7 +55,7 @@ import fr.dolorders.modele.stockage.SessionStockage;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE , sdk = 33)
-public class SyncServiceTest {
+public class TelechargementServiceTest {
 
     @Mock private Context context;
     @Mock private ClientStockage clientStockage;
@@ -67,19 +67,19 @@ public class SyncServiceTest {
     @Mock private Response.Listener<String> successListener;
     @Mock private Response.ErrorListener errorListener;
 
-    private SyncService syncService;
+    private TelechargementService telechargementService;
 
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
 
         // Initialisation du service avec les mocks
-        syncService = new SyncService(context, clientStockage, articleStockage, stockageSession);
+        telechargementService = new TelechargementService(context, clientStockage, articleStockage, stockageSession);
 
         // Injection de dépendances privées via ReflectionHelpers
         // Nécessaire car 'apiService' et 'fileRequete' n'ont pas de setters publics ou de constructeur dédié
-        ReflectionHelpers.setField(syncService, "apiService", apiService);
-        ReflectionHelpers.setField(syncService, "fileRequete", requestQueue);
+        ReflectionHelpers.setField(telechargementService, "apiService", apiService);
+        ReflectionHelpers.setField(telechargementService, "fileRequete", requestQueue);
 
         // --- CORRECTIF CRITIQUE ---
         // Par défaut, un Mock renvoie "null" pour les méthodes qui retournent un objet.
@@ -103,7 +103,7 @@ public class SyncServiceTest {
         when(stockageSession.recupererUrl()).thenReturn("http://valid.url");
 
         // Act
-        syncService.synchroniserClients(successListener, errorListener);
+        telechargementService.synchroniserClients(successListener, errorListener);
 
         // Assert
         verify(apiService).afficherToast(anyInt()); // Vérifie l'appel UI
@@ -120,7 +120,7 @@ public class SyncServiceTest {
         when(stockageSession.recupererUrl()).thenReturn(null);
 
         // Act
-        syncService.synchroniserClients(successListener, errorListener);
+        telechargementService.synchroniserClients(successListener, errorListener);
 
         // Assert
         verify(apiService).afficherToast(anyInt());
@@ -141,7 +141,7 @@ public class SyncServiceTest {
         simulerSessionValide();
 
         // Act : Lancer la sync
-        syncService.synchroniserClients(successListener, errorListener);
+        telechargementService.synchroniserClients(successListener, errorListener);
 
         // Simulation Réseau (Volley)
         // On capture la requête qui a été mise dans la file d'attente
@@ -183,7 +183,7 @@ public class SyncServiceTest {
     public void synchroniserArticles_Succes_DoitSauvegarderArticlesEtMapperChamps() throws Exception {
         simulerSessionValide();
 
-        syncService.synchroniserArticles(successListener, errorListener);
+        telechargementService.synchroniserArticles(successListener, errorListener);
 
         JsonArrayRequest request = capturerRequeteEnvoyee();
 
@@ -224,7 +224,7 @@ public class SyncServiceTest {
     @Test
     public void synchroniserArticles_ErreurReseau_DoitDeclencherListenerErreur() throws Exception {
         simulerSessionValide();
-        syncService.synchroniserArticles(successListener, errorListener);
+        telechargementService.synchroniserArticles(successListener, errorListener);
         JsonArrayRequest request = capturerRequeteEnvoyee();
 
         // Simulation d'une erreur Volley

@@ -13,7 +13,7 @@ import android.widget.Toast;
 import fr.dolorders.R;
 import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
-import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.service.TelechargementService;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.SessionStockage;
@@ -38,7 +38,7 @@ public class AccueilActivite extends BaseActivite {
      */
     private final ReseauService reseauService = new ReseauService();
 
-    private SyncService syncService;
+    private TelechargementService telechargementService;
 
     private NotificationService notificationService;
 
@@ -66,7 +66,7 @@ public class AccueilActivite extends BaseActivite {
         ClientStockage clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
         ArticleStockage articleStockage = new ArticleStockage(this);
         SessionStockage stockageSession = new SessionStockage(this);
-        syncService = new SyncService(this, clientStockage, articleStockage, stockageSession);
+        telechargementService = new TelechargementService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
     }
 
@@ -187,46 +187,49 @@ public class AccueilActivite extends BaseActivite {
 
         if (!reseauService.estConnecte()) {
             notificationService.afficherMessageErreur(
-                    getString(R.string.sync_msg_erreur_internet_titre),
-                    getString(R.string.sync_msg_erreur_internet)
+                    getString(R.string.tel_msg_erreur_internet_titre),
+                    getString(R.string.tel_msg_erreur_internet)
             );
             return;
         }
 
-        v.setEnabled(false);
+        notificationService.afficherPopUpGeneral(
+            getString(R.string.tel_dialog_titre_confirm),
+            getString(R.string.tel_dialog_question),
+            false,
+            () -> { // Exécuté seulement après clic sur OUI
 
-        notificationService.demarrerMultiSynchronisation(() -> {
-            // Action au clic sur "TERMINER"
-            v.setEnabled(true);
-        });
+                v.setEnabled(false);
 
-        syncService.synchroniserClients(
-            msgSucces -> {
-                notificationService.setClientsTermine(true, msgSucces);
-            },
-            msgErreur -> {
-                String messageClair;
-                if (!reseauService.estConnecte()) {
-                    messageClair = getString(R.string.sync_msg_erreur_connexion);
-                } else {
-                    messageClair = getString(R.string.sync_msg_erreur_serveur);
-                }
-                notificationService.setClientsTermine(false, messageClair);
-            }
-        );
+                notificationService.demarrerMultiSynchronisation(() -> {
+                    v.setEnabled(true);
+                });
 
-        syncService.synchroniserArticles(
-            msgSucces -> {
-                notificationService.setArticlesTermine(true, msgSucces);
-            },
-            msgErreur -> {
-                String messageClair;
-                if (!reseauService.estConnecte()) {
-                    messageClair = getString(R.string.sync_msg_erreur_connexion);
-                } else {
-                    messageClair = getString(R.string.sync_msg_erreur_serveur);
-                }
-                notificationService.setArticlesTermine(false, messageClair);
+                // Lancement Sync Clients
+                telechargementService.synchroniserClients(
+                    msgSucces -> {
+                        notificationService.setClientsTermine(true, msgSucces);
+                    },
+                    msgErreur -> {
+                        String messageClair = !reseauService.estConnecte()
+                                ? getString(R.string.tel_msg_erreur_connexion)
+                                : getString(R.string.tel_msg_erreur_serveur);
+                        notificationService.setClientsTermine(false, messageClair);
+                    }
+                );
+
+                // Lancement Sync Articles
+                telechargementService.synchroniserArticles(
+                    msgSucces -> {
+                        notificationService.setArticlesTermine(true, msgSucces);
+                    },
+                    msgErreur -> {
+                        String messageClair = !reseauService.estConnecte()
+                                ? getString(R.string.tel_msg_erreur_connexion)
+                                : getString(R.string.tel_msg_erreur_serveur);
+                        notificationService.setArticlesTermine(false, messageClair);
+                    }
+                );
             }
         );
     }

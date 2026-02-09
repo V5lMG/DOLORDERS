@@ -23,7 +23,7 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
-import fr.dolorders.modele.service.SyncService;
+import fr.dolorders.modele.service.TelechargementService;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.SessionStockage;
@@ -88,7 +88,7 @@ public class ClientActivite extends BaseActivite {
     private SessionStockage sessionStockage;
 
     /** Service metier pour l'envoie des données'. */
-    private SyncService syncService;
+    private TelechargementService telechargementService;
 
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
@@ -113,7 +113,7 @@ public class ClientActivite extends BaseActivite {
         clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
         articleStockage = new ArticleStockage(this);
         sessionStockage = new SessionStockage(this);
-        syncService = new SyncService(this, clientStockage, articleStockage, sessionStockage);
+        telechargementService = new TelechargementService(this, clientStockage, articleStockage, sessionStockage);
 
         initialiserVues();
         configurerFiltrage();

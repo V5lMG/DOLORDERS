@@ -43,26 +43,26 @@ import fr.dolorders.utilitaire.DateUtilitaire;
  *
  * @author Erwan Thierry
  */
-public class SyncService {
+public class TelechargementService {
 
     private final Context context;
     private final ApiService apiService;
     private final ClientStockage clientStockage;
     private final ArticleStockage articleStockage;
-    private final SessionStockage stockageSession;
+    private final SessionStockage sessionStockage;
     private RequestQueue fileRequete;
 
     /**
      * Injection des dépendances nécessaires au fonctionnement du service.
      */
-    public SyncService(Context context,
-                       ClientStockage clientStockage,
-                       ArticleStockage articleStockage,
-                       SessionStockage stockageSession) {
+    public TelechargementService(Context context,
+                                 ClientStockage clientStockage,
+                                 ArticleStockage articleStockage,
+                                 SessionStockage stockageSession) {
         this.context = context;
         this.clientStockage = clientStockage;
         this.articleStockage = articleStockage;
-        this.stockageSession = stockageSession;
+        this.sessionStockage = stockageSession;
         this.apiService = new ApiService(context);
     }
 
@@ -84,12 +84,12 @@ public class SyncService {
     public void synchroniserClients(Response.Listener<String> successListener,
                                     Response.ErrorListener errorListener) {
 
-        String token = stockageSession.recupererTokenSecurise();
-        String baseUrl = stockageSession.recupererUrl();
+        String token = sessionStockage.recupererTokenSecurise();
+        String baseUrl = sessionStockage.recupererUrl();
 
         // Guard Clause : On arrête tout si la session est invalide
         if (token == null || baseUrl == null) {
-            apiService.afficherToast(R.string.sync_msg_erreur_url);
+            apiService.afficherToast(R.string.tel_msg_erreur_url);
             return;
         }
 
@@ -112,7 +112,7 @@ public class SyncService {
 
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
-                    apiService.afficherToast(R.string.sync_msg_erreur_ecriture);
+                    apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
                 }
             },
             errorListener
@@ -134,11 +134,11 @@ public class SyncService {
     public void synchroniserArticles(Response.Listener<String> successListener,
                                      Response.ErrorListener errorListener) {
 
-        String token = stockageSession.recupererTokenSecurise();
-        String baseUrl = stockageSession.recupererUrl();
+        String token = sessionStockage.recupererTokenSecurise();
+        String baseUrl = sessionStockage.recupererUrl();
 
         if (token == null || baseUrl == null) {
-            apiService.afficherToast(R.string.sync_msg_erreur_url);
+            apiService.afficherToast(R.string.tel_msg_erreur_url);
             return;
         }
 
@@ -158,7 +158,7 @@ public class SyncService {
                     }
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique articles", e);
-                    apiService.afficherToast(R.string.sync_msg_erreur_ecriture);
+                    apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
                 }
             },
             errorListener
@@ -262,7 +262,7 @@ public class SyncService {
             .buildUpon()
             .appendPath("thirdparties")
             .appendQueryParameter("mode", "1") // Filtre Clients/Prospects
-            .appendQueryParameter("limit", "2222") // Limite arbitraire de sécurité
+            .appendQueryParameter("limit", "2222") // Limite raisonnable pour éviter les timeouts
             .appendQueryParameter("sortfield", "t.nom")
             .appendQueryParameter("sortorder", "ASC")
             .build()
@@ -274,7 +274,7 @@ public class SyncService {
             .buildUpon()
             .appendPath("products")
             .appendQueryParameter("limit", "1000") // Limite raisonnable pour éviter les timeouts
-            .appendQueryParameter("sortfield", "t.ref") // Tri par référence
+            .appendQueryParameter("sortfield", "t.ref")
             .appendQueryParameter("sortorder", "ASC")
             .build()
             .toString();

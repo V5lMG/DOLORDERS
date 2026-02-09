@@ -25,19 +25,22 @@
     <string name="acc_connexion_ko">Hors ligne</string>
 
     <!--====================== =========================== ======================-->
-    <!--====================== Synchronisation des données ======================-->
+    <!--====================== Téléchargement des données ======================-->
     <!--====================== =========================== ======================-->
-    <string name="sync_dialog_titre">Synchronisation</string>
-    <string name="sync_dialog_loading_clients">Récupération Clients…</string>
-    <string name="sync_dialog_loading_articles">Récupération Articles…</string>
-    <string name="sync_dialog_btn_terminer">TERMINER</string>
+    <string name="tel_dialog_titre_confirm">Confirmation</string>
+    <string name="tel_dialog_question">Voulez-vous lancer la récupération des données Dolibarr ?</string>
 
-    <string name="sync_msg_erreur_serveur">Serveur injoignable</string>
-    <string name="sync_msg_erreur_connexion">Connexion perdue</string>
-    <string name="sync_msg_erreur_internet_titre">Pas de connexion Internet</string>
-    <string name="sync_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
-    <string name="sync_msg_erreur_url">Erreur : Non connecté ou URL invalide</string>
-    <string name="sync_msg_erreur_ecriture">Erreur lors de l\'écriture des données.</string>
+    <string name="tel_dialog_titre">Synchronisation</string>
+    <string name="tel_dialog_loading_clients">Récupération Clients…</string>
+    <string name="tel_dialog_loading_articles">Récupération Articles…</string>
+    <string name="tel_dialog_btn_terminer">TERMINER</string>
+
+    <string name="tel_msg_erreur_serveur">Serveur injoignable</string>
+    <string name="tel_msg_erreur_connexion">Connexion perdue</string>
+    <string name="tel_msg_erreur_internet_titre">Pas de connexion Internet</string>
+    <string name="tel_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
+    <string name="tel_msg_erreur_url">Erreur : Non connecté ou URL invalide</string>
+    <string name="tel_msg_erreur_ecriture">Erreur lors de l\'écriture des données.</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== Page création client   ======================-->
