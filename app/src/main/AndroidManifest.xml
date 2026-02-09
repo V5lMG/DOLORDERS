@@ -15,7 +15,8 @@
         android:roundIcon="@drawable/ic_logo_android_arrondi"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.DolOrders">
+        android:theme="@style/Theme.DolOrders"
+        android:largeHeap="true">
 
         <activity
             android:name=".controleur.ConnexionActivite"
