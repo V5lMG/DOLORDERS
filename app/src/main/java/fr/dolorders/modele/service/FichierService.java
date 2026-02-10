@@ -38,6 +38,7 @@ public class FichierService {
     private static final String KEY_CURRENT_URL = "current_url";
     private static final String KEY_USER_NOM = "user_nom";
     private static final String KEY_USER_PRENOM = "user_prenom";
+    private static final String KEY_USER_ID = "user_id";
     private static final String KEY_TOKEN_CHIFFRE = "api_token_enc";
 
     /** Contexte de l'application. */
@@ -140,10 +141,11 @@ public class FichierService {
      * @param nom Nom de famille
      * @param prenom Prénom
      */
-    public void sauvegarderIdentite(String nom, String prenom) {
+    public void sauvegarderIdentite(String nom, String prenom, int id) {
         getPrefs().edit()
                   .putString(KEY_USER_NOM, nom)
                   .putString(KEY_USER_PRENOM, prenom)
+                  .putInt(KEY_USER_ID, id)
                   .apply();
     }
 
@@ -163,6 +165,34 @@ public class FichierService {
      */
     public String getPrenom() {
         return getPrefs().getString(KEY_USER_PRENOM, "");
+    }
+
+    /**
+     * Construit le nom complet de l'utilisateur.
+     *
+     * @return nom complet "Nom Prénom", ou vide si absent
+     */
+    public String getNomPrenomUtilisateur() {
+        String prenom = getPrenom();
+        String nom = getNom();
+
+        boolean aDuContenu = (!prenom.isEmpty() || !nom.isEmpty());
+
+        String resultat = "";
+        if (aDuContenu) {
+            resultat = nom + " " + prenom;
+        }
+
+        return resultat;
+    }
+
+    /**
+     * Retourne l'id de l'utilisateur.
+     *
+     * @return L'id ou une chaîne vide
+     */
+    public int getUtilisateurId() {
+        return getPrefs().getInt(KEY_USER_ID, 0);
     }
 
     /**
