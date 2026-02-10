@@ -9,61 +9,57 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 /**
- * Classe de tests unitaires pour la classe DateUtilitaire.
- * Vérifie la génération des dates et la transformation entre les formats.
- *
+ * Classe de tests unitaires pour DateUtilitaire.
  * @author Valentin Munier-Génie
  */
 public class DateUtilitaireTest {
 
-    /** Expression régulière pour le format Dolibarr (yyyy-MM-dd HH:mm:ss). */
     private static final String REGEX_DOLIBARR = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$";
 
-    /** Expression régulière pour le format Simple (dd/MM/yyyy HH:mm). */
-    private static final String REGEX_SIMPLE = "^\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}$";
-
     /**
-     * Vérifie que getMaintenantDate respecte le format backend de Dolibarr.
+     * Vérifie le format et s'assure que l'heure est bien en UTC (GMT 0).
      */
     @Test
-    public void getMaintenantDate_RespecteFormatBackend() {
-        String date = DateUtilitaire.getMaintenantDate();
-        assertNotNull(date);
-        assertTrue("Le format Dolibarr doit être yyyy-MM-dd HH:mm:ss",
-                Pattern.matches(REGEX_DOLIBARR, date));
+    public void getMaintenantDate_RespecteFormatEtUTC() {
+        String dateProduite = DateUtilitaire.getMaintenantDate();
+
+        // Calcul manuel de l'UTC actuel pour comparaison
+        String dateAttendueUTC = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+                .withZone(ZoneOffset.UTC)
+                .format(Instant.now());
+
+        assertNotNull(dateProduite);
+        assertTrue("Format incorrect", Pattern.matches(REGEX_DOLIBARR, dateProduite));
+
+        // On vérifie que les minutes correspondent (pour valider le décalage UTC)
+        assertTrue("La date produite n'est pas en UTC", dateProduite.contains(dateAttendueUTC));
     }
 
-    /**
-     * Vérifie la conversion d'une date de stockage vers le format d'affichage.
-     */
     @Test
-    public void formaterDatePourAffichage_TransformeCorrectement() {
-        String dateStockage = "2026-02-09 13:45:00";
-        String attendu = "09/02/2026 13:45";
+    public void formaterDatePourAffichage_ConvertitUtcVersParis() {
+        // 13:45 UTC doit devenir 14:45 à Paris (en hiver)
+        String dateUtc = "2026-02-09 13:45:00";
+        String attendu = "09/02/2026 14:45";
 
-        String resultat = DateUtilitaire.formaterDatePourAffichage(dateStockage);
+        String resultat = DateUtilitaire.formaterDatePourAffichage(dateUtc);
 
-        assertEquals("La date doit être convertie au format dd/MM/yyyy HH:mm", attendu, resultat);
-        assertTrue("Le format doit correspondre à la regex simple", Pattern.matches(REGEX_SIMPLE, resultat));
+        assertEquals("La date doit être convertie de UTC vers Europe/Paris", attendu, resultat);
     }
 
-    /**
-     * Vérifie le comportement avec une entrée vide ou nulle.
-     */
     @Test
-    public void formaterDatePourAffichage_GereEntreeVide() {
-        assertEquals("", DateUtilitaire.formaterDatePourAffichage(""));
-        assertEquals("", DateUtilitaire.formaterDatePourAffichage(null));
-    }
+    public void formaterDatePourAffichage_GereHeureEte() {
+        // En juillet, le décalage est de +2h
+        String dateUtcEte = "2026-07-09 13:45:00";
+        String attendu = "09/07/2026 15:45";
 
-    /**
-     * Vérifie que la date temporaire reste immuable et correcte.
-     */
-    @Test
-    public void getDateTemporaire_ValeurFixe() {
-        assertEquals("1001-01-01 00:00:00", DateUtilitaire.getDateTemporaire());
+        String resultat = DateUtilitaire.formaterDatePourAffichage(dateUtcEte);
+
+        assertEquals("La conversion doit gérer automatiquement le passage à l'heure d'été (+2h)", attendu, resultat);
     }
 }

@@ -53,8 +53,8 @@ public class HeaderUiService {
      * @param zoneNom zone d'affichage du nom
      */
     public void appliquerNomUtilisateur(TextView zoneNom) {
-        if (zoneNom != null) { // TODO passer cette méthode dans l'objet utilisateur
-            String affichage = buildNomUtilisateur();
+        if (zoneNom != null) {
+            String affichage = fichierService.getNomPrenomUtilisateur();
 
             if (affichage.isEmpty()) {
                 zoneNom.setText(R.string.toolbar_utilisateur_defaut);
@@ -118,25 +118,6 @@ public class HeaderUiService {
         if (zone != null && resId != 0) {
             zone.setImageResource(resId);
         }
-    }
-
-    /**
-     * Construit le nom complet via FichierService.
-     *
-     * @return nom complet "Nom Prénom", ou vide si absent
-     */
-    public String buildNomUtilisateur() {
-        String prenom = fichierService.getPrenom();
-        String nom = fichierService.getNom();
-
-        boolean aDuContenu = (!prenom.isEmpty() || !nom.isEmpty());
-
-        String resultat = "";
-        if (aDuContenu) {
-            resultat = nom + " " + prenom;
-        }
-
-        return resultat;
     }
 
     /**

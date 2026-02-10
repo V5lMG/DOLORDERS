@@ -103,7 +103,7 @@ public class NotificationService {
         new AlertDialog.Builder(context)
                 .setTitle(titre)
                 .setMessage(message)
-                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setIcon(R.drawable.ic_attention)
                 .setPositiveButton("Compris", (d, i) -> d.dismiss())
                 .show();
     }
@@ -199,7 +199,7 @@ public class NotificationService {
     public void afficherPopUpGeneral(String titre, String message, boolean estUneErreur, Runnable actionAuClic) {
         fermerDialogueSiOuvert();
 
-        int icone = estUneErreur ? android.R.drawable.ic_dialog_alert : android.R.drawable.ic_dialog_info;
+        int icone = estUneErreur ? R.drawable.ic_attention : R.drawable.ic_info;
 
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle(titre)
@@ -219,5 +219,33 @@ public class NotificationService {
 
         dialog = builder.create();
         dialog.show();
+    }
+
+    /**
+     * Prépare une boîte de dialogue avec une ProgressBar pour le téléversement.
+     * Réutilise la logique de création de dialogue de la classe.
+     *
+     * @param total Nombre total de clients à envoyer.
+     * @return Un tableau contenant [AlertDialog, ProgressBar].
+     */
+    public Object[] afficherProgressTeleversement(int total) {
+        // Configuration de la barre de progression
+        ProgressBar progressBar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar.setMax(total);
+        progressBar.setPadding(60, 40, 60, 20);
+
+        // Construction du dialogue via Builder
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Téléversement Dolibarr")
+               .setMessage("Initialisation de l'envoi...")
+               .setView(progressBar)
+               .setCancelable(false);
+
+        dialog = builder.create();
+        dialog.show();
+
+        // Préparation du retour propre
+        Object[] composants = {dialog, progressBar};
+        return composants;
     }
 }

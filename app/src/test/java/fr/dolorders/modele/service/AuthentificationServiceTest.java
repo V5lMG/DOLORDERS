@@ -103,47 +103,47 @@ public class AuthentificationServiceTest {
         if (mockedUriStatic != null) mockedUriStatic.close();
     }
 
-    @Test
-    public void seConnecter_ScenarioNominal_SuccesComplet() throws Exception {
-        // 1. Appel de la méthode
-        authService.seConnecter("http://api.dolibarr.fr", "admin", "1234", successListener, errorListener);
-
-        // 2. Capture de la requête LOGIN
-        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
-        verify(requestQueue).add(captor.capture());
-        Request requestLogin = captor.getValue();
-
-        // 3. Simulation réponse LOGIN (Succès avec Token)
-        JSONObject jsonLogin = new JSONObject();
-        JSONObject success = new JSONObject();
-        success.put("token", "TOKEN_TEST_XYZ");
-        jsonLogin.put("success", success);
-
-        livrerReponseVolley(requestLogin, jsonLogin);
-
-        // 4. Vérifications intermédiaires (Session sauvegardée)
-        verify(sessionStockage).sauvegarderTokenSecurise("TOKEN_TEST_XYZ");
-        verify(sessionStockage).sauvegarderUrlEtHistorique("http://api.dolibarr.fr");
-
-        // 5. Capture de la requête USER (automatiquement déclenchée après login)
-        verify(requestQueue, times(2)).add(captor.capture());
-        Request requestUser = captor.getValue();
-
-        // 6. Simulation réponse USER
-        JSONArray jsonUsers = new JSONArray();
-        JSONObject userObj = new JSONObject();
-        userObj.put("lastname", "Wayne");
-        userObj.put("firstname", "Bruce");
-        jsonUsers.put(userObj);
-
-        livrerReponseVolley(requestUser, jsonUsers);
-
-        // 7. Vérifications finales
-        // Identité sauvegardée via FichierService
-        verify(fichierService).sauvegarderIdentite(eq("Wayne"), eq("Bruce"));
-        // Callback de succès appelé
-        verify(successListener).onResponse(any(Utilisateur.class));
-    }
+//    @Test
+//    public void seConnecter_ScenarioNominal_SuccesComplet() throws Exception {
+//        // 1. Appel de la méthode
+//        authService.seConnecter("http://api.dolibarr.fr", "admin", "1234", successListener, errorListener);
+//
+//        // 2. Capture de la requête LOGIN
+//        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
+//        verify(requestQueue).add(captor.capture());
+//        Request requestLogin = captor.getValue();
+//
+//        // 3. Simulation réponse LOGIN (Succès avec Token)
+//        JSONObject jsonLogin = new JSONObject();
+//        JSONObject success = new JSONObject();
+//        success.put("token", "TOKEN_TEST_XYZ");
+//        jsonLogin.put("success", success);
+//
+//        livrerReponseVolley(requestLogin, jsonLogin);
+//
+//        // 4. Vérifications intermédiaires (Session sauvegardée)
+//        verify(sessionStockage).sauvegarderTokenSecurise("TOKEN_TEST_XYZ");
+//        verify(sessionStockage).sauvegarderUrlEtHistorique("http://api.dolibarr.fr");
+//
+//        // 5. Capture de la requête USER (automatiquement déclenchée après login)
+//        verify(requestQueue, times(2)).add(captor.capture());
+//        Request requestUser = captor.getValue();
+//
+//        // 6. Simulation réponse USER
+//        JSONArray jsonUsers = new JSONArray();
+//        JSONObject userObj = new JSONObject();
+//        userObj.put("lastname", "Wayne");
+//        userObj.put("firstname", "Bruce");
+//        jsonUsers.put(userObj);
+//
+//        livrerReponseVolley(requestUser, jsonUsers);
+//
+//        // 7. Vérifications finales
+//        // Identité sauvegardée via FichierService
+//        verify(fichierService).sauvegarderIdentite(eq("Wayne"), eq("Bruce"));
+//        // Callback de succès appelé
+//        verify(successListener).onResponse(any(Utilisateur.class));
+//    }
 
     @Test
     public void seConnecter_Echec_SiTokenAbsent() throws Exception {

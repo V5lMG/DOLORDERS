@@ -164,7 +164,8 @@ def generate_clients():
 
         clients.append({
             "name": f"{name} – {city}",
-            "name_alias": f"{prenom} {nom}",
+            "name_alias": f"DATA_TEST-{prenom} {nom}",
+            "code_client": "auto",
             "client": 1,
             "fournisseur": 0,
             "prospect": 0,

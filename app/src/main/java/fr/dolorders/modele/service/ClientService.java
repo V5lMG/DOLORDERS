@@ -28,7 +28,6 @@ public class ClientService {
     private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     /** Codes de retour pour la gestion des erreurs. */
-    public static final String RETOUR_OK = "OK";
     public static final String RETOUR_ERREUR_TECHNIQUE = "ERREUR_TECHNIQUE";
     public static final String RETOUR_CLIENT_EXISTE = "CLIENT_EXISTE";
 
@@ -43,14 +42,18 @@ public class ClientService {
 
     /** Tableaux de constantes pour un retour propre et sans instanciation inutile. */
     private static final String[] AUCUNE_ERREUR = {};
-    private static final String[] ERR_TECHNIQUE = {RETOUR_ERREUR_TECHNIQUE};
-    private static final String[] ERR_EXISTE    = {RETOUR_CLIENT_EXISTE};
+    private static final String[] ERR_TECHNIQUE = {
+            RETOUR_ERREUR_TECHNIQUE
+    };
+    private static final String[] ERR_EXISTE = {
+            RETOUR_CLIENT_EXISTE
+    };
 
     /** Service de stockage. */
     private final ClientStockage clientStockage;
 
-    /** Service pour le nom de l'utilisateur. */
-    private final HeaderUiService headerService;
+    /** Service pour le nom, prénom et l'id de l'utilisateur. */
+    private final FichierService fichierService;
 
     /**
      * Constructeur du service.
@@ -59,7 +62,7 @@ public class ClientService {
      */
     public ClientService(Context context) {
         this.clientStockage = new ClientStockage(context, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
-        this.headerService = new HeaderUiService(context);
+        this.fichierService = new FichierService(context);
     }
 
     /**
@@ -69,7 +72,8 @@ public class ClientService {
      * @return un tableau de codes indiquant le résultat (vide si succès)
      */
     public String[] traiterEnregistrementClient(Client client) {
-        client.setFkUserSaisie(headerService.buildNomUtilisateur());
+        client.setCommercialName(fichierService.getNomPrenomUtilisateur());
+        client.setFkUserSaisie(fichierService.getUtilisateurId());
         preparerHorodatages(client);
 
         String[] erreurs = validerDonnees(client);
@@ -193,8 +197,6 @@ public class ClientService {
 
     /**
      * Vérifie si une chaîne de caractères est considérée comme vide.
-     * Une chaîne est jugée vide si elle est nulle ou si elle ne contient
-     * que des espaces blancs après suppression des extremités (trim).
      *
      * @param str La chaîne de caractères à tester.
      * @return Vrai si la chaîne est nulle ou vide, faux sinon.

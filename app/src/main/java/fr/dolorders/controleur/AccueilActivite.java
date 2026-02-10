@@ -4,13 +4,21 @@
  */
 package fr.dolorders.controleur;
 
+import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.List;
+
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.service.ClientService;
+import fr.dolorders.modele.service.ClientTeleversementService;
 import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
 import fr.dolorders.modele.service.TelechargementService;
@@ -37,6 +45,8 @@ public class AccueilActivite extends BaseActivite {
      * Service de surveillance réseau (mise à jour UI via callbacks).
      */
     private final ReseauService reseauService = new ReseauService();
+
+    private ClientService clientService;
 
     private TelechargementService telechargementService;
 
@@ -68,6 +78,7 @@ public class AccueilActivite extends BaseActivite {
         SessionStockage stockageSession = new SessionStockage(this);
         telechargementService = new TelechargementService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
+        clientService = new ClientService(this);
     }
 
     /**
@@ -164,23 +175,71 @@ public class AccueilActivite extends BaseActivite {
 
     /**
      * Clic sur le bouton "Envoyer les données".
-     * XML: android:onClick="onClickEnvoyerDonnees"
+     * Utilise la pop-up générale pour confirmation, puis lance le téléversement.
      */
     public void onClickEnvoyerDonnees(View v) {
-        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
+        // 1. Vérification Fail-fast
+        if (!reseauService.estConnecte()) {
+            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
+            return;
+        }
+
+        List<Client> aEnvoyer = clientService.recupererTousLesClientsLocaux();
+        if (aEnvoyer.isEmpty()) {
+            Toast.makeText(this, "Aucun client à téléverser.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 2. Utilisation de la méthode existante pour confirmation
+        notificationService.afficherPopUpGeneral(
+                "Confirmation d'envoi",
+                "Voulez-vous envoyer " + aEnvoyer.size() + " client(s) vers Dolibarr ?",
+                false, // Pas une erreur, juste une info
+                () -> {
+                    // --- CETTE ACTION S'EXÉCUTE SI L'UTILISATEUR CLIQUE SUR "OUI" ---
+
+                    // 3. Affichage de la progression
+                    Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
+                    AlertDialog progressDialog = (AlertDialog) ui[0];
+                    ProgressBar progressBar = (ProgressBar) ui[1];
+
+                    // 4. Lancement du service métier
+                    ClientTeleversementService teleService = new ClientTeleversementService(this);
+                    teleService.lancerSynchronisation(aEnvoyer, new ClientTeleversementService.OnSyncListener() {
+                        @Override
+                        public void onProgress(int actuel, int total) {
+                            runOnUiThread(() -> {
+                                progressBar.setProgress(actuel);
+                                progressDialog.setMessage("Envoi : " + actuel + " / " + total);
+                            });
+                        }
+
+                        @Override
+                        public void onTermine() {
+                            runOnUiThread(() -> {
+                                progressDialog.dismiss();
+                                Toast.makeText(AccueilActivite.this, "vTéléversement réussi !", Toast.LENGTH_LONG).show();
+                            });
+                        }
+
+                        @Override
+                        public void onErreur(String message) {
+                            runOnUiThread(() -> {
+                                progressDialog.dismiss();
+                                notificationService.afficherMessageErreur("Erreur synchronisation", message);
+                            });
+                        }
+                    });
+                }
+        );
     }
 
     /**
      * Action déclenchée par le clic sur le bouton "Recharger Données".
-     * <p>
      * Orchestre le flux de synchronisation :
-     * <ol>
-     * <li>Vérifie les pré-requis réseaux (Fail-fast).</li>
-     * <li>Verrouille l'interface pour empêcher les actions concurrentes.</li>
-     * <li>Délègue le traitement lourd au service asynchrone.</li>
-     * </ol>
-     * </p>
-     *
+     * Vérifie les pré-requis réseaux (Fail-fast).
+     * Verrouille l'interface pour empêcher les actions concurrentes.
+     * Délègue le traitement lourd au service asynchrone.
      * @param v La vue (bouton) à l'origine de l'événement.
      */
     public void onClickRechargerDonnees(View v) {

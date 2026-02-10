@@ -96,7 +96,11 @@ public class Client implements Serializable {
 
     /** Identifiant de l’utilisateur ayant saisi le client. */
     @SerializedName("fk_user_saisie")
-    private String fkUserSaisie;
+    private int fkUserSaisie;
+
+    /** Nom et prénom de l’utilisateur ayant saisi le client. */
+    @SerializedName("commercial_name")
+    private String commercialName;
 
     /**
      * Construit un client avec un identifiant unique et des champs initialisés.
@@ -114,7 +118,8 @@ public class Client implements Serializable {
         this.tmsModifiee = "";
         this.majEnCours = 0;
         this.majEffectue = 0;
-        this.fkUserSaisie = "";
+        this.fkUserSaisie = 0;
+        this.commercialName = "";
     }
 
     /**
@@ -230,8 +235,18 @@ public class Client implements Serializable {
      *
      * @param fkUserSaisie identifiant utilisateur
      */
-    public void setFkUserSaisie(String fkUserSaisie) {
+    public void setFkUserSaisie(int fkUserSaisie) {
         this.fkUserSaisie = fkUserSaisie;
+    }
+
+    /**
+     * Définit le nom et le prénom
+     * de l'utilisateur ayant saisi le client.
+     *
+     * @param commercialName nom et prénom de utilisateur
+     */
+    public void setCommercialName(String commercialName) {
+        this.commercialName = commercialName;
     }
 
     /**
@@ -329,8 +344,17 @@ public class Client implements Serializable {
      *
      * @return identifiant utilisateur
      */
-    public String getFkUserSaisie() {
+    public int getFkUserSaisie() {
         return fkUserSaisie;
+    }
+
+    /**
+     * Retourne le nom et prénom de l’utilisateur ayant saisi le client.
+     *
+     * @return nom et prénom de l'utilisateur
+     */
+    public String getCommercialName() {
+        return commercialName;
     }
 
     /**
