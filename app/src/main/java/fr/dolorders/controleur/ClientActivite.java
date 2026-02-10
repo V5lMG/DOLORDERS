@@ -4,6 +4,8 @@
  */
 package fr.dolorders.controleur;
 
+import static fr.dolorders.utilitaire.DateUtilitaire.formaterDatePourAffichage;
+
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -23,10 +25,6 @@ import java.util.List;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.service.ClientService;
-import fr.dolorders.modele.service.SyncService;
-import fr.dolorders.modele.stockage.ArticleStockage;
-import fr.dolorders.modele.stockage.ClientStockage;
-import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -35,12 +33,6 @@ import fr.dolorders.modele.stockage.SessionStockage;
  * @author Valentin Munier-Génie
  */
 public class ClientActivite extends BaseActivite {
-
-    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
-    private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
-
-    /** Nom du fichier contenant les clients importés (référence). */
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
     /** Vue de la liste. */
     private ListView listView;
@@ -66,7 +58,7 @@ public class ClientActivite extends BaseActivite {
     /** Champ affichant la ville du client. */
     private TextView txtVille;
 
-     /** Champ affichant la date de derniere modification. */
+    /** Champ affichant la date de derniere modification. */
     private TextView txtModif;
 
     /** Bouton declenchant l'edition du client. */
@@ -78,17 +70,8 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
-    /** Service metier pour la gestion des clients. */
-    private ClientStockage clientStockage;
-
-    /** Service metier pour la gestion des article */
-    private ArticleStockage articleStockage;
-
-    /** Service metier pour la gestion de la session */
-    private SessionStockage sessionStockage;
-
-    /** Service metier pour l'envoie des données'. */
-    private SyncService syncService;
+    /** Champ de recherche pour conserver la saisie. */
+    private EditText editRecherche;
 
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
@@ -106,14 +89,10 @@ public class ClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_clients_synchro, R.drawable.ic_client, true);
+        configurerEntete(R.string.menu_clients, R.drawable.ic_client, true);
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
-        clientStockage = new ClientStockage(this, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
-        articleStockage = new ArticleStockage(this);
-        sessionStockage = new SessionStockage(this);
-        syncService = new SyncService(this, clientStockage, articleStockage, sessionStockage);
 
         initialiserVues();
         configurerFiltrage();
@@ -160,6 +139,7 @@ public class ClientActivite extends BaseActivite {
         listView = findViewById(R.id.listview_clients);
         txtListeVide = findViewById(R.id.txt_liste_vide);
         layoutHeader = findViewById(R.id.layout_header_tableau);
+        editRecherche = findViewById(R.id.edit_recherche_nom);
     }
 
     /**
@@ -183,8 +163,7 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Gere le recyclage de la vue ou l'inflation du layout XML.
-     * Remplace l'operateur ternaire par une structure if pour plus de clarte.
-     * * @param convertView Vue potentiellement recyclable
+     * @param convertView Vue potentiellement recyclable
      * @param parent Parent pour l'inflation
      * @return La vue de la ligne prete a etre remplie
      */
@@ -213,7 +192,7 @@ public class ClientActivite extends BaseActivite {
             btnEdit   = vue.findViewById(R.id.btn_edit);
             btnDelete = vue.findViewById(R.id.btn_delete);
 
-            txtCrea.setText(client.getTmsSaisie());
+            txtCrea.setText(formaterDatePourAffichage(client.getTmsSaisie()));
             txtNom.setText(client.getNom());
             txtVille.setText(client.getVille());
 
@@ -234,7 +213,7 @@ public class ClientActivite extends BaseActivite {
         if (date == null || date.isEmpty()) {
             txt.setText("—");
         } else {
-            txt.setText(date);
+            txt.setText(formaterDatePourAffichage(date));
         }
     }
 
@@ -247,6 +226,13 @@ public class ClientActivite extends BaseActivite {
             this.listeClients = nouveauxClients;
             this.adapter.clear();
             this.adapter.addAll(listeClients);
+
+            // Réactiver le filtre
+            String recherche = editRecherche.getText().toString();
+            if (!recherche.isEmpty()) {
+                this.adapter.getFilter().filter(recherche);
+            }
+
             this.adapter.notifyDataSetChanged();
         }
         actualiserInterface();

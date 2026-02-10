@@ -213,21 +213,21 @@ public class AuthentificationService {
         String urlUsers = buildUsersUrl(baseUrl, login);
 
         JsonArrayRequest requeteUsers =
-                new JsonArrayRequest(
-                        Request.Method.GET,
-                        urlUsers,
-                        null,
-                        reponseArray ->
-                                traiterReponseUsers(
-                                        reponseArray,
-                                        successListener),
-                        errorListener) {
+            new JsonArrayRequest(
+                Request.Method.GET,
+                urlUsers,
+                null,
+                reponseArray ->
+                    traiterReponseUsers(
+                        reponseArray,
+                        successListener),
+                errorListener) {
 
-                    @Override
-                    public Map<String, String> getHeaders() {
-                        return apiService.buildDolibarrHeaders(token);
-                    }
-                };
+                @Override
+                public Map<String, String> getHeaders() {
+                    return apiService.buildDolibarrHeaders(token);
+                }
+            };
 
         requeteUsers.setShouldCache(false);
         getFileRequete().add(requeteUsers);

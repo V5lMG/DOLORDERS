@@ -187,4 +187,37 @@ public class NotificationService {
             dialog.dismiss();
         }
     }
+
+    /**
+     * Affiche une pop-up générique (Succès, Info ou Erreur).
+     *
+     * @param titre         Le titre de la fenêtre.
+     * @param message       Le corps du message.
+     * @param estUneErreur  Si true, affiche une icône rouge d'alerte. Si false, une icône d'info.
+     * @param actionAuClic  (Optionnel) Code à exécuter quand l'utilisateur clique sur "OK". Peut être null.
+     */
+    public void afficherPopUpGeneral(String titre, String message, boolean estUneErreur, Runnable actionAuClic) {
+        fermerDialogueSiOuvert();
+
+        int icone = estUneErreur ? android.R.drawable.ic_dialog_alert : android.R.drawable.ic_dialog_info;
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(titre)
+            .setMessage(message)
+            .setIcon(icone)
+            .setCancelable(true)
+            .setPositiveButton("OUI", (dialogInterface, i) -> {
+                dialogInterface.dismiss();
+                // Exécuter l'action si elle existe
+                if (actionAuClic != null) {
+                    actionAuClic.run();
+                }
+            })
+            .setNegativeButton("NON", (dialogInterface, i) -> {
+                dialogInterface.dismiss();
+            });
+
+        dialog = builder.create();
+        dialog.show();
+    }
 }

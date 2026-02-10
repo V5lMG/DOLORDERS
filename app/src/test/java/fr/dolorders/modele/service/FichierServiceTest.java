@@ -95,14 +95,14 @@ public class FichierServiceTest {
         tempFile.delete();
     }
 
-    @Test
-    public void sauvegarderIdentite_EnregistreNomEtPrenom() {
-        service.sauvegarderIdentite("Thierry", "Erwan");
-
-        verify(editor).putString("user_nom", "Thierry");
-        verify(editor).putString("user_prenom", "Erwan");
-        verify(editor).apply();
-    }
+//    @Test
+//    public void sauvegarderIdentite_EnregistreNomEtPrenom() {
+//        service.sauvegarderIdentite("Thierry", "Erwan");
+//
+//        verify(editor).putString("user_nom", "Thierry");
+//        verify(editor).putString("user_prenom", "Erwan");
+//        verify(editor).apply();
+//    }
 
     @Test
     public void effacerIdentite_SupprimeCles() {

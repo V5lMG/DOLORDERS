@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingBottom="15dp"
-        android:text="@string/sync_dialog_titre"
+        android:text="@string/tel_dialog_titre"
         android:textColor="@android:color/black"
         android:textSize="22sp"
         android:textStyle="bold" />
@@ -48,7 +48,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="@string/sync_dialog_loading_clients"
+                android:text="@string/tel_dialog_loading_clients"
                 android:textColor="@android:color/darker_gray"
                 android:textSize="16sp" />
 
@@ -93,7 +93,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="@string/sync_dialog_loading_articles"
+                android:text="@string/tel_dialog_loading_articles"
                 android:textColor="@android:color/darker_gray"
                 android:textSize="16sp" />
 
@@ -114,7 +114,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="25dp"
         android:backgroundTint="#24364C"
-        android:text="@string/sync_dialog_btn_terminer"
+        android:text="@string/tel_dialog_btn_terminer"
         android:textColor="@android:color/white"
         android:visibility="invisible" />
 

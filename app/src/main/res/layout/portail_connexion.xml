@@ -22,13 +22,13 @@
 
     <ImageView
         android:id="@+id/logoEntreprise"
-        android:layout_width="300dp"
-        android:layout_height="300dp"
-        android:layout_marginTop="32dp"
+        android:layout_width="@dimen/con_logo_taille_xl"
+        android:layout_height="@dimen/con_logo_taille_xl"
+        android:layout_marginTop="@dimen/con_logo_marge_haut"
         android:src="@drawable/ic_logo_dolorders"
         android:scaleType="fitCenter"
         android:contentDescription="@string/logo_dolibarr"
-        android:elevation="4dp"
+        android:elevation="@dimen/con_logo_elevation"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -49,17 +49,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="@dimen/con_carte_padding_interne">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/titre_connexion"
-                android:textSize="22sp"
+                android:textSize="@dimen/con_titre_taille"
                 android:textStyle="bold"
                 android:textColor="@color/primary_blue"
                 android:gravity="center"
-                android:layout_marginBottom="24dp"/>
+                android:layout_marginBottom="@dimen/con_titre_marge_bas"/>
 
             <TextView
                 android:id="@+id/txtErreurConnexion"
@@ -69,13 +69,13 @@
                 android:background="@color/rouge"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:padding="10dp"
+                android:padding="@dimen/con_erreur_padding"
                 android:gravity="center_vertical"
                 android:text="@string/erreur_identifiant_ou_mdp"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="@dimen/con_champ_marge_bas"
                 app:drawableStartCompat="@android:drawable/stat_notify_error"
                 app:drawableTint="@color/white"
-                android:drawablePadding="10dp"/>
+                android:drawablePadding="@dimen/con_erreur_padding"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Dol.InputOutlined"
@@ -83,8 +83,8 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/identifiant"
                 app:startIconDrawable="@android:drawable/ic_menu_myplaces"
-                android:layout_marginBottom="16dp"
-                android:layout_marginTop="1sp">
+                android:layout_marginBottom="@dimen/con_champ_marge_bas"
+                android:layout_marginTop="@dimen/con_champ_fix_alignement">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputIdentifiant"
@@ -103,7 +103,7 @@
                 android:hint="@string/motDePasse"
                 app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
                 app:endIconMode="password_toggle"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="@dimen/con_champ_marge_bas">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/inputPassword"
@@ -122,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/urlApi"
                 app:startIconDrawable="@android:drawable/ic_menu_compass"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="@dimen/tres_petite_marge">
 
                 <AutoCompleteTextView
                     android:id="@+id/autoCompleteApiUrl"
@@ -149,14 +149,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="@dimen/con_lien_aide_marge_haut"
                 android:text="@string/besoin_aide"
                 android:textColor="@color/gris_texte"
-                android:textSize="14sp"
+                android:textSize="@dimen/con_lien_aide_taille"
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?attr/selectableItemBackground"
-                android:padding="8dp"
+                android:padding="@dimen/con_lien_aide_padding"
                 android:onClick="onClickAide"/>
 
         </LinearLayout>
@@ -171,6 +171,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="@dimen/con_champ_marge_bas"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

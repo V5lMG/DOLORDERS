@@ -8,7 +8,9 @@ import static android.widget.Toast.LENGTH_SHORT;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -73,21 +75,27 @@ public class CreerClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.menu_clients, R.drawable.ic_croix_ajout, true);
+
         initialiserVues();
         initialiserServices();
         masquerBandeau();
+
+        int titreResId = R.string.menu_clients_ajout;
 
         if (getIntent().hasExtra("client_a_modifier")) {
             modeModification = true;
             clientEnCours = (Client) getIntent().getSerializableExtra("client_a_modifier");
             remplirFormulaire(clientEnCours);
 
-            android.widget.Button btnEnregistrer = findViewById(R.id.bouton_sauvegarder_client);
+            titreResId = R.string.menu_clients_modif;
+
+            Button btnEnregistrer = findViewById(R.id.bouton_sauvegarder_client);
             if (btnEnregistrer != null) {
                 btnEnregistrer.setText(R.string.creation_client_bouton_maj);
             }
         }
+
+        configurerEntete(titreResId, R.drawable.ic_croix_ajout, true);
     }
 
     private void remplirFormulaire(Client client) {
@@ -126,7 +134,7 @@ public class CreerClientActivite extends BaseActivite {
 
     /**
      * Action de sauvegarde déclenchée par le bouton de validation.
-     * Récupère les données, appelle le service et traite le code retour.
+     * Récupère les données, appelle le service et traite l'ensemble des codes retours.
      *
      * @param bouton vue déclenchant l’action (non utilisé)
      */
@@ -135,14 +143,16 @@ public class CreerClientActivite extends BaseActivite {
         effacerErreursChamps();
 
         Client client = construireClientDepuisFormulaire();
-        String codeRetour = clientService.traiterEnregistrementClient(client);
+        String[] codesRetour = clientService.traiterEnregistrementClient(client);
 
-        if (ClientService.RETOUR_OK.equals(codeRetour)) {
+        if (codesRetour.length == 0) {
             String message = modeModification ? "Client mis à jour" : "Client créé avec succès";
-            android.widget.Toast.makeText(this, message, LENGTH_SHORT).show();
+            Toast.makeText(this, message, LENGTH_SHORT).show();
             finish();
         } else {
-            traiterErreur(codeRetour);
+            for (String code : codesRetour) {
+                traiterErreur(code);
+            }
         }
     }
 

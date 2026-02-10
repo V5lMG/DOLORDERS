@@ -29,19 +29,22 @@
     <string name="acc_connexion_ko">Hors ligne</string>
 
     <!--====================== =========================== ======================-->
-    <!--====================== Synchronisation des données ======================-->
+    <!--====================== Téléchargement des données ======================-->
     <!--====================== =========================== ======================-->
-    <string name="sync_dialog_titre">Synchronisation</string>
-    <string name="sync_dialog_loading_clients">Récupération Clients…</string>
-    <string name="sync_dialog_loading_articles">Récupération Articles…</string>
-    <string name="sync_dialog_btn_terminer">TERMINER</string>
+    <string name="tel_dialog_titre_confirm">Confirmation</string>
+    <string name="tel_dialog_question">Voulez-vous lancer la récupération des données Dolibarr ?</string>
 
-    <string name="sync_msg_erreur_serveur">Serveur injoignable</string>
-    <string name="sync_msg_erreur_connexion">Connexion perdue</string>
-    <string name="sync_msg_erreur_internet_titre">Pas de connexion Internet</string>
-    <string name="sync_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
-    <string name="sync_msg_erreur_url">Erreur : Non connecté ou URL invalide</string>
-    <string name="sync_msg_erreur_ecriture">Erreur lors de l\'écriture des données.</string>
+    <string name="tel_dialog_titre">Synchronisation</string>
+    <string name="tel_dialog_loading_clients">Récupération Clients…</string>
+    <string name="tel_dialog_loading_articles">Récupération Articles…</string>
+    <string name="tel_dialog_btn_terminer">TERMINER</string>
+
+    <string name="tel_msg_erreur_serveur">Serveur injoignable</string>
+    <string name="tel_msg_erreur_connexion">Connexion perdue</string>
+    <string name="tel_msg_erreur_internet_titre">Pas de connexion Internet</string>
+    <string name="tel_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
+    <string name="tel_msg_erreur_url">Erreur : Non connecté ou URL invalide</string>
+    <string name="tel_msg_erreur_ecriture">Erreur lors de l\'écriture des données.</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== Page création client   ======================-->
@@ -73,6 +76,8 @@
     <string name="erreur_formulaire">Veuillez corriger les erreurs du formulaire</string>
     <string name="erreur_sauvegarde">Erreur lors de l’enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
+
+    <string name="client_txt_aucun_resultat">Aucun client trouvé pour cette recherche</string>
 
     <string name="info_placeholder">Information</string>
 
@@ -171,9 +176,10 @@
 
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_accueil">Accueil</string>
-    <string name="menu_clients">Clients</string>
-    <string name="menu_commandes">Commandes</string>
-    <string name="menu_clients_synchro">Clients non synchronisés</string>
+    <string name="menu_clients">Clients non synchronisés</string>
+    <string name="menu_commandes">Commandes non synchronisés</string>
+    <string name="menu_clients_ajout">Ajouter un Client</string>
+    <string name="menu_clients_modif">Modifier un Client</string>
 
     <string name="menu_section_synchro">Synchronisation</string>
     <string name="menu_section_raccourci">Raccourcis</string>
@@ -225,18 +231,15 @@
     <string name="queue_btn_synchroniser">Synchroniser les clients</string>
     <string name="tab_entete_nom_du_client">Nom du client</string>
     <string name="tab_entete_ville">Ville</string>
-    <string name="tab_entete_date_cr_ation">Date Création</string>
-    <string name="tab_entete_date_modification">Date Modification</string>
+    <string name="tab_entete_date_cr_ation">Date de Création</string>
+    <string name="tab_entete_date_modification">Date de Modification</string>
     <string name="desc_ic_logo_crayon_pour_modifier_le_client">Logo crayon pour modifier le client</string>
     <string name="descr_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
-    <string name="synchro_titre">Synchronisation</string>
 
     <string name="synchro_en_cours">Envoi des clients vers Dolibarr…</string>
     <string name="synchro_succes">Synchronisation terminée avec succès !</string>
     <string name="synchro_liste_vide">Aucun client à synchroniser.</string>
 
     <string name="synchro_etape">Synchronisation : %1$d / %2$d</string>
-
-
 
 </resources>
