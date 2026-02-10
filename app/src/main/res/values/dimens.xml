@@ -51,6 +51,23 @@
     <dimen name="moyenne_police">22sp</dimen>
     <dimen name="grande_police">26sp</dimen>
 
+    <dimen name="con_logo_taille_xl">300dp</dimen>
+    <dimen name="con_logo_marge_haut">32dp</dimen>
+    <dimen name="con_logo_elevation">4dp</dimen>
+
+    <dimen name="con_carte_padding_interne">24dp</dimen>
+    <dimen name="con_titre_taille">22sp</dimen>
+    <dimen name="con_titre_marge_bas">24dp</dimen>
+
+    <dimen name="con_erreur_padding">10dp</dimen>
+
+    <dimen name="con_champ_marge_bas">16dp</dimen>
+    <dimen name="con_champ_fix_alignement">1sp</dimen>
+
+    <dimen name="con_lien_aide_marge_haut">20dp</dimen>
+    <dimen name="con_lien_aide_taille">14sp</dimen>
+    <dimen name="con_lien_aide_padding">8dp</dimen>
+
 
     <!-- ========================================================= -->
     <!--  Création client                                          -->
