@@ -112,7 +112,7 @@
     <string name="liste_vide_client_base_vide">Aucun client n\'existe dans l\'application.\nVeuillez créer un client ou récupérer les données.</string>
 
     <!-- commande_choix_article -->
-    <string name="commande_choix_article_titre">Choix de l\'article</string>
+    <string name="commande_choix_article_titre">Choix de l\'article pour </string>
     <string name="commande_choix_article_instruction">Sélectionnez l\'article et saisissez la quantité à ajouter</string>
 
     <string name="commande_choix_article_filtre_libelle">Libellé</string>
@@ -124,6 +124,8 @@
 
     <string name="commande_choix_article_detail_ajout">Ajout article :</string>
     <string name="commande_choix_article_detail_qte">Quantité :</string>
+    <string name="commande_choix_article_detail_remise">Remise (%) :</string>
+    <string name="commande_choix_article_detail_prix">Quantité :</string>
     <string name="commande_choix_article_detail_prix_u">Prix unitaire :</string>
     <string name="commande_choix_article_detail_total">Prix total :</string>
 
@@ -149,7 +151,7 @@
 
     <string name="commande_resume_aucun_article_ajoute">Aucun article présent dans la commande.\nVeuillez en ajouter.</string>
 
-    <string name="commande_resume_nb_articles">Nombre d\'articles : %d</string>
+    <string name="commande_resume_nb_articles">Nombre total d\'articles : %d</string>
     <string name="commande_resume_total_commande">Total commande : %s</string>
 
     <string name="commande_resume_btn_ajouter_autre_article">Ajouter un autre article</string>

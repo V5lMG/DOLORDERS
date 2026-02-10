@@ -20,14 +20,23 @@ public class LigneCommande implements Serializable {
     @SerializedName("quantite")
     private int quantite;
 
+    @SerializedName("pourcentage_remise")
+    private int pourcentageRemise;
+
     /** Date et heure de l'ajout/modification de la ligne. */
     @SerializedName("tms_saisie")
     private String tmsSaisie;
 
-    public LigneCommande(Article article, int quantite) {
+    /** Statut de synchronisation avec Dolibarr de la ligne (0 = Non, 1 = Oui). */
+    @SerializedName("maj_effectue")
+    private int majEffectue;
+
+    public LigneCommande(Article article, int quantite, int pourcentageRemise) {
         this.article = article;
         this.quantite = quantite;
+        this.pourcentageRemise = pourcentageRemise;
         this.tmsSaisie = "";
+        this.majEffectue = 0;
     }
 
     public Article getArticle() {
@@ -40,11 +49,25 @@ public class LigneCommande implements Serializable {
         this.quantite = quantite;
     }
 
+    public int getPourcentageRemise() {
+        return pourcentageRemise;
+    }
+
+    public void setPourcentageRemise(int pourcentageRemise){
+        this.pourcentageRemise = pourcentageRemise;
+    }
     public String getTmsSaisie() {
         return tmsSaisie;
     }
     public void setTmsSaisie(String tmsSaisie) {
         this.tmsSaisie = tmsSaisie;
+    }
+
+    public int getMajEffectue() {
+        return majEffectue;
+    }
+    public void setMajEffectue(int majEffectue) {
+        this.majEffectue = majEffectue;
     }
 
     /**
@@ -71,6 +94,8 @@ public class LigneCommande implements Serializable {
      * @return Le montant total de la ligne.
      */
     public double getPrixTotalLigne() {
-        return getPrixUnitaire() * quantite;
+        double prixUnitaire = getPrixUnitaire();
+        double facteurRemise = 1.0 - (pourcentageRemise / 100.0);
+        return prixUnitaire * facteurRemise * quantite;
     }
 }

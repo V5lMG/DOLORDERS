@@ -56,17 +56,12 @@ public class Commande implements Serializable {
     @SerializedName("user_saisie")
     private String userSaisie;
 
-    /** Statut de synchronisation (0 = Non, 1 = Oui). */
-    @SerializedName("maj_effectue")
-    private int majEffectue;
-
     /**
      * Constructeur par défaut
      */
     public Commande() {
         this.idLocal = UUID.randomUUID().toString();
         this.lignes = new ArrayList<>();
-        this.majEffectue = 0;
         this.userSaisie = "";
     }
 
@@ -212,21 +207,5 @@ public class Commande implements Serializable {
      */
     public void setUserSaisie(String userSaisie) {
         this.userSaisie = userSaisie;
-    }
-
-    /**
-     * Vérifie si la mise à jour (envoi sur Dolibarr) a été faite.
-     * @return 1 si envoyé, 0 sinon.
-     */
-    public int getMajEffectue() {
-        return majEffectue;
-    }
-
-    /**
-     * Change le statut d'envoi de la commande.
-     * @param majEffectue 1 pour envoyé, 0 pour non envoyé.
-     */
-    public void setMajEffectue(int majEffectue) {
-        this.majEffectue = majEffectue;
     }
 }

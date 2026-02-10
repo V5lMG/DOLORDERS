@@ -43,6 +43,7 @@ public class ResumeCommandeActivite extends BaseActivite {
     // Clés pour récupérer les données de l'activité précédente
     public static final String EXTRA_ARTICLE_AJOUTE = "article_ajoute";
     public static final String EXTRA_QUANTITE_AJOUTEE = "quantite_ajoutee";
+    public static final String EXTRA_REMISE_AJOUTEE = "remise_ajoutee";
     public static final String EXTRA_TMS_SAISIE = "tms_saisie";
 
     // Modèles
@@ -102,8 +103,16 @@ public class ResumeCommandeActivite extends BaseActivite {
                 TextView txtSousTitre = convertView.findViewById(R.id.txt_sous_titre_ligne);
 
                 txtTitre.setText(String.format(Locale.FRANCE, "%dx %s", ligne.getQuantite(), art.getLabel()));
-                txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Prix total : %.2f€",
-                        ligne.getPrixUnitaire(), ligne.getPrixTotalLigne()));
+
+                if (ligne.getPourcentageRemise() > 0) {
+                    txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Remise : %d%% - Prix total : %.2f€",
+                            ligne.getPrixUnitaire(),
+                            ligne.getPourcentageRemise(), // int
+                            ligne.getPrixTotalLigne()));
+                } else {
+                    txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Prix total: %.2f€",
+                            ligne.getPrixUnitaire(), ligne.getPrixTotalLigne()));
+                }
 
                 ImageView btnEdit = convertView.findViewById(R.id.btn_modifier_ligne);
                 ImageView btnDelete = convertView.findViewById(R.id.btn_supprimer_ligne);
@@ -117,6 +126,7 @@ public class ResumeCommandeActivite extends BaseActivite {
                     intentEdit.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
                     intentEdit.putExtra("article_a_modifier", art);
                     intentEdit.putExtra("quantite_initiale", ligne.getQuantite());
+                    intentEdit.putExtra("remise_initiale", ligne.getPourcentageRemise());
 
                     // On signale que l'on est en mode modification afin de ne pas afficher la pop up "Article déjà saisi"
                     intentEdit.putExtra("est_modification", true);
@@ -140,24 +150,27 @@ public class ResumeCommandeActivite extends BaseActivite {
         if (intent.hasExtra(EXTRA_ARTICLE_AJOUTE)) {
             Article article = (Article) intent.getSerializableExtra(EXTRA_ARTICLE_AJOUTE);
             int quantite = intent.getIntExtra(EXTRA_QUANTITE_AJOUTEE, 1);
+            int remise = intent.getIntExtra(EXTRA_REMISE_AJOUTEE, 0);
 
             String tmsSaisie = intent.getStringExtra(EXTRA_TMS_SAISIE);
-            if (tmsSaisie == null) tmsSaisie = DateUtilitaire.getMaintenantDate();
+            if (tmsSaisie == null){
+                tmsSaisie = DateUtilitaire.getMaintenantDate();
+            }
 
             boolean estRetourModif = intent.getBooleanExtra("retour_modification", false);
 
             if (estRetourModif) {
-                resumeService.ajouterOuRemplacerLigne(article, quantite, tmsSaisie);
+                resumeService.ajouterOuRemplacerLigne(article, quantite, remise, tmsSaisie);
                 rafraichirInterface();
                 Toast.makeText(this, "Ligne modifiée", Toast.LENGTH_SHORT).show();
             }
             // Sinon, si l'article existe déjà -> on affiche la boite de dialogue
             else if (resumeService.estArticleDejaPresent(article)) {
-                afficherBoiteDialogueCumul(article, quantite,tmsSaisie);
+                afficherBoiteDialogueCumul(article, quantite, remise, tmsSaisie);
             }
             // Sinon (nouvel article) -> on ajoute direct
             else {
-                resumeService.ajouterOuRemplacerLigne(article, quantite,tmsSaisie);
+                resumeService.ajouterOuRemplacerLigne(article, quantite, remise, tmsSaisie);
                 rafraichirInterface();
             }
         }
@@ -196,17 +209,17 @@ public class ResumeCommandeActivite extends BaseActivite {
      * @param article l'article ajouté.
      * @param nouvelleQuantite la quantité saisie.
      */
-    private void afficherBoiteDialogueCumul(Article article, int nouvelleQuantite, String tmsSaisie) {
+    private void afficherBoiteDialogueCumul(Article article, int nouvelleQuantite, int nouvelleRemise, String tmsSaisie) {
         new AlertDialog.Builder(this)
                 .setTitle("Article déjà présent")
                 .setMessage("L'article \"" + article.getLabel() + "\" est déjà dans votre panier.\n\nVoulez-vous cumuler la quantité ou remplacer l'ancienne ?\n\n")
                 .setPositiveButton("Cumuler", (dialog, which) -> {
-                    resumeService.cumulerQuantite(article, nouvelleQuantite,tmsSaisie);
+                    resumeService.cumulerQuantite(article, nouvelleQuantite, nouvelleRemise, tmsSaisie);
                     rafraichirInterface();
                     Toast.makeText(this, "Quantités cumulées", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Remplacer", (dialog, which) -> {
-                    resumeService.ajouterOuRemplacerLigne(article, nouvelleQuantite,tmsSaisie);
+                    resumeService.ajouterOuRemplacerLigne(article, nouvelleQuantite, nouvelleRemise, tmsSaisie);
                     rafraichirInterface();
                     Toast.makeText(this, "Quantité remplacée", Toast.LENGTH_SHORT).show();
                 })

@@ -32,7 +32,7 @@ public class Article implements Serializable {
     private String label;
 
     /** Prix unitaire Hors Taxe. */
-    @SerializedName("price")
+    @SerializedName("prix")
     private String prixHT;
 
     /** Taux de TVA (nécessaire pour la future commande). */

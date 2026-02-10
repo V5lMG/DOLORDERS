@@ -72,9 +72,10 @@ public class ChoixArticleActivite extends BaseActivite {
                    btnSuivant;
 
     // Champs de la zone détail de l'article
-    private EditText inputQuantite;
-    private EditText inputPrixUnitaire;
-    private EditText inputPrixTotal;
+    private EditText inputQuantite,
+                     inputRemise,
+                     inputPrixUnitaire,
+                     inputPrixTotal;
 
     // Filtres
     private TextInputEditText inputRechercheArticle;
@@ -93,7 +94,6 @@ public class ChoixArticleActivite extends BaseActivite {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_choix_article_titre, R.drawable.ic_caddie, true);
 
-        // Initialisation du Service
         service = new ChoixArticleService(this);
 
         // Récupération du client transmis
@@ -126,6 +126,7 @@ public class ChoixArticleActivite extends BaseActivite {
         txtTitrePage = findViewById(R.id.txt_titre_page);
         bandeauErreur = findViewById(R.id.bandeau_erreur);
         emptyViewArticles = findViewById(R.id.aucun_article_trouve);
+        inputRemise = findViewById(R.id.input_remise);
 
         listView.setEmptyView(emptyViewArticles);
 
@@ -191,15 +192,36 @@ public class ChoixArticleActivite extends BaseActivite {
             public void afterTextChanged(Editable s) {}
         });
 
+        inputRemise.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                try {
+                    String val = s.toString();
+                    if(!val.isEmpty()) {
+                        int r = Integer.parseInt(val);
+                        if (r > 100) {
+                            inputRemise.setError("Max 100%");
+                        }
+                    }
+                } catch(Exception e) {}
+                cacherErreur();
+                calculerTotal();
+            }
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
         // Modification d'un article ajouté à une commande
         // L'article souhaitant être modifié doit être sélectionné par défaut lors du retour sur cette page
         if (intent.hasExtra("article_a_modifier")) {
             Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
             int qteInitiale = intent.getIntExtra("quantite_initiale", 1);
+            int remiseInitiale = intent.getIntExtra("remise_initiale", 0);
 
             btnAjouter.setText(R.string.commande_choix_article_btn_modifier);
 
-            // On cherche l'index de l'article
             int indexGlobal = service.trouverIndexArticle(articleAModifier.getId());
 
             if (indexGlobal != -1) {
@@ -210,11 +232,13 @@ public class ChoixArticleActivite extends BaseActivite {
                 selectedPosition = indexGlobal % 10;
 
                 inputQuantite.setText(String.valueOf(qteInitiale));
+                inputRemise.setText(String.valueOf(remiseInitiale));
+
                 double prixDouble = service.getPrixArticle(articleAModifier);
                 inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
 
                 // On lance le calcul total pour que tout soit cohérent visuellement
-                double total = service.calculerTotal(articleAModifier, String.valueOf(qteInitiale));
+                double total = service.calculerTotal(articleAModifier, String.valueOf(qteInitiale), String.valueOf(remiseInitiale));
                 inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
             }
         }
@@ -397,7 +421,7 @@ public class ChoixArticleActivite extends BaseActivite {
         if (selectedPosition == -1) return;
         try {
             Article article = adapter.getItem(selectedPosition);
-            double total = service.calculerTotal(article, inputQuantite.getText().toString());
+            double total = service.calculerTotal(article, inputQuantite.getText().toString(), inputRemise.getText().toString());
             inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
         } catch (Exception e) {
             inputPrixTotal.setText("0.00 €");
@@ -413,8 +437,8 @@ public class ChoixArticleActivite extends BaseActivite {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
-        String qteStr = inputQuantite.getText().toString();
 
+        String qteStr = inputQuantite.getText().toString();
         // Vérifier champ vide
         if (qteStr.isEmpty()) {
             afficherErreurGlobal(getString(R.string.erreur_quantite_vide));
@@ -422,10 +446,20 @@ public class ChoixArticleActivite extends BaseActivite {
         }
 
         int qte = qteStr.isEmpty() ? 1 : Integer.parseInt(qteStr);
-
         if (qte <= 0) {
             afficherErreurGlobal(getString(R.string.erreur_quantite_nulle));
             return;
+        }
+
+        String remiseStr = inputRemise.getText().toString();
+        int remise = 0;
+        if (!remiseStr.isEmpty()) {
+            try {
+                remise = Integer.parseInt(remiseStr);
+            } catch (NumberFormatException e) {
+                afficherErreurGlobal("Format de remise invalide");
+                return;
+            }
         }
 
         Article articleChoisi = adapter.getItem(selectedPosition);
@@ -434,6 +468,7 @@ public class ChoixArticleActivite extends BaseActivite {
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
         intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi);
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
+        intent.putExtra(ResumeCommandeActivite.EXTRA_REMISE_AJOUTEE, remise);
         intent.putExtra(ResumeCommandeActivite.EXTRA_TMS_SAISIE, DateUtilitaire.getMaintenantDate());
 
         if (getIntent().hasExtra("est_modification")) {

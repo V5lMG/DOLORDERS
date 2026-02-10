@@ -60,7 +60,6 @@ public class CommandeService {
         commande.setNomClient(client.getNom());
         commande.setTotalTTC(totalTTC);
         commande.setDateCommande(dateActuelle); // Date avec heure
-        commande.setMajEffectue(0);
         commande.setIdCommandeErp(null);
 
         // Gestion de l'utilisateur (Nom Prénom)

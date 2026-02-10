@@ -154,12 +154,22 @@ public class ChoixArticleService {
     /**
      * Calcule le prix total.
      */
-    public double calculerTotal(Article article, String quantiteStr) {
+    public double calculerTotal(Article article, String quantiteStr, String remiseStr) {
         if (article == null) return 0.0;
 
         try {
             int qte = quantiteStr.isEmpty() ? 0 : Integer.parseInt(quantiteStr);
-            return getPrixArticle(article) * qte;
+            double prixUnitaire = getPrixArticle(article);
+
+            int remisePercent = 0;
+            if (remiseStr != null && !remiseStr.isEmpty()) {
+                remisePercent = Integer.parseInt(remiseStr);
+            }
+
+            double facteur = 1.0 - (remisePercent / 100.0);
+
+            return prixUnitaire * qte * facteur;
+
         } catch (NumberFormatException e) {
             return 0.0;
         }
