@@ -4,8 +4,10 @@
  */
 package fr.dolorders.utilitaire;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -18,12 +20,11 @@ import java.time.format.DateTimeFormatter;
  */
 public final class DateUtilitaire {
 
-    /** Formatteur thread-safe pour le format Dolibarr (yyyy-MM-dd HH:mm:ss). */
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    /** Format standard Dolibarr / MySQL. */
+    private static final String PATTERN_BD = "yyyy-MM-dd HH:mm:ss";
 
-    /** Formatteur pour le format frontend (dd/MM/yyyy HH:mm). */
-    private static final DateTimeFormatter FORMATTER_SIMPLE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
+    /** Format simplifié pour l'affichage utilisateur. */
+    private static final String PATTERN_DISPLAY = "dd/MM/yyyy HH:mm";
     /**
      * Constructeur privé pour empêcher l'instanciation.
      */
@@ -31,38 +32,29 @@ public final class DateUtilitaire {
     }
 
     /**
-     * Retourne la date et l'heure actuelles formatées.
-     * Utilise ZonedDateTime pour récupérer l'heure local
-     * francaise et l'applique au formatteur défini.
+     * Retourne la date actuelle en UTC.
+     * Indispensable pour éviter le décalage de +1h sur les serveurs O2Switch/OVH.
      *
-     * @return date courante formatée pour le backend (ex: 2025-12-04 14:30:00)
+     * @return String ex: "2026-02-10 13:26:00" (Heure de Londres/UTC)
      */
     public static String getMaintenantDate() {
-        return ZonedDateTime.now(ZoneId.of("Europe/Paris"))
-                            .format(FORMATTER);
+        return DateTimeFormatter.ofPattern(PATTERN_BD)
+                                .withZone(ZoneOffset.UTC)
+                                .format(Instant.now());
     }
 
     /**
-     * Transforme une date du format stockage vers le format affichage.
-     *
-     * @param dateStockage la date au format yyyy-MM-dd HH:mm:ss
-     * @return date formatée pour le frontend (ex: 09/02/2026 10:56) ou la date brute si erreur
+     * Convertit une date brute UTC de la base vers le format lisible en heure de Paris.
      */
     public static String formaterDatePourAffichage(String dateStockage) {
-        if (dateStockage == null || dateStockage.isEmpty()) {
-            return "";
-        }
-        LocalDateTime date = LocalDateTime.parse(dateStockage, FORMATTER);
-        return date.format(FORMATTER_SIMPLE);
-    }
+        DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern(PATTERN_BD);
+        DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern(PATTERN_DISPLAY);
 
-    /**
-     * Retourne une date temporaire par défaut.
-     * Cette date est fixée au 01/01/1001 00:00:00.
-     *
-     * @return date temporaire formatée
-     */
-    public static String getDateTemporaire() {
-        return "1001-01-01 00:00:00";
+        LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, dbFormatter);
+        ZonedDateTime utcDateTime = localDateTime.atZone(ZoneOffset.UTC);
+
+        ZonedDateTime parisDateTime = utcDateTime.withZoneSameInstant(ZoneId.of("Europe/Paris"));
+
+        return parisDateTime.format(displayFormatter);
     }
 }

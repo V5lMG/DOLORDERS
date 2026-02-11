@@ -31,15 +31,11 @@ import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Service orchestreur pour la synchronisation des données avec Dolibarr.
- * <p>
  * Cette classe fait le pont entre :
- * <ul>
- * <li>L'API Distante (via Volley).</li>
- * <li>Le modèle de données local (Objets Java).</li>
- * <li>La persistance (Fichiers JSON locaux).</li>
- * </ul>
+ * L'API Distante (via Volley).
+ * Le modèle de données local (Objets Java).
+ * La persistance (Fichiers JSON locaux).
  * Elle gère le cycle de vie complet : Requête -> Parsing -> Sauvegarde.
- * </p>
  *
  * @author Erwan Thierry
  */
@@ -175,14 +171,10 @@ public class TelechargementService {
 
     /**
      * Convertit le tableau JSON brut de Dolibarr en une liste d'objets Client utilisables.
-     * <p>
      * Applique également des règles de validation :
-     * <ul>
-     * <li>Ignore les tiers sans nom.</li>
-     * <li>Force l'ID local pour correspondre à l'ID serveur.</li>
-     * <li>Ajoute les métadonnées de traçabilité (Date, Auteur).</li>
-     * </ul>
-     * </p>
+     * Ignore les tiers sans nom.
+     * Force l'ID local pour correspondre à l'ID serveur.
+     * Ajoute les métadonnées de traçabilité (Date, Auteur).
      *
      * @param jsonArray Le corps de la réponse HTTP.
      * @return Une liste propre d'objets Client.
@@ -201,18 +193,12 @@ public class TelechargementService {
 
             client.setId(obj.optString("id"));
 
-            // Mapping des champs standards
             client.setNom(nom);
             client.setAdresse(obj.optString("address", ""));
             client.setCodePostal(obj.optString("zip", ""));
             client.setVille(obj.optString("town", ""));
             client.setTelephone(obj.optString("phone", ""));
             client.setMail(obj.optString("email", ""));
-
-            // Enrichissement des métadonnées pour le suivi local
-            client.setMajEffectue(1); // Flag : Provient de l'import
-            client.setTmsRemontee(DateUtilitaire.getMaintenantDate());
-            client.setFkUserSaisie("DOLIBARR");
 
             liste.add(client);
         }
@@ -232,15 +218,14 @@ public class TelechargementService {
             String ref = obj.optString("ref", "").trim();
             String label = obj.optString("label", "").trim();
 
-            // On ignore les entrées corrompues qui n'ont ni ref ni label
             if (ref.isEmpty() && label.isEmpty()) continue;
 
             Article article = new Article();
             article.setId(obj.optString("id"));
             article.setRef(ref);
             article.setLabel(label);
-            article.setPrixHT(obj.optString("price", "0"));   // Mapping important
-            article.setTvaTx(obj.optString("tva_tx", "0"));  // Mapping important
+            article.setPrixHT(obj.optString("price", "0"));
+            article.setTvaTx(obj.optString("tva_tx", "0"));
 
             liste.add(article);
         }
@@ -261,8 +246,8 @@ public class TelechargementService {
         return Uri.parse(baseUrl)
             .buildUpon()
             .appendPath("thirdparties")
-            .appendQueryParameter("mode", "1") // Filtre Clients/Prospects
-            .appendQueryParameter("limit", "2222") // Limite raisonnable pour éviter les timeouts
+            .appendQueryParameter("mode", "1")
+            .appendQueryParameter("limit", "2500")
             .appendQueryParameter("sortfield", "t.nom")
             .appendQueryParameter("sortorder", "ASC")
             .build()
@@ -273,7 +258,7 @@ public class TelechargementService {
         return Uri.parse(baseUrl)
             .buildUpon()
             .appendPath("products")
-            .appendQueryParameter("limit", "1000") // Limite raisonnable pour éviter les timeouts
+            .appendQueryParameter("limit", "1000")
             .appendQueryParameter("sortfield", "t.ref")
             .appendQueryParameter("sortorder", "ASC")
             .build()
@@ -281,7 +266,6 @@ public class TelechargementService {
     }
 
     /**
-     * Singleton Lazy-loading pour la file d'attente Volley.
      * Évite de recréer une file à chaque appel.
      */
     private RequestQueue getFileRequete() {

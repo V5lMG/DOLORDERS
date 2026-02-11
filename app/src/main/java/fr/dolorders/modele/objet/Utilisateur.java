@@ -16,13 +16,14 @@ import java.io.Serializable;
  * Objet transférable entre activités.
  *
  * @author Erwan Thierry
+ * @author Valentin Munier-Génie
  */
 public class Utilisateur implements Serializable {
 
     /**
      * Identifiant unique utilisateur.
      */
-    private String id;
+    private int id;
 
     /**
      * Login de connexion.
@@ -61,7 +62,7 @@ public class Utilisateur implements Serializable {
      */
     public Utilisateur(JSONObject json) {
         try {
-            this.id     = json.optString("id", "0");
+            this.id     = json.optInt("id", 0);
             this.login  = json.optString("login", "");
             this.nom    = json.optString("lastname", "");
             this.prenom = json.optString("firstname", "");
@@ -77,7 +78,7 @@ public class Utilisateur implements Serializable {
      *
      * @return id utilisateur
      */
-    public String getId() {
+    public int getId() {
         return id;
     }
 

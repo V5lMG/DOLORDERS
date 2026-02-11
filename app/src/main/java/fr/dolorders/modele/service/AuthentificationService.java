@@ -285,7 +285,9 @@ public class AuthentificationService {
                 apiService.afficherToast(R.string.auth_utilisateur_non_trouve);
                 erreur = true;
             } else {
-                fichierService.sauvegarderIdentite(utilisateur.getNom(), utilisateur.getPrenom());
+                fichierService.sauvegarderIdentite(utilisateur.getNom(),
+                                                   utilisateur.getPrenom(),
+                                                   utilisateur.getId());
             }
 
         } catch (JSONException e) {

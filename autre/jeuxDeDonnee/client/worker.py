@@ -30,6 +30,7 @@ def create_client(client):
     payload = {
         "name": client["name"],
         "name_alias": client["name_alias"],
+        "code_client": "auto",
         "client": 1,
         "prospect": 0,
         "fournisseur": 0,

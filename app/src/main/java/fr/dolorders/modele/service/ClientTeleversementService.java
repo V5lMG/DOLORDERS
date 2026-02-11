@@ -2,13 +2,11 @@ package fr.dolorders.modele.service;
 
 import android.content.Context;
 import android.net.Uri;
-import android.util.Log;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
@@ -19,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 public class ClientTeleversementService {
 
@@ -57,24 +56,42 @@ public class ClientTeleversementService {
 
         Client client = liste.get(index);
 
+        // Étape 1 : Création du tiers (Dolibarr Core)
         envoyerRequeteThirdparty(client,
                 idDolibarr -> {
-                    envoyerRequeteDolOrders(client, idDolibarr,
-                            success -> {
-                                clientService.supprimerClient(client);
-                                listener.onProgress(index + 1, liste.size());
-                                traiterProchainClient(liste, index + 1, listener);
-                            },
-                            error -> listener.onErreur(apiService.messageLisibleVolley("Erreur Module", error))
-                    );
+                    // Si l'étape 1 réussit, on lance l'étape 2 avec l'ID
+                    executerEtape2(client, idDolibarr, true, liste, index, listener);
                 },
-                error -> listener.onErreur(apiService.messageLisibleVolley("Erreur Tiers", error))
+                error -> {
+                    // Si l'étape 1 échoue, on tente quand même l'étape 2 (ID 0)
+                    // mais le client NE SERA PAS supprimé à la fin.
+                    executerEtape2(client, 0, false, liste, index, listener);
+                }
         );
     }
 
     /**
-     * Étape 1 : Création du tiers (Utilisation de StringRequest pour l'ID brut).
+     * Exécute l'étape 2 et gère la suppression locale uniquement en cas de succès total.
      */
+    private void executerEtape2(Client client, int idDolibarr, boolean etape1Reussie, List<Client> liste, int index, OnSyncListener listener) {
+        envoyerRequeteDolOrders(client, idDolibarr, etape1Reussie,
+                success -> {
+                    // Suppression locale : STRICTEMENT si l'étape 1 (Tiers) ET l'étape 2 ont réussi
+                    if (etape1Reussie) {
+                        clientService.supprimerClient(client);
+                    }
+
+                    listener.onProgress(index + 1, liste.size());
+                    traiterProchainClient(liste, index + 1, listener);
+                },
+                error -> {
+                    // En cas d'erreur à l'étape 2, on arrête tout et on affiche un message clair
+                    String detail = apiService.messageLisibleVolley("Le module DolOrders", error);
+                    listener.onErreur("Erreur sur " + client.getNom() + " : " + detail);
+                }
+        );
+    }
+
     private void envoyerRequeteThirdparty(Client client,
                                           Response.Listener<Integer> successListener,
                                           Response.ErrorListener errorListener) {
@@ -82,100 +99,72 @@ public class ClientTeleversementService {
         String url = buildUrl(fichierService.getUrlCourante(), "thirdparties");
         JSONObject body = preparerJsonThirdparty(client);
 
-        // StringRequest car Dolibarr répond "4086" et non {"id": 4086}
         StringRequest requete = new StringRequest(
                 Request.Method.POST,
                 url,
                 response -> {
-                    Log.e("SYNC_RESPONSE_BRUTE", "Réponse reçue : " + response);
                     try {
-                        // Nettoyage de la chaîne (suppression des guillemets éventuels)
                         int id = Integer.parseInt(response.trim().replace("\"", ""));
                         successListener.onResponse(id);
                     } catch (Exception e) {
-                        Log.e("SYNC_DEBUG", "Erreur format ID : " + response);
-                        errorListener.onErrorResponse(new VolleyError("Format ID incorrect"));
+                        errorListener.onErrorResponse(new VolleyError("Réponse serveur invalide (ID tiers)"));
                     }
                 },
-                error -> {
-                    Log.e("SYNC_VOLLEY_ERROR", "Cause : " + error.toString());
-                    errorListener.onErrorResponse(error);
-                }) {
-
+                errorListener) {
             @Override
-            public byte[] getBody() {
-                return body.toString().getBytes();
-            }
-
+            public byte[] getBody() { return body.toString().getBytes(); }
             @Override
-            public String getBodyContentType() {
-                return "application/json; charset=utf-8";
-            }
-
+            public String getBodyContentType() { return "application/json; charset=utf-8"; }
             @Override
-            public Map<String, String> getHeaders() {
-                return apiService.buildDolibarrHeaders(fichierService.getToken());
-            }
+            public Map<String, String> getHeaders() { return apiService.buildDolibarrHeaders(fichierService.getToken()); }
         };
-
         requete.setShouldCache(false);
         getFileRequete().add(requete);
     }
 
-    /**
-     * Étape 2 : Création dans l'extension DolOrders.
-     */
-    private void envoyerRequeteDolOrders(Client client,
-                                         int idDolibarr,
+    private void envoyerRequeteDolOrders(Client client, int idDolibarr, boolean etape1Reussie,
                                          Response.Listener<JSONObject> successListener,
                                          Response.ErrorListener errorListener) {
 
         String url = buildUrl(fichierService.getUrlCourante(), "dolcustomersapi/dol_clients");
+        final String requestBody = preparerJsonDolOrders(client, idDolibarr, etape1Reussie).toString();
 
-        // Log du JSON pour vérification avant envoi
-        JSONObject body = preparerJsonDolOrders(client, idDolibarr);
-        Log.d("SYNC_STEP2", "JSON envoyé à DolOrders : " + body.toString());
-
-        JsonObjectRequest requete = new JsonObjectRequest(
+        StringRequest requete = new StringRequest(
                 Request.Method.POST,
                 url,
-                body,
                 response -> {
-                    Log.d("SYNC_STEP2", "Succès final pour : " + client.getNom());
-                    successListener.onResponse(response);
+                    try {
+                        successListener.onResponse(new JSONObject(response));
+                    } catch (JSONException e) {
+                        successListener.onResponse(new JSONObject());
+                    }
                 },
-                error -> {
-                    Log.e("SYNC_STEP2_ERROR", "Code 400 - Détails : " + apiService.messageLisibleVolley("Erreur API", error));
-                    errorListener.onErrorResponse(error);
-                }) {
-
+                errorListener) {
+            @Override
+            public byte[] getBody() { return requestBody.getBytes(java.nio.charset.StandardCharsets.UTF_8); }
+            @Override
+            public String getBodyContentType() { return "application/json; charset=utf-8"; }
             @Override
             public Map<String, String> getHeaders() {
                 Map<String, String> headers = apiService.buildDolibarrHeaders(fichierService.getToken());
-                // Important : On précise au serveur que l'on envoie du JSON
-                headers.put("Content-Type", "application/json; charset=utf-8");
+                headers.put("Accept", "application/json");
                 return headers;
             }
         };
-
         requete.setShouldCache(false);
         getFileRequete().add(requete);
     }
 
     private String buildUrl(String baseUrl, String path) {
         String cleanBase = apiService.nettoyerBaseUrl(baseUrl);
-        return Uri.parse(cleanBase)
-                .buildUpon()
-                .appendEncodedPath(path)
-                .build()
-                .toString();
+        return Uri.parse(cleanBase).buildUpon().appendEncodedPath(path).build().toString();
     }
 
     private JSONObject preparerJsonThirdparty(Client c) {
         JSONObject json = new JSONObject();
         try {
             json.put("name", c.getNom());
-            json.put("name_alias", c.getFkUserSaisie());
+            json.put("commercial_id", c.getFkUserSaisie());
             json.put("client", "1");
             json.put("code_client", "auto");
             json.put("address", c.getAdresse());
@@ -184,39 +173,27 @@ public class ClientTeleversementService {
             json.put("phone", c.getTelephone());
             json.put("email", c.getMail());
             json.put("country_code", "FR");
-        } catch (JSONException e) { Log.e("Sync", "JSON Error", e); }
+        } catch (JSONException ignored) {}
         return json;
     }
 
-    private JSONObject preparerJsonDolOrders(Client c, int idDolibarr) {
+    private JSONObject preparerJsonDolOrders(Client c, int idDolibarr, boolean etape1Reussie) {
         JSONObject json = new JSONObject();
         try {
-            // Types numériques obligatoires
             json.put("id_client", idDolibarr);
-            json.put("maj_effectue", 0);
-            json.put("status", 1); // Ajouté car présent dans le GET
-            json.put("ref", "auto"); // Ajouté car présent dans le GET
-
-            // Données textuelles
+            json.put("maj_effectue", etape1Reussie ? 1 : 0);
             json.put("nom_client", c.getNom());
             json.put("adresse", c.getAdresse());
             json.put("code_postal", c.getCodePostal());
             json.put("ville", c.getVille());
             json.put("tel", c.getTelephone());
             json.put("email", c.getMail());
-            json.put("fk_user_saisie", "1"); // Le GET montre "1" (String ou Int)
-
-            // CONVERSION DES DATES EN TIMESTAMPS (Secondes)
-            // On suppose que DateUtilitaire peut convertir votre String en long
-            String tsSaisie = c.getTmsSaisie();
-            String tsRemontee = String.valueOf(System.currentTimeMillis() / 1000); // Maintenant en secondes
-
-            json.put("tms_saisie", tsSaisie);
-            json.put("tms_remontee", tsRemontee);
-
-        } catch (JSONException e) {
-            Log.e("Sync", "JSON Error", e);
-        }
+            json.put("tms_saisie", c.getTmsSaisie());
+            json.put("tms_remontee", DateUtilitaire.getMaintenantDate());
+            json.put("fk_user_saisie", c.getCommercialName());
+            json.put("ref", "auto");
+            json.put("status", 1);
+        } catch (JSONException ignored) {}
         return json;
     }
 
