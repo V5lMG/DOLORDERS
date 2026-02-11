@@ -197,10 +197,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Vérifie si les conditions minimales sont réunies pour lancer un téléversement.
-     * Contrôle la disponibilité de la connexion réseau et la présence de données en local.
-     *
-     * @return true si le réseau est disponible et qu'il y a des clients à envoyer, false sinon.
+     * Valide les pré-requis (réseau et données) avant
+     * de lancer l'envoi vers le serveur.
+     * @return true si l'envoi peut être initié.
      */
     private boolean verifierPreRequisEnvoi() {
         boolean resultat = true;
@@ -217,10 +216,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Affiche une boîte de dialogue de confirmation avant de lancer l'envoi des données.
-     * Cette étape prévient l'utilisateur du volume de données qui va être synchronisé.
-     *
-     * @param aEnvoyer La liste des objets clients destinés au téléversement.
+     * Affiche une demande de confirmation avant de
+     * lancer le processus de téléversement.
+     * @param aEnvoyer Liste des clients à synchroniser.
      */
     private void confirmerEtLancerTeleversement(List<Client> aEnvoyer) {
         String message = "Voulez-vous envoyer " + aEnvoyer.size() + " client(s) vers Dolibarr ?";
@@ -231,11 +229,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Initialise et lance le service de téléversement asynchrone.
-     * Gère l'affichage de la barre de progression et les retours (succès/échec)
-     * sur le thread UI via des callbacks dédiés.
-     *
-     * @param aEnvoyer La liste des clients à synchroniser avec Dolibarr.
+     * Initialise la barre de progression et lance
+     * le service de synchronisation des clients.
+     * @param aEnvoyer Données à transmettre à Dolibarr.
      */
     private void executerProcessusTeleversement(List<Client> aEnvoyer) {
         Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
@@ -270,8 +266,8 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Affiche un message d'erreur standardisé lorsque l'utilisateur tente une action
-     * nécessitant une connexion internet alors que l'appareil est hors ligne.
+     * Affiche une alerte informant l'utilisateur
+     * qu'aucune connexion internet n'est détectée.
      */
     private void notifierAbsenceInternet() {
         notificationService.afficherMessageErreur(
@@ -281,11 +277,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Affiche la pop-up de confirmation pour le rechargement complet des données.
-     * En cas de validation, verrouille l'interface et lance la synchronisation descendante.
-     *
-     * @param bouton La vue (bouton) à désactiver pendant le
-     *               traitement pour éviter les clics multiples.
+     * Demande confirmation à l'utilisateur avant de
+     * vider et recharger les données locales.
+     * @param bouton Bouton à verrouiller durant l'action.
      */
     private void demanderConfirmationRechargement(View bouton) {
         notificationService.afficherPopUpGeneral(
@@ -297,10 +291,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Déclenche la synchronisation simultanée de tous les référentiels (Clients et Articles).
-     * Désactive le bouton d'action et initialise le gestionnaire de statut de synchronisation globale.
-     *
-     * @param bouton Le bouton ayant déclenché l'action, à réactiver une fois terminé.
+     * Verrouille l'UI et déclenche la récupération
+     * simultanée des clients et des articles.
+     * @param bouton Vue à réactiver en fin de processus.
      */
     private void lancerMultiSynchronisation(View bouton) {
         bouton.setEnabled(false);
@@ -312,8 +305,8 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Gère spécifiquement le flux de téléchargement des clients depuis Dolibarr.
-     * Met à jour l'interface de notification globale en fonction du résultat (succès ou erreur).
+     * Déclenche la synchronisation descendante des
+     * clients et met à jour l'interface de suivi.
      */
     private void synchroniserFluxClients() {
         telechargementService.synchroniserClients(
@@ -323,8 +316,8 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Gère spécifiquement le flux de téléchargement des articles depuis Dolibarr.
-     * Met à jour l'interface de notification globale en fonction du résultat (succès ou erreur).
+     * Déclenche la synchronisation descendante des
+     * articles et met à jour l'interface de suivi.
      */
     private void synchroniserFluxArticles() {
         telechargementService.synchroniserArticles(
@@ -334,10 +327,9 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Analyse l'état de l'appareil pour fournir un message d'erreur utilisateur pertinent.
-     * Permet de distinguer une panne serveur d'une déconnexion réseau imprévue pendant le flux.
-     *
-     * @return Une chaîne de caractères localisée décrivant la cause probable de l'échec.
+     * Produit un message d'erreur intelligible en
+     * fonction de l'état du réseau et du serveur.
+     * @return Le message d'erreur localisé.
      */
     private String genererMessageErreurClair() {
         String message = getString(R.string.tel_msg_erreur_serveur);
