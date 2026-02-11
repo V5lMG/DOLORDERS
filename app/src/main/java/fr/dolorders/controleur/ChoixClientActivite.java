@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -18,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.R;
@@ -36,7 +38,7 @@ public class ChoixClientActivite extends BaseActivite {
 
     private ListView listView;
     private ArrayAdapter<Client> adapter;
-    private int selectedPosition = -1; // Position de l'élément sélectionné (-1 = aucun)
+    private Client clientSelectionne;
 
     // Le Modèle
     private ChoixClientService service;
@@ -46,10 +48,15 @@ public class ChoixClientActivite extends BaseActivite {
     private String colonneTriActuelle = "NOM"; // Par défaut
     private boolean triAscendant = true;       // Par défaut
     private TextView headerNom,
-            headerAdresse,
-            headerVille,
-            emptyViewClients;
+                     headerAdresse,
+                     headerVille,
+                     emptyViewClients;
 
+    // Pagination
+    private int pageActuelle = 0;
+    private TextView txtPagination;
+    private Button btnPrecedent,
+                   btnSuivant;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_client;
@@ -66,6 +73,14 @@ public class ChoixClientActivite extends BaseActivite {
         emptyViewClients = findViewById(R.id.aucun_client);
         listView = findViewById(R.id.listview_clients);
 
+        // Pagination
+        txtPagination = findViewById(R.id.txt_pagination);
+        btnPrecedent = findViewById(R.id.btn_page_precedente);
+        btnSuivant = findViewById(R.id.btn_page_suivante);
+
+        clientsAffiches = new ArrayList<>();
+        clientSelectionne = null;
+
         listView.setEmptyView(emptyViewClients);
 
         // Initialisation du Service
@@ -80,7 +95,7 @@ public class ChoixClientActivite extends BaseActivite {
         String fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
         String fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
 
-        clientsAffiches = service.chargerClientsFiltres(fId, fNom, fAdresse, fCp, fVille, fTel);
+        service.chargerEtFiltrerClients(fId, fNom, fAdresse, fCp, fVille, fTel);
 
         if (service.estBaseClientsVide()) {
             emptyViewClients.setText(R.string.liste_vide_client_base_vide);
@@ -89,7 +104,7 @@ public class ChoixClientActivite extends BaseActivite {
         }
 
         // Tri par défaut
-        service.trierClients(clientsAffiches, "NOM", true);
+        service.trierClients("NOM", true);
         mettreAJourIconesTri();
 
         // Configuration de l'Adapter
@@ -119,8 +134,15 @@ public class ChoixClientActivite extends BaseActivite {
                     txtVille.setText(client.getVille());
                 }
 
+                boolean estSelectionne = false;
+                if (client != null && clientSelectionne != null) {
+                    if (client.getId().equals(clientSelectionne.getId())) {
+                        estSelectionne = true;
+                    }
+                }
+
                 // Gestion de la selection et de la couleur du bouton radio
-                if (position == selectedPosition) {
+                if (estSelectionne) {
                     radio.setChecked(true);
                     radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
                 } else {
@@ -135,18 +157,19 @@ public class ChoixClientActivite extends BaseActivite {
 
         listView.setAdapter(adapter);
 
-        if (clientsAffiches.isEmpty()) {
+        miseAJourPagination();
+
+        if (service.getNombreTotalPages() == 1 && clientsAffiches.isEmpty()) {
             Toast.makeText(this, "Aucun client ne correspond à votre recherche.", Toast.LENGTH_LONG).show();
         }
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            selectedPosition = position;
+            clientSelectionne = adapter.getItem(position);
             adapter.notifyDataSetChanged();
         });
     }
 
     // --- Méthodes liées aux clics XML ---
-
     public void trierParNom(View v) {
         appliquerTri("NOM");
     }
@@ -173,10 +196,10 @@ public class ChoixClientActivite extends BaseActivite {
         }
 
         // Appel au modèle
-        service.trierClients(clientsAffiches, colonneTriActuelle, triAscendant);
+        service.trierClients(colonneTriActuelle, triAscendant);
 
-        // Mise à jour visuelle
-        adapter.notifyDataSetChanged();
+        pageActuelle = 0;
+        miseAJourPagination();
         mettreAJourIconesTri();
     }
 
@@ -206,7 +229,46 @@ public class ChoixClientActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Gère l'affichage de la pagination :
+     * 1. Récupère les clients de la page courante.
+     * 2. Met à jour l'adapter.
+     * 3. Met à jour les boutons.
+     */
+    private void miseAJourPagination() {
+        List<Client> nouvellePage = service.getClientsPourPage(pageActuelle);
 
+        clientsAffiches.clear();
+        clientsAffiches.addAll(nouvellePage);
+
+        adapter.notifyDataSetChanged();
+
+        int totalPages = service.getNombreTotalPages();
+        txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
+
+        btnPrecedent.setEnabled(pageActuelle > 0);
+        btnPrecedent.setAlpha(pageActuelle > 0 ? 1.0f : 0.5f);
+
+        boolean aPageSuivante = (pageActuelle + 1) < totalPages;
+        btnSuivant.setEnabled(aPageSuivante);
+        btnSuivant.setAlpha(aPageSuivante ? 1.0f : 0.5f);
+    }
+
+    // --- Méthodes Pagination XML ---
+    public void pagePrecedente(View v) {
+        if (pageActuelle > 0) {
+            pageActuelle--;
+            miseAJourPagination();
+        }
+    }
+
+    public void pageSuivante(View v) {
+        int totalPages = service.getNombreTotalPages();
+        if (pageActuelle < totalPages - 1) {
+            pageActuelle++;
+            miseAJourPagination();
+        }
+    }
     /**
      * Retourne à l'écran de recherche.
      */
@@ -219,13 +281,12 @@ public class ChoixClientActivite extends BaseActivite {
      * Vérifie qu'un client a bien été coché.
      */
     public void validerClientSelectionne(View v) {
-        if (selectedPosition == -1) {
+        if (clientSelectionne == null) {
             Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
         } else {
-            Client clientChoisi = adapter.getItem(selectedPosition);
-
+            // On utilise directement l'objet stocké
             Intent intent = new Intent(this, ChoixArticleActivite.class);
-            intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientChoisi);
+            intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientSelectionne);
             startActivity(intent);
         }
     }

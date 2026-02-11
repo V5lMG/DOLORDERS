@@ -50,7 +50,7 @@ public class ChoixArticleActivite extends BaseActivite {
     // Liste et Pagination
     private ListView listView;
     private ArrayAdapter<Article> adapter;
-    private int selectedPosition = -1;
+    private Article articleSelectionne;
 
     // Le Modèle
     private ChoixArticleService service;
@@ -96,19 +96,12 @@ public class ChoixArticleActivite extends BaseActivite {
         configurerEntete(R.string.commande_choix_article_titre, R.drawable.ic_caddie, true);
 
         service = new ChoixArticleService(this);
+        articleSelectionne = null;
 
         // Récupération du client transmis
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
             clientCommande = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
-        }
-
-        // Cans 99% des cas 'clientCommande' ne sera pas null, on laisse cette vérification quand même ?
-        // TODO
-        if (clientCommande == null) {
-            Toast.makeText(this, "Erreur de chargement du client", Toast.LENGTH_SHORT).show();
-            finish();
-            return;
         }
 
         txtTitreEntete = findViewById(R.id.page_titre);
@@ -158,13 +151,20 @@ public class ChoixArticleActivite extends BaseActivite {
                     txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
                 }
 
+                boolean estSelectionne = false;
+                if (article != null && articleSelectionne != null) {
+                    if (article.getId().equals(articleSelectionne.getId())) {
+                        estSelectionne = true;
+                    }
+                }
+
                 // Gestion de la selection et de la couleur du radio
-                if (position == selectedPosition) {
+                if (estSelectionne) {
                     radio.setChecked(true);
-                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio))); // Vert
+                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
                 } else {
                     radio.setChecked(false);
-                    radio.setButtonTintList(ColorStateList.valueOf(Color.LTGRAY)); // Gris
+                    radio.setButtonTintList(ColorStateList.valueOf(Color.LTGRAY));
                 }
                 convertView.setBackgroundColor(getResources().getColor(R.color.background_screen));
                 return convertView;
@@ -176,13 +176,15 @@ public class ChoixArticleActivite extends BaseActivite {
 
         // Gestion du clic sur une ligne qui met à jour les lignes de prix
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            selectedPosition = position;
+            articleSelectionne = adapter.getItem(position);
             cacherErreur();
             adapter.notifyDataSetChanged();
-            Article selected = articlesAffiches.get(position);
-            double prixDouble = service.getPrixArticle(selected);
-            inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
-            calculerTotal();
+
+            if (articleSelectionne != null) {
+                double prixDouble = service.getPrixArticle(articleSelectionne);
+                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+                calculerTotal();
+            }
         });
 
         // Changement de quantité de l'article (Recalcul du total)
@@ -229,32 +231,23 @@ public class ChoixArticleActivite extends BaseActivite {
 
             btnAjouter.setText(R.string.commande_choix_article_btn_modifier);
 
+            articleSelectionne = articleAModifier;
+
+            inputQuantite.setText(String.valueOf(qteInitiale));
+            inputRemise.setText(String.valueOf(remiseInitiale));
+            double prixDouble = service.getPrixArticle(articleAModifier);
+            inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+            calculerTotal();
+
             int indexGlobal = service.trouverIndexArticle(articleAModifier.getId());
-
             if (indexGlobal != -1) {
-                // On calcule sur quelle page il est (Index / 9)
                 pageActuelle = indexGlobal / 10;
-
-                // On calcule sa position précise dans la page
-                selectedPosition = indexGlobal % 10;
-
-                inputQuantite.setText(String.valueOf(qteInitiale));
-                inputRemise.setText(String.valueOf(remiseInitiale));
-
-                double prixDouble = service.getPrixArticle(articleAModifier);
-                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
-
-                // On lance le calcul total pour que tout soit cohérent visuellement
-                double total = service.calculerTotal(articleAModifier, String.valueOf(qteInitiale), String.valueOf(remiseInitiale));
-                inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
             }
         }
 
         // Tri des articles
         service.trierArticles("LIBELLE", true);
         mettreAJourIconesTri();
-
-        // Afficher la première page
         miseAJourPagination();
     }
 
@@ -291,10 +284,7 @@ public class ChoixArticleActivite extends BaseActivite {
         }
 
         service.trierArticles(colonneTriActuelle, triAscendant);
-
-        // On revient à la page 1 pour voir le début du tri
         pageActuelle = 0;
-
         miseAJourPagination();
         mettreAJourIconesTri();
     }
@@ -335,10 +325,12 @@ public class ChoixArticleActivite extends BaseActivite {
         // Après avoir filtré, on réapplique le tri actuel
         service.trierArticles(colonneTriActuelle, triAscendant);
 
-        // On réinitialise l'affichage à la première page
-        pageActuelle = 0;
-        selectedPosition = -1;
+        articleSelectionne = null;
+        inputPrixUnitaire.setText("");
+        inputPrixTotal.setText("");
 
+
+        pageActuelle = 0;
         miseAJourMessageVide();
         miseAJourPagination();
 
@@ -380,15 +372,8 @@ public class ChoixArticleActivite extends BaseActivite {
     private void miseAJourPagination() {
         // Le Contrôleur demande au Modèle la liste pour la page courante
         List<Article> nouvellePage = service.getArticlesPourPage(pageActuelle);
-
         articlesAffiches.clear();
         articlesAffiches.addAll(nouvellePage);
-
-        // Si on a perdu la sélection, on vide les champs prix
-        if (selectedPosition == -1) {
-            inputPrixUnitaire.setText("");
-            inputPrixTotal.setText("");
-        }
 
         adapter.notifyDataSetChanged();
 
@@ -425,10 +410,11 @@ public class ChoixArticleActivite extends BaseActivite {
      * Calcule le prix total (Prix Unitaire * Quantité) et met à jour le champ.
      */
     private void calculerTotal() {
-        if (selectedPosition == -1) return;
+        if (articleSelectionne == null){
+            return;
+        }
         try {
-            Article article = adapter.getItem(selectedPosition);
-            double total = service.calculerTotal(article, inputQuantite.getText().toString(), inputRemise.getText().toString());
+            double total = service.calculerTotal(articleSelectionne, inputQuantite.getText().toString(), inputRemise.getText().toString());
             inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
         } catch (Exception e) {
             inputPrixTotal.setText("0.00 €");
@@ -440,7 +426,7 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     public void ajouterArticleAuPanier(View v) {
-        if (selectedPosition == -1) {
+        if (articleSelectionne == null) {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -469,11 +455,9 @@ public class ChoixArticleActivite extends BaseActivite {
             }
         }
 
-        Article articleChoisi = adapter.getItem(selectedPosition);
-
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
-        intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleChoisi);
+        intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleSelectionne);
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
         intent.putExtra(ResumeCommandeActivite.EXTRA_REMISE_AJOUTEE, remise);
         intent.putExtra(ResumeCommandeActivite.EXTRA_TMS_SAISIE, DateUtilitaire.getMaintenantDate());

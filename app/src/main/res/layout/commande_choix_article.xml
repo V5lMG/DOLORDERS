@@ -6,19 +6,6 @@
     android:padding="15dp">
 
     <TextView
-        android:id="@+id/txt_titre_page"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/commande_choix_article_instruction"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:gravity="center_horizontal"
-        android:textColor="@color/noir"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <TextView
         android:id="@+id/bandeau_erreur"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -35,7 +22,6 @@
         android:id="@+id/zone_filtres"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         app:layout_constraintTop_toBottomOf="@id/bandeau_erreur"
@@ -180,14 +166,12 @@
 
     <LinearLayout
         android:id="@+id/layout_pagination"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="end|center_vertical"
         android:padding="5dp"
         app:layout_constraintTop_toBottomOf="@id/listview_articles"
         app:layout_constraintBottom_toTopOf="@id/zone_details_prix"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <Button

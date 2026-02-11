@@ -30,6 +30,9 @@ public class ChoixClientService {
 
     private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
 
+    private final int CLIENTS_PAR_PAGE = 7;
+    private List<Client> clientsFiltres;
+
     private final Gson gson;
     private final FichierService fichierService;
 
@@ -38,25 +41,51 @@ public class ChoixClientService {
     public ChoixClientService(Context context) {
         this.gson = new Gson();
         this.fichierService = new FichierService(context);
+        this.clientsFiltres = new ArrayList<>();
     }
 
     /**
      * Lit les fichiers JSON, convertit en objets Client et applique les filtres.
      */
-    public List<Client> chargerClientsFiltres(String fId, String fNom, String fAdresse,
-                                              String fCp, String fVille, String fTel) {
-        List<Client> resultats = new ArrayList<>();
+    public void chargerEtFiltrerClients(String fId, String fNom, String fAdresse,
+                                        String fCp, String fVille, String fTel) {
+        clientsFiltres.clear();
         baseClientsVide = true;
 
         FiltreRechercheClient filtres = new FiltreRechercheClient(fId, fNom, fAdresse, fCp, fVille, fTel);
 
         // Traitement du fichier contenant les clients non synchro
-        traiterFichier(NOM_FICHIER_CLIENTS_LOCAL, resultats, filtres);
+        traiterFichier(NOM_FICHIER_CLIENTS_LOCAL, clientsFiltres, filtres);
 
         // Traitement du fichier contenant les clients importes depuis Dolibarr
-        traiterFichier(NOM_FICHIER_CLIENTS_IMPORTE, resultats, filtres);
+        traiterFichier(NOM_FICHIER_CLIENTS_IMPORTE, clientsFiltres, filtres);
+    }
 
-        return resultats;
+    /**
+     * Retourne la sous-liste de clients pour une page donnée.
+     * (Basé sur la liste clientsFiltres).
+     */
+    public List<Client> getClientsPourPage(int page) {
+        List<Client> pageClients = new ArrayList<>();
+        int debut = page * CLIENTS_PAR_PAGE;
+        int fin = Math.min(debut + CLIENTS_PAR_PAGE, clientsFiltres.size());
+
+        if (debut < clientsFiltres.size()) {
+            for (int i = debut; i < fin; i++) {
+                pageClients.add(clientsFiltres.get(i));
+            }
+        }
+        return pageClients;
+    }
+
+    /**
+     * Calcule le nombre total de pages.
+     */
+    public int getNombreTotalPages() {
+        if (clientsFiltres.isEmpty()){
+            return 1;
+        }
+        return (int) Math.ceil((double) clientsFiltres.size() / CLIENTS_PAR_PAGE);
     }
 
     /**
@@ -99,11 +128,10 @@ public class ChoixClientService {
 
     /**
      * Trie une liste de clients selon un critère donné.
-     * @param liste La liste à trier.
      * @param critere "NOM", "ADRESSE" ou "VILLE".
      * @param ascendant true pour A-Z, false pour Z-A.
      */
-    public void trierClients(List<Client> liste, String critere, boolean ascendant) {
+    public void trierClients(String critere, boolean ascendant) {
         Comparator<Client> comparator = null;
 
         switch (critere) {
@@ -122,7 +150,7 @@ public class ChoixClientService {
             if (!ascendant) {
                 comparator = Collections.reverseOrder(comparator);
             }
-            Collections.sort(liste, comparator);
+            Collections.sort(clientsFiltres, comparator);
         }
     }
 
