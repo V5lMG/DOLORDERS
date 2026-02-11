@@ -62,19 +62,24 @@ public class MenuNavigationService {
 
         if (itemId == R.id.accueil) {
             targetActivity = AccueilActivite.class;
+            pageName = "Accueil";
         }
         else if (itemId == R.id.nav_clients) {
             targetActivity = ClientActivite.class;
+            pageName = "Affichage des clients";
         }
         else if (itemId == R.id.nav_commandes) {
             targetActivity = CommandeActivite.class;
+            pageName = "Affichage des commandes non envoyées";
         }
 
         else if (itemId == R.id.nav_creer_client) {
             targetActivity = CreerClientActivite.class;
+            pageName = "Création d'un client";
         }
         else if (itemId == R.id.nav_creer_commande) {
             messageToast = "Incoming Soon";
+            pageName = "Création d'une commande";
         }
 
         else if (itemId == R.id.nav_envoi_donnees || itemId == R.id.nav_synchro_donnees) {

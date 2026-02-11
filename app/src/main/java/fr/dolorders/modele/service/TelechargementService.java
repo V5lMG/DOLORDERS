@@ -258,7 +258,7 @@ public class TelechargementService {
         return Uri.parse(baseUrl)
             .buildUpon()
             .appendPath("products")
-            .appendQueryParameter("limit", "1000")
+            .appendQueryParameter("limit", "2500")
             .appendQueryParameter("sortfield", "t.ref")
             .appendQueryParameter("sortorder", "ASC")
             .build()

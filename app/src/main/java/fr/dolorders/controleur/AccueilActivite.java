@@ -174,122 +174,178 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Clic sur le bouton "Envoyer les données".
-     * Utilise la pop-up générale pour confirmation, puis lance le téléversement.
+     * Gère le clic sur "Envoyer les données".
      */
     public void onClickEnvoyerDonnees(View v) {
-        // 1. Vérification Fail-fast
+        boolean estPret = verifierPreRequisEnvoi();
+
+        if (estPret) {
+            List<Client> clients = clientService.recupererTousLesClientsLocaux();
+            confirmerEtLancerTeleversement(clients);
+        }
+    }
+
+    /**
+     * Gère le clic sur "Recharger Données".
+     */
+    public void onClickRechargerDonnees(View v) {
+        if (!reseauService.estConnecte()) {
+            notifierAbsenceInternet();
+        } else {
+            demanderConfirmationRechargement(v);
+        }
+    }
+
+    /**
+     * Vérifie si les conditions minimales sont réunies pour lancer un téléversement.
+     * Contrôle la disponibilité de la connexion réseau et la présence de données en local.
+     *
+     * @return true si le réseau est disponible et qu'il y a des clients à envoyer, false sinon.
+     */
+    private boolean verifierPreRequisEnvoi() {
+        boolean resultat = true;
+
         if (!reseauService.estConnecte()) {
             notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
-            return;
-        }
-
-        List<Client> aEnvoyer = clientService.recupererTousLesClientsLocaux();
-        if (aEnvoyer.isEmpty()) {
+            resultat = false;
+        } else if (clientService.recupererTousLesClientsLocaux().isEmpty()) {
             Toast.makeText(this, "Aucun client à téléverser.", Toast.LENGTH_SHORT).show();
-            return;
+            resultat = false;
         }
 
-        // 2. Utilisation de la méthode existante pour confirmation
-        notificationService.afficherPopUpGeneral(
-                "Confirmation d'envoi",
-                "Voulez-vous envoyer " + aEnvoyer.size() + " client(s) vers Dolibarr ?",
-                false, // Pas une erreur, juste une info
-                () -> {
-                    // --- CETTE ACTION S'EXÉCUTE SI L'UTILISATEUR CLIQUE SUR "OUI" ---
+        return resultat;
+    }
 
-                    // 3. Affichage de la progression
-                    Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
-                    AlertDialog progressDialog = (AlertDialog) ui[0];
-                    ProgressBar progressBar = (ProgressBar) ui[1];
+    /**
+     * Affiche une boîte de dialogue de confirmation avant de lancer l'envoi des données.
+     * Cette étape prévient l'utilisateur du volume de données qui va être synchronisé.
+     *
+     * @param aEnvoyer La liste des objets clients destinés au téléversement.
+     */
+    private void confirmerEtLancerTeleversement(List<Client> aEnvoyer) {
+        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " client(s) vers Dolibarr ?";
 
-                    // 4. Lancement du service métier
-                    ClientTeleversementService teleService = new ClientTeleversementService(this);
-                    teleService.lancerSynchronisation(aEnvoyer, new ClientTeleversementService.OnSyncListener() {
-                        @Override
-                        public void onProgress(int actuel, int total) {
-                            runOnUiThread(() -> {
-                                progressBar.setProgress(actuel);
-                                progressDialog.setMessage("Envoi : " + actuel + " / " + total);
-                            });
-                        }
+        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
+            executerProcessusTeleversement(aEnvoyer);
+        });
+    }
 
-                        @Override
-                        public void onTermine() {
-                            runOnUiThread(() -> {
-                                progressDialog.dismiss();
-                                Toast.makeText(AccueilActivite.this, "vTéléversement réussi !", Toast.LENGTH_LONG).show();
-                            });
-                        }
+    /**
+     * Initialise et lance le service de téléversement asynchrone.
+     * Gère l'affichage de la barre de progression et les retours (succès/échec)
+     * sur le thread UI via des callbacks dédiés.
+     *
+     * @param aEnvoyer La liste des clients à synchroniser avec Dolibarr.
+     */
+    private void executerProcessusTeleversement(List<Client> aEnvoyer) {
+        Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
+        AlertDialog progressDialog = (AlertDialog) ui[0];
+        ProgressBar progressBar = (ProgressBar) ui[1];
 
-                        @Override
-                        public void onErreur(String message) {
-                            runOnUiThread(() -> {
-                                progressDialog.dismiss();
-                                notificationService.afficherMessageErreur("Erreur synchronisation", message);
-                            });
-                        }
-                    });
-                }
+        new ClientTeleversementService(this).lancerSynchronisation(aEnvoyer, new ClientTeleversementService.OnSyncListener() {
+            @Override
+            public void onProgress(int actuel, int total) {
+                runOnUiThread(() -> {
+                    progressBar.setProgress(actuel);
+                    progressDialog.setMessage("Envoi : " + actuel + " / " + total);
+                });
+            }
+
+            @Override
+            public void onTermine() {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Toast.makeText(AccueilActivite.this, "Téléversement réussi !", Toast.LENGTH_LONG).show();
+                });
+            }
+
+            @Override
+            public void onErreur(String message) {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    notificationService.afficherMessageErreur("Erreur synchronisation", message);
+                });
+            }
+        });
+    }
+
+    /**
+     * Affiche un message d'erreur standardisé lorsque l'utilisateur tente une action
+     * nécessitant une connexion internet alors que l'appareil est hors ligne.
+     */
+    private void notifierAbsenceInternet() {
+        notificationService.afficherMessageErreur(
+                getString(R.string.tel_msg_erreur_internet_titre),
+                getString(R.string.tel_msg_erreur_internet)
         );
     }
 
     /**
-     * Action déclenchée par le clic sur le bouton "Recharger Données".
-     * Orchestre le flux de synchronisation :
-     * Vérifie les pré-requis réseaux (Fail-fast).
-     * Verrouille l'interface pour empêcher les actions concurrentes.
-     * Délègue le traitement lourd au service asynchrone.
-     * @param v La vue (bouton) à l'origine de l'événement.
+     * Affiche la pop-up de confirmation pour le rechargement complet des données.
+     * En cas de validation, verrouille l'interface et lance la synchronisation descendante.
+     *
+     * @param bouton La vue (bouton) à désactiver pendant le
+     *               traitement pour éviter les clics multiples.
      */
-    public void onClickRechargerDonnees(View v) {
+    private void demanderConfirmationRechargement(View bouton) {
+        notificationService.afficherPopUpGeneral(
+                getString(R.string.tel_dialog_titre_confirm),
+                getString(R.string.tel_dialog_question),
+                false,
+                () -> lancerMultiSynchronisation(bouton)
+        );
+    }
+
+    /**
+     * Déclenche la synchronisation simultanée de tous les référentiels (Clients et Articles).
+     * Désactive le bouton d'action et initialise le gestionnaire de statut de synchronisation globale.
+     *
+     * @param bouton Le bouton ayant déclenché l'action, à réactiver une fois terminé.
+     */
+    private void lancerMultiSynchronisation(View bouton) {
+        bouton.setEnabled(false);
+
+        notificationService.demarrerMultiSynchronisation(() -> bouton.setEnabled(true));
+
+        synchroniserFluxClients();
+        synchroniserFluxArticles();
+    }
+
+    /**
+     * Gère spécifiquement le flux de téléchargement des clients depuis Dolibarr.
+     * Met à jour l'interface de notification globale en fonction du résultat (succès ou erreur).
+     */
+    private void synchroniserFluxClients() {
+        telechargementService.synchroniserClients(
+                msg -> notificationService.setClientsTermine(true, msg),
+                err -> notificationService.setClientsTermine(false, genererMessageErreurClair())
+        );
+    }
+
+    /**
+     * Gère spécifiquement le flux de téléchargement des articles depuis Dolibarr.
+     * Met à jour l'interface de notification globale en fonction du résultat (succès ou erreur).
+     */
+    private void synchroniserFluxArticles() {
+        telechargementService.synchroniserArticles(
+                msg -> notificationService.setArticlesTermine(true, msg),
+                err -> notificationService.setArticlesTermine(false, genererMessageErreurClair())
+        );
+    }
+
+    /**
+     * Analyse l'état de l'appareil pour fournir un message d'erreur utilisateur pertinent.
+     * Permet de distinguer une panne serveur d'une déconnexion réseau imprévue pendant le flux.
+     *
+     * @return Une chaîne de caractères localisée décrivant la cause probable de l'échec.
+     */
+    private String genererMessageErreurClair() {
+        String message = getString(R.string.tel_msg_erreur_serveur);
 
         if (!reseauService.estConnecte()) {
-            notificationService.afficherMessageErreur(
-                    getString(R.string.tel_msg_erreur_internet_titre),
-                    getString(R.string.tel_msg_erreur_internet)
-            );
-            return;
+            message = getString(R.string.tel_msg_erreur_connexion);
         }
 
-        notificationService.afficherPopUpGeneral(
-            getString(R.string.tel_dialog_titre_confirm),
-            getString(R.string.tel_dialog_question),
-            false,
-            () -> { // Exécuté seulement après clic sur OUI
-
-                v.setEnabled(false);
-
-                notificationService.demarrerMultiSynchronisation(() -> {
-                    v.setEnabled(true);
-                });
-
-                // Lancement Sync Clients
-                telechargementService.synchroniserClients(
-                    msgSucces -> {
-                        notificationService.setClientsTermine(true, msgSucces);
-                    },
-                    msgErreur -> {
-                        String messageClair = !reseauService.estConnecte()
-                                ? getString(R.string.tel_msg_erreur_connexion)
-                                : getString(R.string.tel_msg_erreur_serveur);
-                        notificationService.setClientsTermine(false, messageClair);
-                    }
-                );
-
-                // Lancement Sync Articles
-                telechargementService.synchroniserArticles(
-                    msgSucces -> {
-                        notificationService.setArticlesTermine(true, msgSucces);
-                    },
-                    msgErreur -> {
-                        String messageClair = !reseauService.estConnecte()
-                                ? getString(R.string.tel_msg_erreur_connexion)
-                                : getString(R.string.tel_msg_erreur_serveur);
-                        notificationService.setArticlesTermine(false, messageClair);
-                    }
-                );
-            }
-        );
+        return message;
     }
 }
