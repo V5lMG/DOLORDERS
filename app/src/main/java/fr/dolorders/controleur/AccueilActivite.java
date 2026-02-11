@@ -91,7 +91,7 @@ public class AccueilActivite extends BaseActivite {
 
         reseauService.demarrerSurveillance(
                 this,
-                widgetIconeStatutWifi,
+                widgetIconeStatutWifi, // si ton header l’affiche sur cette page (sinon null)
                 new ReseauService.RappelReseau() {
                     @Override
                     public void onConnecte() {
@@ -150,6 +150,13 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
+     * Clic sur le bouton "Créer une commande" (Ajout).
+     * XML: android:onClick="onClickCreerCommande"
+     */
+    public void onClickCreerCommande(View v) {
+        startActivity(new Intent(this, RechercheClientActivite.class));
+    }
+    /**
      * Clic sur le bouton "Commandes" (Liste).
      * XML: android:onClick="onClickListeCommandes"
      */
@@ -163,14 +170,6 @@ public class AccueilActivite extends BaseActivite {
      */
     public void onClickCreerClient(View v) {
         startActivity(new Intent(this, CreerClientActivite.class));
-    }
-
-    /**
-     * Clic sur le bouton "Créer une commande" (Ajout).
-     * XML: android:onClick="onClickCreerCommande"
-     */
-    public void onClickCreerCommande(View v) {
-        Toast.makeText(this, "Incoming Soon", Toast.LENGTH_SHORT).show();
     }
 
     /**

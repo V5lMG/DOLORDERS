@@ -6,6 +6,8 @@ package fr.dolorders.modele.objet;
 
 import com.google.gson.annotations.SerializedName;
 
+import java.io.Serializable;
+
 /**
  * Modèle représentant un article (produit ou service).
  * <p>
@@ -15,7 +17,7 @@ import com.google.gson.annotations.SerializedName;
  *
  * @author Erwan Thierry
  */
-public class Article {
+public class Article implements Serializable {
 
     /** Identifiant unique de l'article (rowid Dolibarr). */
     @SerializedName("id")
@@ -30,7 +32,7 @@ public class Article {
     private String label;
 
     /** Prix unitaire Hors Taxe. */
-    @SerializedName("price")
+    @SerializedName("prix")
     private String prixHT;
 
     /** Taux de TVA (nécessaire pour la future commande). */
