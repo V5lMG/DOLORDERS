@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- permission servant à interroger le système Android -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -14,7 +15,8 @@
         android:roundIcon="@drawable/ic_logo_android_arrondi"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.DolOrders">
+        android:theme="@style/Theme.DolOrders"
+        android:largeHeap="true">
 
         <activity
             android:name=".controleur.ConnexionActivite"
@@ -26,16 +28,30 @@
         </activity>
 
         <activity
-            android:name=".controleur.AccueilActivite"
-            android:exported="false" />
+           android:name=".controleur.AccueilActivite"
+           android:exported="false" />
 
         <activity
             android:name=".controleur.ClientActivite"
             android:exported="false" />
 
         <activity
-            android:name=".controleur.CommandeActivite"
+            android:name=".controleur.RechercheClientActivite"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan"/>
+
+        <activity
+            android:name=".controleur.ChoixClientActivite"
             android:exported="false" />
+
+        <activity
+            android:name=".controleur.ChoixArticleActivite"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan"/>
+
+        <activity
+            android:name=".controleur.ResumeCommandeActivite"
+            android:exported="false"/>
 
         <activity
             android:name=".controleur.CreerClientActivite"

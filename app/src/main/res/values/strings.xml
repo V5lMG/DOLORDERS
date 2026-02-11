@@ -5,6 +5,10 @@
     <string name="nom_app">DolOrders</string>
     <string name="page_aide">Besoin d\'aide ?</string>
 
+    <string name="btn_commun_retour">Retour</string>
+    <string name="btn_commun_valider">Valider</string>
+
+
     <!--====================== ====================== ======================-->
     <!--====================== Page accueil           ======================-->
     <!--====================== ====================== ======================-->
@@ -79,6 +83,85 @@
 
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
+
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Pages de création d'une commande  ===========-->
+    <!--====================== ====================== ======================-->
+
+    <!-- commande_recherche_client -->
+    <string name="commande_recherche_client_titre">Recherche du client</string>
+    <string name="commande_recherche_client_instruction">Saisissez au moins un critère pour retrouver le compte client</string>
+
+    <string name="commande_recherche_client_label_id">ID Client</string>
+    <string name="commande_recherche_client_label_nom">Nom</string>
+    <string name="commande_recherche_client_label_adresse">Adresse</string>
+    <string name="commande_recherche_client_label_cp">Code Postal</string>
+    <string name="commande_recherche_client_label_ville">Ville</string>
+    <string name="commande_recherche_client_label_tel">Téléphone</string>
+
+    <string name="commande_recherche_client_bouton_filtrer">Filtrer les clients</string>
+
+    <!-- commande_choix_client -->
+    <string name="commande_choix_client_titre">Sélection du client</string>
+    <string name="commande_choix_client_instruction">Parmi les résultats ci-dessous, cochez le client concerné par la commande</string>
+
+    <string name="commande_choix_client_tab_nom">Nom</string>
+    <string name="commande_choix_client_tab_adresse">Adresse</string>
+    <string name="commande_choix_client_tab_ville">Ville</string>
+    <string name="commande_choix_client_tab_choix">Choix</string>
+
+    <string name="commande_choix_client_btn_valider">Valider le client</string>
+
+    <string name="liste_vide_client_recherche">Aucun client ne correspond à vos recherches.</string>
+    <string name="liste_vide_client_base_vide">Aucun client n\'existe dans l\'application.\nVeuillez créer un client ou récupérer les données.</string>
+
+    <!-- commande_choix_article -->
+    <string name="commande_choix_article_titre">Choix de l\'article pour %s</string>
+    <string name="commande_choix_article_instruction">Sélectionnez l\'article et saisissez la quantité à ajouter</string>
+
+    <string name="commande_choix_article_filtre_libelle">Libellé</string>
+    <string name="commande_choix_article_filtre_id">ID</string>
+
+    <string name="commande_choix_article_tab_libelle">Libellé</string>
+    <string name="commande_choix_article_tab_prix_unitaire">Prix Unitaire (€)</string>
+    <string name="commande_choix_article_tab_choix">Choix</string>
+
+    <string name="commande_choix_article_detail_ajout">Ajout article :</string>
+    <string name="commande_choix_article_detail_qte">Quantité :</string>
+    <string name="commande_choix_article_detail_remise">Remise (%) :</string>
+    <string name="commande_choix_article_detail_prix">Quantité :</string>
+    <string name="commande_choix_article_detail_prix_u">Prix unitaire :</string>
+    <string name="commande_choix_article_detail_total">Prix total :</string>
+
+    <string name="commande_choix_article_btn_ajouter">Ajouter l\'article</string>
+
+    <string name="pagination_precedent">&lt;</string>
+    <string name="pagination_suivant">&gt;</string>
+
+    <string name="erreur_quantite_vide">Veuillez saisir une quantité.</string>
+    <string name="erreur_quantite_nulle">La quantité doit être supérieure à 0.</string>
+
+    <string name="liste_vide_article_recherche">Aucun article ne correspond à votre recherche.</string>
+    <string name="liste_vide_article_base_vide">Aucun article n\'existe dans l\'application.\nVeuillez récupérer les données.</string>
+    <!-- commande_resume -->
+    <string name="commande_resume_titre">Résumé de la commande</string>
+
+    <string name="commande_resume_partie_details_client">Détails du client</string>
+    <string name="commande_resume_partie_details_client_nom">Nom : %s</string>
+    <string name="commande_resume_partie_details_client_adresse">Adresse : %1$s, %2$s</string>
+    <string name="commande_resume_partie_details_client_tel">Téléphone : %s</string>
+    <string name="commande_resume_partie_details_client_mail">Email : %s</string>
+    <string name="commande_resume_partie_details_commande">Détails de la commande</string>
+
+    <string name="commande_resume_aucun_article_ajoute">Aucun article présent dans la commande.\nVeuillez en ajouter.</string>
+
+    <string name="commande_resume_nb_articles">Nombre total d\'articles : %d</string>
+    <string name="commande_resume_total_commande">Total commande : %s</string>
+
+    <string name="commande_resume_btn_ajouter_autre_article">Ajouter un autre article</string>
+    <string name="commande_choix_article_btn_modifier">Mise à jour de l\'article</string>
+    <string name="commande_resume_btn_sauvegarder">Sauvegarder la commande</string>
     <string name="creation_client_bouton_maj">Mettre à jour</string>
 
     <!-- ========================================================= -->
