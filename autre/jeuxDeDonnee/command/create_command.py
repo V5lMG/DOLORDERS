@@ -60,7 +60,6 @@ def get_all_products(limit=500, max_pages=20):
             if not pid:
                 continue
 
-            # 🔥 Correction : cast des prix et TVA
             try:
                 price = float(p.get("price", 0))
             except:
@@ -116,7 +115,6 @@ def create_order_with_lines(client_id, products, desired_status):
     for prod in selected:
         qty = random.randint(1, 15)
 
-        # 🔥 Correction : subprice est toujours float ici
         subprice = round(prod["price"] * random.uniform(0.8, 1.4), 2)
 
         total_ht += subprice * qty
@@ -172,11 +170,11 @@ if __name__ == "__main__":
     products = get_all_products()
 
     if not clients:
-        print("❌ Aucun client trouvé.")
+        print("Aucun client trouvé.")
         exit(1)
 
     if not products:
-        print("❌ Aucun produit trouvé.")
+        print("Aucun produit trouvé.")
         exit(1)
 
     print(f"Clients chargés : {len(clients)} (limités aux 100 premiers)")
