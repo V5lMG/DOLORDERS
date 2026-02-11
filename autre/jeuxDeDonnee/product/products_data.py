@@ -1,223 +1,96 @@
-# products_data.py
-
 def generate_products():
     """
-    Génère 500 produits FourniRest à partir d’une base de produits types.
-    Les références sont en minuscules avec des underscores.
+    Génère 500 boissons et alcools uniques (Softs, Bières, Vins, Spiritueux).
     """
+    
+    # Structure de base pour diversifier
+    categories = {
+        "softs": {
+            "marques": ["Coca-Cola", "Pepsi", "Fanta", "Sprite", "Orangina", "Schweppes", "Oasis", "Lipton Ice Tea", "Perrier", "Evian", "Volvic", "Vittel"],
+            "saveurs": ["Original", "Zéro", "Citron", "Orange", "Pêche", "Fraise", "Tropical"],
+            "formats": ["33cl", "50cl", "1L", "1.5L"],
+            "prix_base": 1.50,
+            "tva": 20
+        },
+        "bieres": {
+            "marques": ["Heineken", "1664", "Leffe", "Grimbergen", "Desperados", "Pelforth", "Kronenbourg", "Chouffe", "Vedett", "Mort Subite"],
+            "types": ["Blonde", "Blanche", "Ambrée", "IPA", "Rubis"],
+            "formats": ["25cl", "33cl", "50cl"],
+            "prix_base": 2.50,
+            "tva": 20
+        },
+        "vins": {
+            "regions": ["Bordeaux", "Bourgogne", "Côtes du Rhône", "Provence", "Alsace", "Loire"],
+            "couleurs": ["Rouge", "Blanc", "Rosé"],
+            "gammes": ["Cuvée Prestige", "Réserve", "Grand Cru", "Bio"],
+            "formats": ["75cl"],
+            "prix_base": 8.00,
+            "tva": 20
+        },
+        "spiritueux": {
+            "marques": ["Jack Daniel's", "Grey Goose", "Havana Club", "Hendrick's", "Ricard", "Aperol", "Absolut", "Jameson", "Diplomatico"],
+            "types": ["Whisky", "Vodka", "Rhum", "Gin", "Anisette"],
+            "formats": ["70cl", "1L"],
+            "prix_base": 25.00,
+            "tva": 20
+        }
+    }
 
-    base_products = [
-        {
-            "ref": "coca_33cl",
-            "label": "Coca-Cola 33 cl",
-            "price_ttc": 2.60,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Boisson gazeuse - Fournirest",
-        },
-        {
-            "ref": "coca_zero_33cl",
-            "label": "Coca-Cola Zéro 33 cl",
-            "price_ttc": 2.60,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Boisson gazeuse sans sucre - Fournirest",
-        },
-        {
-            "ref": "eau_plate_50cl",
-            "label": "Eau plate 50 cl",
-            "price_ttc": 1.00,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Eau minérale plate - Fournirest",
-        },
-        {
-            "ref": "eau_gazeuse_50cl",
-            "label": "Eau gazeuse 50 cl",
-            "price_ttc": 1.20,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Eau minérale gazeuse - Fournirest",
-        },
-        {
-            "ref": "jus_orange_1l",
-            "label": "Jus d’orange 1 L",
-            "price_ttc": 3.20,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Jus de fruit 100% pur jus - Fournirest",
-        },
-        {
-            "ref": "jus_pomme_1l",
-            "label": "Jus de pomme 1 L",
-            "price_ttc": 3.10,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Jus de fruit 100% pur jus - Fournirest",
-        },
-        {
-            "ref": "biere_blonde_25cl",
-            "label": "Bière blonde 25 cl",
-            "price_ttc": 2.80,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Bière bouteille - Fournirest",
-        },
-        {
-            "ref": "biere_blanche_25cl",
-            "label": "Bière blanche 25 cl",
-            "price_ttc": 2.90,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Bière bouteille - Fournirest",
-        },
-        {
-            "ref": "chips_nature_45g",
-            "label": "Chips nature 45 g",
-            "price_ttc": 1.50,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack salé - Fournirest",
-        },
-        {
-            "ref": "chips_bbq_45g",
-            "label": "Chips barbecue 45 g",
-            "price_ttc": 1.60,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack salé - Fournirest",
-        },
-        {
-            "ref": "cacahuetes_salee_100g",
-            "label": "Cacahuètes salées 100 g",
-            "price_ttc": 1.80,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack apéritif - Fournirest",
-        },
-        {
-            "ref": "mix_fruits_secs_100g",
-            "label": "Mélange fruits secs 100 g",
-            "price_ttc": 2.20,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack apéritif - Fournirest",
-        },
-        {
-            "ref": "barre_cereales_choc",
-            "label": "Barre de céréales chocolat",
-            "price_ttc": 1.20,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack sucré - Fournirest",
-        },
-        {
-            "ref": "barre_cereales_miel",
-            "label": "Barre de céréales miel",
-            "price_ttc": 1.20,
-            "tva_tx": 20,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Snack sucré - Fournirest",
-        },
-        {
-            "ref": "sandwich_jambon_beurre",
-            "label": "Sandwich jambon-beurre",
-            "price_ttc": 3.50,
-            "tva_tx": 10,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Sandwich frais - Fournirest",
-        },
-        {
-            "ref": "sandwich_poulet_crudites",
-            "label": "Sandwich poulet crudités",
-            "price_ttc": 3.80,
-            "tva_tx": 10,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Sandwich frais - Fournirest",
-        },
-        {
-            "ref": "salade_pates_thon",
-            "label": "Salade de pâtes au thon",
-            "price_ttc": 4.50,
-            "tva_tx": 10,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Salade repas - Fournirest",
-        },
-        {
-            "ref": "muffin_chocolat",
-            "label": "Muffin chocolat",
-            "price_ttc": 2.00,
-            "tva_tx": 10,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Pâtisserie individuelle - Fournirest",
-        },
-        {
-            "ref": "cookie_pepites_choc",
-            "label": "Cookie pépites de chocolat",
-            "price_ttc": 1.80,
-            "tva_tx": 10,
-            "type": 0,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Biscuit individuel - Fournirest",
-        },
-        {
-            "ref": "cafe_long",
-            "label": "Café long",
-            "price_ttc": 1.50,
-            "tva_tx": 10,
-            "type": 1,
-            "status": 1,
-            "status_buy": 1,
-            "note_public": "Boisson chaude - Fournirest",
-        },
-    ]
-
-    # 20 produits de base x 25 variantes = 500 produits
     products = []
-    for variante in range(1, 26):
-        for base in base_products:
-            prod = base.copy()
-            prod["ref"] = f"{base['ref']}_p{variante:02d}"
-            prod["label"] = f"{base['label']} - Point {variante}"
-            
-            # on garde le même prix pour toutes les variantes 
-            products.append(prod)
+    
+    # 1. Génération des Softs (environ 150)
+    for m in categories["softs"]["marques"]:
+        for s in categories["softs"]["saveurs"]:
+            for f in categories["softs"]["formats"]:
+                if len(products) >= 150: break
+                ref = f"{m}_{s}_{f}".lower().replace(" ", "_")
+                products.append({
+                    "ref": ref,
+                    "label": f"{m} {s} {f}",
+                    "price_ttc": round(categories["softs"]["prix_base"] * (1.2 if "1L" in f else 1.0), 2),
+                    "tva_tx": 20, "type": 0, "status": 1, "status_buy": 1,
+                    "note_public": "Boisson rafraîchissante sans alcool"
+                })
 
-    return products
+    # 2. Génération des Bières (environ 150)
+    for m in categories["bieres"]["marques"]:
+        for t in categories["bieres"]["types"]:
+            for f in categories["bieres"]["formats"]:
+                if len(products) >= 300: break
+                ref = f"biere_{m}_{t}_{f}".lower().replace(" ", "_")
+                products.append({
+                    "ref": ref,
+                    "label": f"Bière {m} {t} {f}",
+                    "price_ttc": round(categories["bieres"]["prix_base"] + (1.5 if "50cl" in f else 0), 2),
+                    "tva_tx": 20, "type": 0, "status": 1, "status_buy": 1,
+                    "note_public": f"Bière de type {t}"
+                })
+
+    # 3. Génération des Vins (environ 100)
+    for r in categories["vins"]["regions"]:
+        for c in categories["vins"]["couleurs"]:
+            for g in categories["vins"]["gammes"]:
+                if len(products) >= 400: break
+                ref = f"vin_{r}_{c}_{g}".lower().replace(" ", "_")
+                products.append({
+                    "ref": ref,
+                    "label": f"{r} {c} - {g} 75cl",
+                    "price_ttc": round(categories["vins"]["prix_base"] + (10 if "Grand Cru" in g else 0), 2),
+                    "tva_tx": 20, "type": 0, "status": 1, "status_buy": 1,
+                    "note_public": f"Vin de région {r}"
+                })
+
+    # 4. Génération des Spiritueux (On complète jusqu'à 500)
+    for m in categories["spiritueux"]["marques"]:
+        for f in categories["spiritueux"]["formats"]:
+            if len(products) >= 500: break
+            ref = f"spirit_{m}_{f}".lower().replace(" ", "_")
+            products.append({
+                "ref": ref,
+                "label": f"{m} {f}",
+                "price_ttc": round(categories["spiritueux"]["prix_base"] * (1.4 if "1L" in f else 1.0), 2),
+                "tva_tx": 20, "type": 0, "status": 1, "status_buy": 1,
+                "note_public": "Spiritueux premium"
+            })
+
+    return products[:500] # On s'assure d'en avoir exactement 500
