@@ -244,25 +244,25 @@ public class TelechargementService {
      */
     private String buildClientsUrl(String baseUrl) {
         return Uri.parse(baseUrl)
-            .buildUpon()
-            .appendPath("thirdparties")
-            .appendQueryParameter("mode", "1")
-            .appendQueryParameter("limit", "2500")
-            .appendQueryParameter("sortfield", "t.nom")
-            .appendQueryParameter("sortorder", "ASC")
-            .build()
-            .toString();
+                  .buildUpon()
+                  .appendPath("thirdparties")
+                  .appendQueryParameter("mode", "1")
+                  .appendQueryParameter("limit", "2500")
+                  .appendQueryParameter("sortfield", "t.nom")
+                  .appendQueryParameter("sortorder", "ASC")
+                  .build()
+                  .toString();
     }
 
     private String buildArticlesUrl(String baseUrl) {
         return Uri.parse(baseUrl)
-            .buildUpon()
-            .appendPath("products")
-            .appendQueryParameter("limit", "2500")
-            .appendQueryParameter("sortfield", "t.ref")
-            .appendQueryParameter("sortorder", "ASC")
-            .build()
-            .toString();
+                  .buildUpon()
+                  .appendPath("products")
+                  .appendQueryParameter("limit", "2500")
+                  .appendQueryParameter("sortfield", "t.ref")
+                  .appendQueryParameter("sortorder", "ASC")
+                  .build()
+                  .toString();
     }
 
     /**

@@ -17,13 +17,6 @@
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->
     <!-- ========================================================= -->
-    <dimen name="toolbar_taille_hamburger">80dp</dimen>
-    <dimen name="toolbar_taille_logo_entreprise">70dp</dimen>
-    <dimen name="toolbar_taille_logo_page">60dp</dimen>
-    <dimen name="toolbar_taille_icone_wifi">40dp</dimen>
-    <dimen name="toolbar_taille_fleche_deroulante">24dp</dimen>
-    <dimen name="taille_texte_utilisateur_co">20sp</dimen>
-
     <!--NavigationView menu hamburger-->
     <dimen name="nav_largeur_tiroir">340dp</dimen>
     <dimen name="nav_taille_icone">32dp</dimen>
@@ -32,6 +25,24 @@
     <dimen name="nav_marge_horizontale_btn">15dp</dimen>
     <dimen name="nav_marge_verticale_boutons">10dp</dimen>
     <dimen name="nav_arrondissement_coin_btn">50dp</dimen>
+
+    <dimen name="header_padding_vertical">8dp</dimen>
+    <dimen name="header_padding_horizontal">15dp</dimen>
+    <dimen name="header_icon_menu_size">29dp</dimen>
+    <dimen name="header_icon_user_size">25dp</dimen>
+    <dimen name="header_icon_chevron_size">24dp</dimen>
+    <dimen name="header_icon_status_size">18dp</dimen>
+    <dimen name="header_logo_company_size">32dp</dimen>
+    <dimen name="header_margin_tiny">4dp</dimen>
+    <dimen name="header_margin_small">8dp</dimen>
+    <dimen name="header_margin_medium">10dp</dimen>
+    <dimen name="header_user_container_padding">4dp</dimen>
+    <dimen name="header_text_user_size">13sp</dimen>
+    <dimen name="header_text_title_size">14sp</dimen>
+    <dimen name="header_bottom_height">32dp</dimen>
+    <dimen name="header_separator_height">1dp</dimen>
+    <dimen name="header_separator_margin_top">2dp</dimen>
+    <dimen name="header_icon_page_size">18dp</dimen>
 
 
     <!-- ========================================================= -->
@@ -70,7 +81,7 @@
 
 
     <!-- ========================================================= -->
-    <!--  Création client                                          -->
+    <!--  Client                                                   -->
     <!-- ========================================================= -->
     <dimen name="cli_marge_bord_ecran">16dp</dimen>
     <dimen name="cli_marge_haut_bandeau">20dp</dimen>
@@ -86,7 +97,7 @@
     <dimen name="cli_item_liste_padding_global">10dp</dimen>
     <dimen name="cli_item_liste_padding_interne_colonne">8dp</dimen>
 
-    <dimen name="cli_marge_entre_boutons_action">15dp</dimen>
+    <dimen name="cli_marge_entre_boutons_action">6dp</dimen>
 
     <dimen name="cli_taille_texte_liste_principal">14sp</dimen>
     <dimen name="cli_taille_texte_liste_secondaire">13sp</dimen>

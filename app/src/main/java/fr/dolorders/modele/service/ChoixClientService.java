@@ -34,13 +34,13 @@ public class ChoixClientService {
     private List<Client> clientsFiltres;
 
     private final Gson gson;
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     private boolean baseClientsVide = true;
 
     public ChoixClientService(Context context) {
         this.gson = new Gson();
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
         this.clientsFiltres = new ArrayList<>();
     }
 
@@ -97,7 +97,7 @@ public class ChoixClientService {
      */
     private void traiterFichier(String nomFichier, List<Client> listeResultat, FiltreRechercheClient filtres) {
         try {
-            String jsonContenu = fichierService.lireFichier(nomFichier);
+            String jsonContenu = preferenceService.lireFichier(nomFichier);
 
             // Si on trouve des données, la base n'est pas vide
             if (jsonContenu != null && !jsonContenu.isEmpty() && !jsonContenu.equals("[]")) {

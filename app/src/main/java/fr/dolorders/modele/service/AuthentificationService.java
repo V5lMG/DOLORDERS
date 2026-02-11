@@ -52,7 +52,7 @@ public class AuthentificationService {
     /**
      * Service utilitaire Fichier.
      */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * File de requêtes Volley.
@@ -71,7 +71,7 @@ public class AuthentificationService {
         this.appContext      = context.getApplicationContext();
         this.sessionStockage = sessionStockage;
         this.apiService      = new ApiService(context);
-        this.fichierService  = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -285,7 +285,7 @@ public class AuthentificationService {
                 apiService.afficherToast(R.string.auth_utilisateur_non_trouve);
                 erreur = true;
             } else {
-                fichierService.sauvegarderIdentite(utilisateur.getNom(),
+                preferenceService.sauvegarderIdentite(utilisateur.getNom(),
                                                    utilisateur.getPrenom(),
                                                    utilisateur.getId());
             }

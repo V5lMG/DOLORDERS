@@ -10,6 +10,7 @@ import android.content.Context;
 import org.json.JSONException;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
@@ -27,7 +28,7 @@ public class CommandeService {
     private static final String FICHIER_COMMANDES = "commandes_local.json";
 
     private final CommandeStockage stockage;
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Initialise le service et la logique de stockage associée.
@@ -36,7 +37,7 @@ public class CommandeService {
      */
     public CommandeService(Context context) {
         this.stockage = new CommandeStockage(context, FICHIER_COMMANDES);
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -63,7 +64,7 @@ public class CommandeService {
         commande.setIdCommandeErp(null);
 
         // Gestion de l'utilisateur (Nom Prénom)
-        int idUser = fichierService.getUtilisateurId();
+        int idUser = preferenceService.getUtilisateurId();
         if (idUser > 0) {
             commande.setFkUserSaisie(String.valueOf(idUser));
         } else {
@@ -80,5 +81,33 @@ public class CommandeService {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /**
+     * Récupère la liste complète des commandes locales.
+     */
+    public List<Commande> recupererToutesLesCommandesLocales() {
+        try {
+            return stockage.recupererToutesLesCommandes();
+        } catch (IOException | JSONException e) {
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Supprime une commande du stockage local.
+     *
+     * @param commande La commande à supprimer
+     * @return true si la suppression a réussi, false sinon
+     */
+    public boolean supprimerCommande(Commande commande) {
+        boolean succes;
+        try {
+            stockage.supprimerDansLocal(commande.getIdLocal());
+            succes = true;
+        } catch (Exception e) {
+            succes = false;
+        }
+        return succes;
     }
 }

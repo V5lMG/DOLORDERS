@@ -6,6 +6,7 @@ package fr.dolorders.controleur;
 
 import static android.widget.Toast.LENGTH_SHORT;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -148,6 +149,13 @@ public class CreerClientActivite extends BaseActivite {
         if (codesRetour.length == 0) {
             String message = modeModification ? "Client mis à jour" : "Client créé avec succès";
             Toast.makeText(this, message, LENGTH_SHORT).show();
+
+            if (!modeModification) {
+                Intent resultIntent = new Intent();
+                resultIntent.putExtra("nouveau_client", client);
+                setResult(RESULT_OK, resultIntent);
+            }
+
             finish();
         } else {
             for (String code : codesRetour) {

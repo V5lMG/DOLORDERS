@@ -72,10 +72,17 @@ public class MenuNavigationService {
             targetActivity = CommandeActivite.class;
             pageName = "Affichage des commandes non envoyées";
         }
-
         else if (itemId == R.id.nav_creer_client) {
+            if (activite instanceof AccueilActivite || activite instanceof ClientActivite) {
+                fermerTiroir(tiroir);
+                if (activite instanceof AccueilActivite) {
+                    ((AccueilActivite) activite).onClickCreerClient(null);
+                } else if (activite instanceof ClientActivite) {
+                    ((ClientActivite) activite).onClickAjouterClient(null);
+                }
+                return true;
+            }
             targetActivity = CreerClientActivite.class;
-            pageName = "Création d'un client";
         }
         else if (itemId == R.id.nav_creer_commande) {
             messageToast = "Incoming Soon";

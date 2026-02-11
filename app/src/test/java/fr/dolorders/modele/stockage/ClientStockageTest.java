@@ -23,7 +23,7 @@ import java.lang.reflect.Field;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
@@ -36,7 +36,7 @@ public class ClientStockageTest {
     private static final String FIC_I = "importe.json";
 
     @Mock private Context context;
-    @Mock private FichierService fichierService;
+    @Mock private PreferenceService preferenceService;
     @Mock private Client client;
 
     private ClientStockage stockage;
@@ -49,10 +49,10 @@ public class ClientStockageTest {
 
         stockage = new ClientStockage(context, FIC_L, FIC_I);
 
-        // Injection par réflexion du mock fichierService (car final)
+        // Injection par réflexion du mock preferenceService (car final)
         Field field = ClientStockage.class.getDeclaredField("fichierService");
         field.setAccessible(true);
-        field.set(stockage, fichierService);
+        field.set(stockage, preferenceService);
 
         mockedJson = Mockito.mockStatic(JsonUtilitaire.class);
     }
@@ -95,7 +95,7 @@ public class ClientStockageTest {
 
         stockage.ajouterDansLocal(client);
 
-        verify(fichierService).ecrireFichier(eq(FIC_L), anyString());
+        verify(preferenceService).ecrireFichier(eq(FIC_L), anyString());
     }
 
     @Test
@@ -110,7 +110,7 @@ public class ClientStockageTest {
 
         stockage.modifierDansLocal(client);
 
-        verify(fichierService).ecrireFichier(eq(FIC_L), contains("Nouveau"));
+        verify(preferenceService).ecrireFichier(eq(FIC_L), contains("Nouveau"));
     }
 
     @Test
@@ -122,7 +122,7 @@ public class ClientStockageTest {
         stockage.modifierDansLocal(client);
 
         // Vérifie qu'on a bien tenté d'écrire quand même (comportement de ta méthode)
-        verify(fichierService).ecrireFichier(eq(FIC_L), anyString());
+        verify(preferenceService).ecrireFichier(eq(FIC_L), anyString());
     }
 
     @Test
@@ -135,8 +135,8 @@ public class ClientStockageTest {
         stockage.supprimerDansLocal("ID1");
 
         // On vérifie que le fichier réécrit contient ID2 mais plus ID1
-        verify(fichierService).ecrireFichier(eq(FIC_L), contains("ID2"));
-        verify(fichierService).ecrireFichier(eq(FIC_L), argThat(s -> !s.contains("ID1")));
+        verify(preferenceService).ecrireFichier(eq(FIC_L), contains("ID2"));
+        verify(preferenceService).ecrireFichier(eq(FIC_L), argThat(s -> !s.contains("ID1")));
     }
 
     @Test
@@ -155,7 +155,7 @@ public class ClientStockageTest {
 
     @Test
     public void chargerTableau_GereFichierVide() throws Exception {
-        when(fichierService.lireFichier(anyString())).thenReturn("");
+        when(preferenceService.lireFichier(anyString())).thenReturn("");
 
         // On utilise la réflexion pour tester la méthode privée chargerTableau indirectement
         // ou via une méthode publique qui l'appelle
@@ -187,7 +187,7 @@ public class ClientStockageTest {
 
     private void simulerFichier(String nom, JSONArray array) throws Exception {
         String contenu = array.toString();
-        when(fichierService.lireFichier(nom)).thenReturn(contenu);
+        when(preferenceService.lireFichier(nom)).thenReturn(contenu);
         mockedJson.when(() -> JsonUtilitaire.ObjetToJsonArray(contenu)).thenReturn(array);
     }
 }

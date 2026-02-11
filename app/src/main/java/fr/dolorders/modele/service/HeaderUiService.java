@@ -4,7 +4,6 @@
  */
 package fr.dolorders.modele.service;
 
-import android.app.Activity;
 import android.content.Context;
 import android.view.View;
 import android.widget.ImageView;
@@ -21,7 +20,7 @@ import fr.dolorders.R;
 public class HeaderUiService {
 
     /** Service d'accès aux données locales (Nom/Prénom utilisateur). */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Initialise le service UI.
@@ -29,7 +28,7 @@ public class HeaderUiService {
      * @param context contexte applicatif pour initialiser l'accès aux fichiers
      */
     public HeaderUiService(Context context) {
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -54,7 +53,7 @@ public class HeaderUiService {
      */
     public void appliquerNomUtilisateur(TextView zoneNom) {
         if (zoneNom != null) {
-            String affichage = fichierService.getNomPrenomUtilisateur();
+            String affichage = preferenceService.getNomPrenomUtilisateur();
 
             if (affichage.isEmpty()) {
                 zoneNom.setText(R.string.toolbar_utilisateur_defaut);

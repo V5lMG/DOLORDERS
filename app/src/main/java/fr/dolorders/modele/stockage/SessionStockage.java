@@ -11,13 +11,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 
 /**
  * Accès à la persistance de la session applicative.
  * Cette classe agit comme une façade métier (Domain Service).
  * Elle valide les données (trim, null check) avant de déléguer
- * le stockage physique au FichierService.
+ * le stockage physique au PreferenceService.
  *
  * @author Valentin Munier-Génie
  * @author Erwan Thierry
@@ -25,7 +25,7 @@ import fr.dolorders.modele.service.FichierService;
 public class SessionStockage {
 
     /** Service technique gérant les fichiers et préférences. */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Construit le stockage de session.
@@ -33,7 +33,7 @@ public class SessionStockage {
      * @param contexte contexte Android
      */
     public SessionStockage(Context contexte) {
-        this.fichierService = new FichierService(contexte);
+        this.preferenceService = new PreferenceService(contexte);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SessionStockage {
         boolean valide = (url != null && !url.trim().isEmpty());
 
         if (valide) {
-            fichierService.sauvegarderUrlEtHistorique(url.trim());
+            preferenceService.sauvegarderUrlEtHistorique(url.trim());
         }
     }
 
@@ -55,7 +55,7 @@ public class SessionStockage {
      * @return ensemble d'URLs, jamais null
      */
     public Set<String> lireHistoriqueUrlsSet() {
-        Set<String> resultat = fichierService.getHistoriqueUrls();
+        Set<String> resultat = preferenceService.getHistoriqueUrls();
 
         if (resultat == null) {
             resultat = new LinkedHashSet<>();
@@ -75,7 +75,7 @@ public class SessionStockage {
 
     /**
      * Sauvegarde le token de manière sécurisée.
-     * Le chiffrement est géré automatiquement par le FichierService.
+     * Le chiffrement est géré automatiquement par le PreferenceService.
      *
      * @param token token en clair à stocker
      */
@@ -83,18 +83,18 @@ public class SessionStockage {
         boolean valide = (token != null && !token.trim().isEmpty());
 
         if (valide) {
-            fichierService.sauvegarderToken(token.trim());
+            preferenceService.sauvegarderToken(token.trim());
         }
     }
 
     /**
      * Récupère le token sécurisé.
-     * Le déchiffrement est géré automatiquement par le FichierService.
+     * Le déchiffrement est géré automatiquement par le PreferenceService.
      *
      * @return token en clair valide ou null
      */
     public String recupererTokenSecurise() {
-        String token = fichierService.getToken();
+        String token = preferenceService.getToken();
         String resultat = null;
 
         if (token != null && !token.trim().isEmpty()) {
@@ -115,7 +115,7 @@ public class SessionStockage {
      * @return L'URL assainie, ou null si aucune configuration valide n'est trouvée.
      */
     public String recupererUrl() {
-        String url = fichierService.getUrlCourante();
+        String url = preferenceService.getUrlCourante();
         return (url != null && !url.trim().isEmpty()) ? url.trim() : null;
     }
 }

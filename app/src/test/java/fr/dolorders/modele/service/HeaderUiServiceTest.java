@@ -24,7 +24,7 @@ import fr.dolorders.R;
 
 /**
  * Tests unitaires purs (JVM) pour HeaderUiService.
- * Utilise la réflexion pour injecter un Mock de FichierService,
+ * Utilise la réflexion pour injecter un Mock de PreferenceService,
  * car le service instancie sa dépendance en dur dans le constructeur.
  */
 public class HeaderUiServiceTest {
@@ -48,7 +48,7 @@ public class HeaderUiServiceTest {
     private View containerOnglets;
 
     @Mock
-    private FichierService fichierService;
+    private PreferenceService preferenceService;
 
     private HeaderUiService headerService;
 
@@ -56,14 +56,14 @@ public class HeaderUiServiceTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Prévention du crash dans le constructeur de FichierService (new FichierService(context))
+        // 1. Prévention du crash dans le constructeur de PreferenceService (new PreferenceService(context))
         when(context.getApplicationContext()).thenReturn(context);
 
         // 2. Instanciation
         headerService = new HeaderUiService(context);
 
-        // 3. Injection du Mock FichierService via Réflexion
-        injecterChampPrive("fichierService", fichierService);
+        // 3. Injection du Mock PreferenceService via Réflexion
+        injecterChampPrive("preferenceService", preferenceService);
     }
 
     @Test
@@ -87,9 +87,9 @@ public class HeaderUiServiceTest {
 
     @Test
     public void appliquerNomUtilisateur_AfficheNomComplet_SiDonneesPresentes() {
-        // Préparation du Mock FichierService
-        when(fichierService.getNom()).thenReturn("Wayne");
-        when(fichierService.getPrenom()).thenReturn("Bruce");
+        // Préparation du Mock PreferenceService
+        when(preferenceService.getNom()).thenReturn("Wayne");
+        when(preferenceService.getPrenom()).thenReturn("Bruce");
 
         // Appel (Note : plus d'Activity en paramètre)
         headerService.appliquerNomUtilisateur(nomUtilisateurView);
@@ -100,9 +100,9 @@ public class HeaderUiServiceTest {
 
     @Test
     public void appliquerNomUtilisateur_AfficheDefaut_SiDonneesVides() {
-        // Préparation du Mock FichierService (Retourne vide)
-        when(fichierService.getNom()).thenReturn("");
-        when(fichierService.getPrenom()).thenReturn("");
+        // Préparation du Mock PreferenceService (Retourne vide)
+        when(preferenceService.getNom()).thenReturn("");
+        when(preferenceService.getPrenom()).thenReturn("");
 
         headerService.appliquerNomUtilisateur(nomUtilisateurView);
 

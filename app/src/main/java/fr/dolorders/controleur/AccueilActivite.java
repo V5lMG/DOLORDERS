@@ -8,17 +8,23 @@ import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+
 import java.util.List;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.objet.Commande;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.service.ClientTeleversementService;
+import fr.dolorders.modele.service.CommandeService;
+import fr.dolorders.modele.service.CommandeTeleversementService;
 import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ReseauService;
 import fr.dolorders.modele.service.TelechargementService;
@@ -46,10 +52,24 @@ public class AccueilActivite extends BaseActivite {
      */
     private final ReseauService reseauService = new ReseauService();
 
+    /**
+     * TODO
+     */
     private ClientService clientService;
 
+    /**
+     * TODO
+     */
+    private CommandeService commandeService;
+
+    /**
+     * TODO
+     */
     private TelechargementService telechargementService;
 
+    /**
+     * TODO
+     */
     private NotificationService notificationService;
 
     /**
@@ -58,7 +78,9 @@ public class AccueilActivite extends BaseActivite {
      * @return resId du layout d'accueil
      */
     @Override
-    protected int getLayoutContenu() { return R.layout.accueil; }
+    protected int getLayoutContenu() {
+        return R.layout.accueil;
+    }
 
     /**
      * Initialise l'écran et applique l'état réseau courant.
@@ -79,6 +101,7 @@ public class AccueilActivite extends BaseActivite {
         telechargementService = new TelechargementService(this, clientStockage, articleStockage, stockageSession);
         notificationService = new NotificationService(this);
         clientService = new ClientService(this);
+        commandeService = new CommandeService(this);
     }
 
     /**
@@ -170,19 +193,65 @@ public class AccueilActivite extends BaseActivite {
      * XML: android:onClick="onClickCreerClient"
      */
     public void onClickCreerClient(View v) {
-        startActivity(new Intent(this, CreerClientActivite.class));
+        lanceurCreationClient.launch(new Intent(this, CreerClientActivite.class));
+    }
+
+    private final ActivityResultLauncher<Intent> lanceurCreationClient =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null) {
+                            Client nouveauClient = (Client) result.getData().getSerializableExtra("nouveau_client");
+                            if (nouveauClient != null) {
+                                proposerCreationCommande(nouveauClient);
+                            }
+                        }
+                    });
+
+    private void proposerCreationCommande(Client client) {
+        String message = "Voulez-vous créer une commande avec le client : " + client.getNom() + " ?";
+
+        notificationService.afficherPopUpGeneral(
+                "Nouveau client",
+                message,
+                false,
+                () -> {
+                    Intent intent = new Intent(this, ChoixArticleActivite.class);
+                    intent.putExtra("client_selectionne", client);
+                    startActivity(intent);
+                }
+        );
     }
 
     /**
      * Gère le clic sur "Envoyer les données".
      */
     public void onClickEnvoyerDonnees(View v) {
-        boolean estPret = verifierPreRequisEnvoi();
-
-        if (estPret) {
-            List<Client> clients = clientService.recupererTousLesClientsLocaux();
-            confirmerEtLancerTeleversement(clients);
+        if (!reseauService.estConnecte()) {
+            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
+            return;
         }
+
+        List<Client> clients = clientService.recupererTousLesClientsLocaux();
+        List<Commande> commandes = commandeService.recupererToutesLesCommandesLocales();
+
+        if (clients.isEmpty() && commandes.isEmpty()) {
+            Toast.makeText(this, "Aucune donnée à téléverser.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // On lance la confirmation globale
+        String message = String.format("Voulez-vous envoyer %d client(s) et %d commande(s) ?",
+                clients.size(), commandes.size());
+
+        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
+            // ÉTAPE 1 : On lance d'abord les clients
+            if (!clients.isEmpty()) {
+                executerProcessusTeleversementClient(clients, commandes);
+            } else {
+                // S'il n'y a pas de clients, on passe directement aux commandes
+                executerProcessusTeleversementCommandes(commandes);
+            }
+        });
     }
 
     /**
@@ -207,8 +276,10 @@ public class AccueilActivite extends BaseActivite {
         if (!reseauService.estConnecte()) {
             notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
             resultat = false;
-        } else if (clientService.recupererTousLesClientsLocaux().isEmpty()) {
-            Toast.makeText(this, "Aucun client à téléverser.", Toast.LENGTH_SHORT).show();
+        }
+
+        else if (commandeService.recupererToutesLesCommandesLocales().isEmpty()) {
+            Toast.makeText(this, "Aucune commande à téléverser.", Toast.LENGTH_SHORT).show();
             resultat = false;
         }
 
@@ -216,52 +287,14 @@ public class AccueilActivite extends BaseActivite {
     }
 
     /**
-     * Affiche une demande de confirmation avant de
-     * lancer le processus de téléversement.
-     * @param aEnvoyer Liste des clients à synchroniser.
+     * Affiche une demande de confirmation pour les commandes.
+     * @param aEnvoyer Liste des commandes à synchroniser.
      */
-    private void confirmerEtLancerTeleversement(List<Client> aEnvoyer) {
-        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " client(s) vers Dolibarr ?";
+    private void confirmerEtLancerTeleversementCommandes(List<Commande> aEnvoyer) {
+        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " commande(s) vers Dolibarr ?";
 
         notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
-            executerProcessusTeleversement(aEnvoyer);
-        });
-    }
-
-    /**
-     * Initialise la barre de progression et lance
-     * le service de synchronisation des clients.
-     * @param aEnvoyer Données à transmettre à Dolibarr.
-     */
-    private void executerProcessusTeleversement(List<Client> aEnvoyer) {
-        Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
-        AlertDialog progressDialog = (AlertDialog) ui[0];
-        ProgressBar progressBar = (ProgressBar) ui[1];
-
-        new ClientTeleversementService(this).lancerSynchronisation(aEnvoyer, new ClientTeleversementService.OnSyncListener() {
-            @Override
-            public void onProgress(int actuel, int total) {
-                runOnUiThread(() -> {
-                    progressBar.setProgress(actuel);
-                    progressDialog.setMessage("Envoi : " + actuel + " / " + total);
-                });
-            }
-
-            @Override
-            public void onTermine() {
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    Toast.makeText(AccueilActivite.this, "Téléversement réussi !", Toast.LENGTH_LONG).show();
-                });
-            }
-
-            @Override
-            public void onErreur(String message) {
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    notificationService.afficherMessageErreur("Erreur synchronisation", message);
-                });
-            }
+            executerProcessusTeleversementCommandes(aEnvoyer);
         });
     }
 
@@ -339,5 +372,95 @@ public class AccueilActivite extends BaseActivite {
         }
 
         return message;
+    }
+
+    /**
+     * Initialise la barre de progression et lance
+     * le service de synchronisation des clients.
+     * @param aEnvoyer Données à transmettre à Dolibarr.
+     */
+    private void executerProcessusTeleversementClient(List<Client> aEnvoyer, List<Commande> commandesSuivantes) {
+        Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
+        AlertDialog progressDialog = (AlertDialog) ui[0];
+        ProgressBar progressBar = (ProgressBar) ui[1];
+
+        new ClientTeleversementService(this).lancerSynchronisation(aEnvoyer, new ClientTeleversementService.OnSyncListener() {
+            @Override
+            public void onProgress(int actuel, int total) {
+                runOnUiThread(() -> {
+                    progressBar.setProgress(actuel);
+                    progressDialog.setMessage("Envoi Clients : " + actuel + " / " + total);
+                });
+            }
+
+            @Override
+            public void onTermine() {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Log.d("SYNC", "✅ Clients terminés. Passage aux commandes...");
+                    if (commandesSuivantes != null && !commandesSuivantes.isEmpty()) {
+                        executerProcessusTeleversementCommandes(commandesSuivantes);
+                    } else {
+                        Toast.makeText(AccueilActivite.this, "Téléversement des clients réussi !", Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onErreur(String message) {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    notificationService.afficherMessageErreur("Erreur synchronisation clients",
+                            "L'envoi a échoué. Les commandes n'ont pas été envoyées par sécurité.\nDétail : " + message);
+                });
+            }
+        });
+    }
+
+    /**
+     * Initialise la barre de progression et lance
+     * le service de synchronisation des commandes.
+     * @param aEnvoyer Données à transmettre à Dolibarr.
+     */
+    private void executerProcessusTeleversementCommandes(List<Commande> aEnvoyer) {
+        android.util.Log.d("SYNC_COMMANDES", "🚀 --- DÉBUT DU TÉLÉVERSEMENT ---");
+        android.util.Log.d("SYNC_COMMANDES", "📦 Nombre de commandes à envoyer : " + aEnvoyer.size());
+
+        Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
+        AlertDialog progressDialog = (AlertDialog) ui[0];
+        ProgressBar progressBar = (ProgressBar) ui[1];
+
+        new CommandeTeleversementService(this).lancerSynchronisation(aEnvoyer, new CommandeTeleversementService.OnSyncListener() {
+            @Override
+            public void onProgress(int actuel, int total) {
+                android.util.Log.i("SYNC_COMMANDES", "🔄 Progression : " + actuel + "/" + total);
+
+                runOnUiThread(() -> {
+                    progressBar.setProgress(actuel);
+                    progressDialog.setMessage("Envoi commandes : " + actuel + " / " + total);
+                });
+            }
+
+            @Override
+            public void onTermine() {
+                android.util.Log.i("SYNC_COMMANDES", "✅ --- TÉLÉVERSEMENT TERMINÉ AVEC SUCCÈS ---");
+
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Toast.makeText(AccueilActivite.this, "Téléversement des commandes réussi !", Toast.LENGTH_LONG).show();
+                });
+            }
+
+            @Override
+            public void onErreur(String message) {
+                android.util.Log.e("SYNC_COMMANDES", "❌ --- ERREUR DE SYNCHRONISATION ---");
+                android.util.Log.e("SYNC_COMMANDES", "📝 Message : " + message);
+
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    notificationService.afficherMessageErreur("Erreur synchronisation commandes", message);
+                });
+            }
+        });
     }
 }

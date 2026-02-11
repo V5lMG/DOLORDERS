@@ -19,6 +19,8 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -254,11 +256,46 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Declenche par android:onClick sur le bouton d'ajout.
+     * Déclenché par android:onClick sur le bouton d'ajout (Icône Plus).
      */
     public void onClickAjouterClient(View vue) {
-        startActivity(new Intent(this, CreerClientActivite.class));
+        Intent intent = new Intent(this, CreerClientActivite.class);
+        lanceurCreationClient.launch(intent);
     }
+
+    // Dans les variables de classe, en haut TODO
+    private final ActivityResultLauncher<Intent> lanceurCreationClient =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                            Client nouveauClient = (Client) result.getData().getSerializableExtra("nouveau_client");
+                            if (nouveauClient != null) {
+                                proposerCreationCommande(nouveauClient);
+                            }
+                        }
+                    });
+
+    /**
+     * Affiche une popup pour proposer de créer une commande suite à l'ajout.
+     * @param client Le client fraîchement créé. TODO
+     */
+    private void proposerCreationCommande(Client client) {
+        rafraichirDonnees();
+
+        new AlertDialog.Builder(this)
+                .setTitle("Nouveau client créé")
+                .setMessage("Voulez-vous créer une commande immédiatement pour " + client.getNom() + " ?")
+                .setPositiveButton("Oui, créer", (dialog, which) -> {
+                    // Remplacez 'AjoutCommandeActivite' par le nom réel de votre activité de commande
+                    Intent intent = new Intent(this, ChoixArticleActivite.class);
+                    intent.putExtra("client_selectionne", client);
+                    startActivity(intent);
+                })
+                .setNegativeButton("Plus tard", null)
+                .show();
+    }
+
+
 
     /**
      * Declenche par android:onClick sur le bouton edit d'une ligne.

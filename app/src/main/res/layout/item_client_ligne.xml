@@ -60,7 +60,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/desc_ic_logo_crayon_pour_modifier_le_client"
             android:src="@android:drawable/ic_menu_edit"
-            app:tint="@color/noir" />
+            app:tint="@color/noir"/>
 
         <ImageButton
             android:id="@+id/btn_delete"

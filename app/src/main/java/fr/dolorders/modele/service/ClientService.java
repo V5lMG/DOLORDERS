@@ -53,7 +53,7 @@ public class ClientService {
     private final ClientStockage clientStockage;
 
     /** Service pour le nom, prénom et l'id de l'utilisateur. */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Constructeur du service.
@@ -62,7 +62,7 @@ public class ClientService {
      */
     public ClientService(Context context) {
         this.clientStockage = new ClientStockage(context, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -72,8 +72,8 @@ public class ClientService {
      * @return un tableau de codes indiquant le résultat (vide si succès)
      */
     public String[] traiterEnregistrementClient(Client client) {
-        client.setCommercialName(fichierService.getNomPrenomUtilisateur());
-        client.setFkUserSaisie(fichierService.getUtilisateurId());
+        client.setCommercialName(preferenceService.getNomPrenomUtilisateur());
+        client.setFkUserSaisie(preferenceService.getUtilisateurId());
         preparerHorodatages(client);
 
         String[] erreurs = validerDonnees(client);

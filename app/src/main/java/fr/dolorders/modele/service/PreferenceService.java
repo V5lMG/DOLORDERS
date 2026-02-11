@@ -1,6 +1,6 @@
 /*
  * Pas de copyright ni de droit d'auteur           31/01/2026
- * FichierService.java
+ * PreferenceService.java
  */
 package fr.dolorders.modele.service;
 
@@ -28,7 +28,7 @@ import fr.dolorders.utilitaire.CryptoUtilitaire;
  * @author Erwan Thierry
  * @author Valentin Munier-Génie
  */
-public class FichierService {
+public class PreferenceService {
 
     // Nom du fichier de préférences unique
     private static final String PREFS_NAME = "DolOrdersPrefs";
@@ -51,7 +51,7 @@ public class FichierService {
      *
      * @param context Contexte Android
      */
-    public FichierService(Context context) {
+    public PreferenceService(Context context) {
         this.context = context.getApplicationContext();
     }
 

@@ -9,55 +9,52 @@ import android.content.Context;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Commande;
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
  * Cette classe s'occupe d'enregistrer les commandes dans un fichier sur le téléphone.
- * <p>
  * Elle permet de :
  * - Ajouter une nouvelle commande dans le fichier.
  * - Lire le fichier pour récupérer la liste des commandes.
- * </p>
  *
  * @author Xavier Taborda Rodrigo
  */
 public class CommandeStockage {
-    private final FichierService fichierService;
-    private final String nomFichierLocal;
+    private final PreferenceService preferenceService;
+    private final String fichierLocal;
 
     /**
      * Initialise le gestionnaire de stockage.
      *
      * @param context nécessaire pour accéder aux fichiers de l'application.
-     * @param nomFichierLocal le nom du fichier.
+     * @param fichierLocal le nom du fichier.
      */
-    public CommandeStockage(Context context, String nomFichierLocal) {
-        this.fichierService = new FichierService(context);
-        this.nomFichierLocal = nomFichierLocal;
+    public CommandeStockage(Context context, String fichierLocal) {
+        this.preferenceService = new PreferenceService(context);
+        this.fichierLocal = fichierLocal;
     }
 
     /**
      * Enregistre une commande dans le fichier local.
-     * <p>
      * La méthode récupère d'abord les commandes existantes, ajoute la nouvelle,
      * puis sauvegarde le tout dans le fichier.
-     * </p>
      *
      * @param commande la commande à sauvegarder.
      * @throws IOException si problème d'écriture dans le fichier.
      * @throws JSONException si problème de transformation en JSON.
      */
     public void ajouterCommandeLocal(Commande commande) throws IOException, JSONException {
-        JSONArray array = chargerTableau(nomFichierLocal);
+        JSONArray array = chargerTableau(fichierLocal);
         array.put(JsonUtilitaire.ObjetToJsonObject(commande));
-        fichierService.ecrireFichier(nomFichierLocal, array.toString(4));
+        preferenceService.ecrireFichier(fichierLocal, array.toString(4));
     }
 
     /**
@@ -69,7 +66,7 @@ public class CommandeStockage {
      * @throws JSONException si le fichier est mal formé.
      */
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
-        String contenu = fichierService.lireFichier(nomFichier);
+        String contenu = preferenceService.lireFichier(nomFichier);
         if (contenu == null || contenu.trim().isEmpty()) {
             return new JSONArray();
         }
@@ -85,12 +82,33 @@ public class CommandeStockage {
      */
     public List<Commande> recupererToutesLesCommandes() throws IOException, JSONException {
         List<Commande> liste = new ArrayList<>();
-        JSONArray array = chargerTableau(nomFichierLocal);
+        JSONArray array = chargerTableau(fichierLocal);
 
         for (int i = 0; i < array.length(); i++) {
             Commande cmd = JsonUtilitaire.JsonObjectToObjet(array.getJSONObject(i), Commande.class);
             liste.add(cmd);
         }
         return liste;
+    }
+
+    /**
+     * Supprime une commande du fichier local en fonction de son ID local.
+     * * @param idCommande L'identifiant unique local de la commande à supprimer
+     * @throws IOException Erreur d'écriture
+     * @throws JSONException Erreur de manipulation JSON
+     */
+    public void supprimerDansLocal(String idCommande) throws IOException, JSONException {
+        JSONArray commandes = chargerTableau(fichierLocal);
+        JSONArray nouveauTableau = new JSONArray();
+
+        for (int i = 0; i < commandes.length(); i++) {
+            JSONObject obj = commandes.getJSONObject(i);
+
+            if (!idCommande.equals(obj.optString("id_local", ""))) {
+                nouveauTableau.put(obj);
+            }
+        }
+
+        preferenceService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
     }
 }
