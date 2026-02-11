@@ -4,21 +4,49 @@
  */
 package fr.dolorders.controleur;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Commande;
+import fr.dolorders.modele.service.CommandeService;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
- * Activité affichant l'état des commandes stockées.
- * Utilise le layout donnee_stockee_commande.xml qui contient
- * un message de liste vide et un bouton de synchronisation.
+ * Activité affichant l'état des commandes locales (non synchronisées).
+ * Permet de filtrer, et d'accéder aux actions (Visualiser, Modifier, Supprimer).
  *
- * @author Roidrigo Xavier Taborda
+ * @author Xavier Taborda Rodrigo
  */
 public class CommandeActivite extends BaseActivite {
+
+    private ListView listView;
+    private TextView txtListeVide;
+    private View layoutHeader;
+    private EditText inputRecherche;
+
+    private ArrayAdapter<Commande> adapter;
+    private List<Commande> listeCommandesAffichees;
+    private List<Commande> listeCommandesComplete; // Garde la liste totale pour le filtre
+
+    private CommandeService service;
 
     /**
      * Retourne le layout fourni par vos soins.
@@ -40,30 +68,146 @@ public class CommandeActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Configuration de l'entête : Titre "Commandes", icône commande, header bas visible
+        // Configuration de l'entête : Titre "Commandes non synchronisées", icône commande, header bas visible
         configurerEntete(R.string.menu_commandes, R.drawable.ic_commande, true);
 
+        service = new CommandeService(this);
+        listeCommandesAffichees = new ArrayList<>();
+        listeCommandesComplete = new ArrayList<>();
+
         initialiserVues();
+        configurerAdapter();
+        configurerFiltrage();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        rafraichirDonnees();
     }
 
     /**
      * Récupère les éléments graphiques du XML.
      */
     private void initialiserVues() {
-        // Liaison avec l'ID défini dans votre XML
-        TextView txtListeVide = findViewById(R.id.txt_liste_vide_commandes);
+        // Liaison avec les ID définis dans le fichier layout
+        listView = findViewById(R.id.listview_commandes);
+        txtListeVide = findViewById(R.id.txt_liste_vide);
+        layoutHeader = findViewById(R.id.layout_header_tableau);
+        inputRecherche = findViewById(R.id.edit_recherche_client);
     }
 
-    /**
-     * Méthode OBLIGATOIRE car définie dans votre XML :
-     * android:onClick="onClickTraiterCommandes"
-     *
-     * @param v La vue (bouton) qui a été cliquée
-     */
-    public void onClickTraiterCommandes(View v) {
-        // Simple feedback visuel pour l'instant
-        Toast.makeText(this, "Synchronisation des commandes...", Toast.LENGTH_SHORT).show();
+    private void configurerAdapter() {
+        adapter = new ArrayAdapter<Commande>(this, R.layout.item_commande_ligne, listeCommandesAffichees) {
+            @NonNull
+            @Override
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                if (convertView == null) {
+                    convertView = getLayoutInflater().inflate(R.layout.item_commande_ligne, parent, false);
+                }
 
-        // TODO : Ajoutez ici la logique pour envoyer les commandes vers Dolibarr
+                Commande cmd = getItem(position);
+                remplirLigneCommande(convertView, cmd);
+
+                return convertView;
+            }
+        };
+        listView.setAdapter(adapter);
+    }
+
+    private void remplirLigneCommande(View view, Commande cmd) {
+        if (cmd == null) return;
+
+        TextView txtClient = view.findViewById(R.id.txt_client);
+        TextView txtQte = view.findViewById(R.id.txt_quantite);
+        TextView txtTotal = view.findViewById(R.id.txt_total);
+        TextView txtDate = view.findViewById(R.id.txt_date);
+
+        ImageButton btnVisualiser = view.findViewById(R.id.btn_visualiser);
+        ImageButton btnModifier = view.findViewById(R.id.btn_modifier);
+        ImageButton btnSupprimer = view.findViewById(R.id.btn_supprimer);
+
+        txtClient.setText(cmd.getNomClient());
+
+        // Calcul quantité totale avec le service
+        int qteTotale = service.calculerQuantiteTotale(cmd);
+        txtQte.setText(String.valueOf(qteTotale));
+
+        txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", cmd.getTotalTTC()));
+
+        // Formatage date (si DateUtilitaire a une méthode formaterDatePourAffichage, sinon on affiche brute)
+        txtDate.setText(DateUtilitaire.formaterDatePourAffichageDateSeule(cmd.getDateCommande()));
+
+        // Gestion des actions (Plus tard)
+        btnVisualiser.setOnClickListener(v -> onClickVisualiser(cmd));
+        btnModifier.setOnClickListener(v -> onClickModifier(cmd));
+        btnSupprimer.setOnClickListener(v -> onClickSupprimer(cmd));
+    }
+
+    private void configurerFiltrage() {
+        inputRecherche.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                appliquerFiltre(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    private void rafraichirDonnees() {
+        listeCommandesComplete = service.recupererToutesLesCommandes();
+
+        String filtreActuel = inputRecherche.getText().toString();
+        appliquerFiltre(filtreActuel);
+    }
+
+    private void appliquerFiltre(String filtre) {
+        listeCommandesAffichees.clear();
+
+        // Le service filtre la liste complète
+        List<Commande> resultats = service.filtrerCommandesParClient(listeCommandesComplete, filtre);
+        listeCommandesAffichees.addAll(resultats);
+
+        adapter.notifyDataSetChanged();
+        actualiserInterface();
+    }
+
+    private void actualiserInterface() {
+        if (listeCommandesAffichees.isEmpty()) {
+            listView.setVisibility(View.GONE);
+            layoutHeader.setVisibility(View.GONE);
+            txtListeVide.setVisibility(View.VISIBLE);
+        } else {
+            listView.setVisibility(View.VISIBLE);
+            layoutHeader.setVisibility(View.VISIBLE);
+            txtListeVide.setVisibility(View.GONE);
+        }
+    }
+
+    // --- Actions ---
+
+    public void onClickCreerCommande(View v) {
+        // Redirection vers le début du processus de création d'une commande (Recherche client)
+        startActivity(new Intent(this, RechercheClientActivite.class));
+    }
+
+    private void onClickVisualiser(Commande cmd) {
+        Toast.makeText(this, "Voir commande (A venir)", Toast.LENGTH_SHORT).show();
+        // TODO Plus tard
+    }
+
+    private void onClickModifier(Commande cmd) {
+        Toast.makeText(this, "Modifier commande (A venir)", Toast.LENGTH_SHORT).show();
+        // TODO Plus tard
+    }
+
+    private void onClickSupprimer(Commande cmd) {
+        Toast.makeText(this, "Supprimer commande (A venir)", Toast.LENGTH_SHORT).show();
+        // TODO Plus tard
     }
 }

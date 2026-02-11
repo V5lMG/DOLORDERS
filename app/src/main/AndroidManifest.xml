@@ -36,6 +36,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".controleur.CommandeActivite"
+            android:exported="false" />
+
+        <activity
             android:name=".controleur.RechercheClientActivite"
             android:exported="false"
             android:windowSoftInputMode="adjustPan"/>

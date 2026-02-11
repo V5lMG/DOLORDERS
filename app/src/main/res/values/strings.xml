@@ -199,6 +199,13 @@
     <!-- ========================================================= -->
     <!--  Commande non scynchro                                    -->
     <!-- ========================================================= -->
+    <string name="commande_non_synchro_tab_nom_client">Client</string>
+    <string name="commande_non_synchro_tab_quantite">Qté</string>
+    <string name="commande_non_synchro_tab_total">Total</string>
+    <string name="commande_non_synchro_tab_date">Date</string>
+    <string name="commande_non_synchro_tab_actions">Actions</string>
+
+    <string name="commande_non_synchro_filtre_nom_client">Nom du client</string>
 
     <string name="queue_commande_vide">Aucune commande en attente\nde synchronisation.</string>
     <string name="queue_btn_synchroniser_cmd">Synchroniser les commandes</string>

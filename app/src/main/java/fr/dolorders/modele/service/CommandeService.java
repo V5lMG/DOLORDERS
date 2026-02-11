@@ -10,6 +10,7 @@ import android.content.Context;
 import org.json.JSONException;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
@@ -43,9 +44,9 @@ public class CommandeService {
      * Construit une commande complète à partir des éléments choisis par l'utilisateur
      * et demande sa sauvegarde.
      *
-     * @param client   Le client associé à la commande (ne doit pas être null).
-     * @param lignes   La liste des articles commandés (ne doit pas être vide).
-     * @param totalTTC Le montant total calculé de la commande.
+     * @param client le client associé à la commande (ne doit pas être null).
+     * @param lignes la liste des articles commandés (ne doit pas être vide).
+     * @param totalTTC le montant total calculé de la commande.
      * @return true si la sauvegarde a réussi, false en cas de données invalides ou d'erreur technique.
      */
     public boolean sauvegarderNouvelleCommande(Client client, List<LigneCommande> lignes, double totalTTC) {
@@ -80,5 +81,48 @@ public class CommandeService {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /**
+     * Récupère toutes les commandes locales.
+     */
+    public List<Commande> recupererToutesLesCommandes() {
+        try {
+            return stockage.recupererToutesLesCommandes();
+        } catch (IOException | JSONException e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Filtre la liste des commandes selon le nom du client.
+     */
+    public List<Commande> filtrerCommandesParClient(List<Commande> source, String filtreNom) {
+        if (filtreNom == null || filtreNom.trim().isEmpty()) {
+            return new ArrayList<>(source);
+        }
+
+        List<Commande> resultats = new ArrayList<>();
+        String filtre = filtreNom.toLowerCase().trim();
+
+        for (Commande cmd : source) {
+            if (cmd.getNomClient() != null && cmd.getNomClient().toLowerCase().contains(filtre)) {
+                resultats.add(cmd);
+            }
+        }
+        return resultats;
+    }
+
+    /**
+     * Calcule la quantité totale d'articles dans une commande (somme des quantités des lignes).
+     */
+    public int calculerQuantiteTotale(Commande commande) {
+        if (commande == null || commande.getLignes() == null) return 0;
+        int total = 0;
+        for (LigneCommande ligne : commande.getLignes()) {
+            total += ligne.getQuantite();
+        }
+        return total;
     }
 }

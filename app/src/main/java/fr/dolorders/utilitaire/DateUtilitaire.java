@@ -25,6 +25,10 @@ public final class DateUtilitaire {
 
     /** Format simplifié pour l'affichage utilisateur. */
     private static final String PATTERN_DISPLAY = "dd/MM/yyyy HH:mm";
+
+    /** Format court pour l'affichage (Date seule). */
+    private static final String PATTERN_DATE = "dd/MM/yyyy";
+
     /**
      * Constructeur privé pour empêcher l'instanciation.
      */
@@ -47,14 +51,32 @@ public final class DateUtilitaire {
      * Convertit une date brute UTC de la base vers le format lisible en heure de Paris.
      */
     public static String formaterDatePourAffichage(String dateStockage) {
-        DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern(PATTERN_BD);
-        DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern(PATTERN_DISPLAY);
+        return formater(dateStockage, PATTERN_DISPLAY);
+    }
 
-        LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, dbFormatter);
-        ZonedDateTime utcDateTime = localDateTime.atZone(ZoneOffset.UTC);
+    /**
+     * Convertit une date brute UTC vers le format court (Date seule) en heure de Paris.
+     */
+    public static String formaterDatePourAffichageDateSeule(String dateStockage) {
+        return formater(dateStockage, PATTERN_DATE);
+    }
 
-        ZonedDateTime parisDateTime = utcDateTime.withZoneSameInstant(ZoneId.of("Europe/Paris"));
+    /**
+     * Méthode interne pour éviter la duplication de code.
+     */
+    private static String formater(String dateStockage, String patternSortie) {
+        if (dateStockage == null || dateStockage.isEmpty()) return "";
+        try {
+            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern(PATTERN_BD);
+            DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern(patternSortie);
 
-        return parisDateTime.format(displayFormatter);
+            LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, dbFormatter);
+            ZonedDateTime utcDateTime = localDateTime.atZone(ZoneOffset.UTC);
+            ZonedDateTime parisDateTime = utcDateTime.withZoneSameInstant(ZoneId.of("Europe/Paris"));
+
+            return parisDateTime.format(displayFormatter);
+        } catch (Exception e) {
+            return dateStockage; // Retourne la date brute en cas d'erreur
+        }
     }
 }
