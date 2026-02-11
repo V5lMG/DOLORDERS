@@ -117,7 +117,7 @@
     <string name="liste_vide_client_base_vide">Aucun client n\'existe dans l\'application.\nVeuillez créer un client ou récupérer les données.</string>
 
     <!-- commande_choix_article -->
-    <string name="commande_choix_article_titre">Choix de l\'article pour </string>
+    <string name="commande_choix_article_titre">Choix de l\'article pour %s</string>
     <string name="commande_choix_article_instruction">Sélectionnez l\'article et saisissez la quantité à ajouter</string>
 
     <string name="commande_choix_article_filtre_libelle">Libellé</string>

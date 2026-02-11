@@ -27,7 +27,7 @@ public class CommandeService {
     private static final String FICHIER_COMMANDES = "commandes_local.json";
 
     private final CommandeStockage stockage;
-    private final HeaderUiService headerService;
+    private final FichierService fichierService;
 
     /**
      * Initialise le service et la logique de stockage associée.
@@ -36,7 +36,7 @@ public class CommandeService {
      */
     public CommandeService(Context context) {
         this.stockage = new CommandeStockage(context, FICHIER_COMMANDES);
-        this.headerService = new HeaderUiService(context);
+        this.fichierService = new FichierService(context);
     }
 
     /**
@@ -63,11 +63,12 @@ public class CommandeService {
         commande.setIdCommandeErp(null);
 
         // Gestion de l'utilisateur (Nom Prénom)
-        String nomUtilisateur = headerService.buildNomUtilisateur();
-        if (nomUtilisateur == null || nomUtilisateur.isEmpty()) {
-            nomUtilisateur = "Utilisateur Inconnu";
+        int idUser = fichierService.getUtilisateurId();
+        if (idUser > 0) {
+            commande.setFkUserSaisie(String.valueOf(idUser));
+        } else {
+            commande.setFkUserSaisie("");
         }
-        commande.setUserSaisie(nomUtilisateur);
 
         // Gestion des lignes
         commande.setLignes(lignes);

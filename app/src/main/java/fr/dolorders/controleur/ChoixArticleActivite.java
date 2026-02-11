@@ -55,14 +55,15 @@ public class ChoixArticleActivite extends BaseActivite {
     // Le Modèle
     private ChoixArticleService service;
 
-    private TextView txtTitrePage;
+    private TextView txtTitrePage,
+                     txtTitreEntete;
     private TextView bandeauErreur;
 
     // Logique du tri
     private String colonneTriActuelle = "LIBELLE";
     private boolean triAscendant = true;
     private TextView headerLibelle,
-            headerPrix;
+                     headerPrix;
 
     // Pagination du ListView contenant les articles
     private List<Article> articlesAffiches = new ArrayList<>();
@@ -100,15 +101,21 @@ public class ChoixArticleActivite extends BaseActivite {
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
             clientCommande = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
+        }
 
-            // Message de Debug
-            if (clientCommande != null) {
-                Toast.makeText(this, "Client chargé : " + clientCommande.getNom(), Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            Toast.makeText(this, "Erreur : Aucun client sélectionné", Toast.LENGTH_LONG).show();
+        // Cans 99% des cas 'clientCommande' ne sera pas null, on laisse cette vérification quand même ?
+        // TODO
+        if (clientCommande == null) {
+            Toast.makeText(this, "Erreur de chargement du client", Toast.LENGTH_SHORT).show();
             finish();
             return;
+        }
+
+        txtTitreEntete = findViewById(R.id.page_titre);
+
+        if (txtTitreEntete != null) {
+            String titreComplet = getString(R.string.commande_choix_article_titre, clientCommande.getNom());
+            txtTitreEntete.setText(titreComplet);
         }
 
         listView = findViewById(R.id.listview_articles);

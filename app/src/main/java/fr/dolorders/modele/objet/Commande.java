@@ -36,25 +36,25 @@ public class Commande implements Serializable {
     @SerializedName("nom_client")
     private String nomClient;
 
+    /** Nom et prénom de l'utilisateur ayant saisi la commande. */
+    @SerializedName("fk_user_saisie")
+    private String fkUserSaisie;
+
     /** Date de la commande */
     @SerializedName("date_commande")
     private String dateCommande;
+
+    /** Date de remontée vers l'ERP. */
+    @SerializedName("tms_remontee")
+    private String tmsRemontee;
 
     /** Montant total TTC de la commande. */
     @SerializedName("total_ttc")
     private double totalTTC;
 
     /** Liste des lignes de commande (Articles). */
-    @SerializedName("lines")
+    @SerializedName("lignes")
     private List<LigneCommande> lignes;
-
-    /** Date de remontée vers l'ERP. */
-    @SerializedName("tms_remontee")
-    private String tmsRemontee;
-
-    /** Nom et prénom de l'utilisateur ayant saisi la commande. */
-    @SerializedName("user_saisie")
-    private String userSaisie;
 
     /**
      * Constructeur par défaut
@@ -62,7 +62,9 @@ public class Commande implements Serializable {
     public Commande() {
         this.idLocal = UUID.randomUUID().toString();
         this.lignes = new ArrayList<>();
-        this.userSaisie = "";
+        this.fkUserSaisie = "";
+        this.tmsRemontee = "";
+        this.idCommandeErp = null;
     }
 
     /**
@@ -130,6 +132,22 @@ public class Commande implements Serializable {
     }
 
     /**
+     * Récupère l'ID de l'utilisateur qui a saisi la commande.
+     * @return ID utilisateur.
+     */
+    public String getFkUserSaisie() {
+        return fkUserSaisie;
+    }
+
+    /**
+     * Définit l'utilisateur qui a saisi la commande.
+     * @param fkUserSaisie ID utilisateur.
+     */
+    public void setFkUserSaisie(String fkUserSaisie) {
+        this.fkUserSaisie = fkUserSaisie;
+    }
+
+    /**
      * Récupère la date de la commande.
      * @return Date sous forme de texte.
      */
@@ -143,6 +161,22 @@ public class Commande implements Serializable {
      */
     public void setDateCommande(String dateCommande) {
         this.dateCommande = dateCommande;
+    }
+
+    /**
+     * Récupère la date d'envoi vers le serveur.
+     * @return Date d'envoi.
+     */
+    public String getTmsRemontee() {
+        return tmsRemontee;
+    }
+
+    /**
+     * Définit la date d'envoi vers le serveur.
+     * @param tmsRemontee Date d'envoi.
+     */
+    public void setTmsRemontee(String tmsRemontee) {
+        this.tmsRemontee = tmsRemontee;
     }
 
     /**
@@ -175,37 +209,5 @@ public class Commande implements Serializable {
      */
     public void setLignes(List<LigneCommande> lignes) {
         this.lignes = lignes;
-    }
-
-    /**
-     * Récupère la date d'envoi vers le serveur.
-     * @return Date d'envoi.
-     */
-    public String getTmsRemontee() {
-        return tmsRemontee;
-    }
-
-    /**
-     * Définit la date d'envoi vers le serveur.
-     * @param tmsRemontee Date d'envoi.
-     */
-    public void setTmsRemontee(String tmsRemontee) {
-        this.tmsRemontee = tmsRemontee;
-    }
-
-    /**
-     * Récupère l'ID de l'utilisateur qui a saisi la commande.
-     * @return ID utilisateur.
-     */
-    public String getUserSaisie() {
-        return userSaisie;
-    }
-
-    /**
-     * Définit l'utilisateur qui a saisi la commande.
-     * @param userSaisie ID utilisateur.
-     */
-    public void setUserSaisie(String userSaisie) {
-        this.userSaisie = userSaisie;
     }
 }
