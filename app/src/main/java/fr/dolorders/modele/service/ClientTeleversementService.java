@@ -23,14 +23,14 @@ public class ClientTeleversementService {
 
     private final Context appContext;
     private final ApiService apiService;
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
     private final ClientService clientService;
     private RequestQueue fileRequete;
 
     public ClientTeleversementService(Context context) {
         this.appContext = context.getApplicationContext();
         this.apiService = new ApiService(context);
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
         this.clientService = new ClientService(context);
     }
 
@@ -96,7 +96,7 @@ public class ClientTeleversementService {
                                           Response.Listener<Integer> successListener,
                                           Response.ErrorListener errorListener) {
 
-        String url = buildUrl(fichierService.getUrlCourante(), "thirdparties");
+        String url = buildUrl(preferenceService.getUrlCourante(), "thirdparties");
         JSONObject body = preparerJsonThirdparty(client);
 
         StringRequest requete = new StringRequest(
@@ -116,7 +116,7 @@ public class ClientTeleversementService {
             @Override
             public String getBodyContentType() { return "application/json; charset=utf-8"; }
             @Override
-            public Map<String, String> getHeaders() { return apiService.buildDolibarrHeaders(fichierService.getToken()); }
+            public Map<String, String> getHeaders() { return apiService.buildDolibarrHeaders(preferenceService.getToken()); }
         };
         requete.setShouldCache(false);
         getFileRequete().add(requete);
@@ -126,7 +126,7 @@ public class ClientTeleversementService {
                                          Response.Listener<JSONObject> successListener,
                                          Response.ErrorListener errorListener) {
 
-        String url = buildUrl(fichierService.getUrlCourante(), "dolcustomersapi/dol_clients");
+        String url = buildUrl(preferenceService.getUrlCourante(), "dolcustomersapi/dol_clients");
         final String requestBody = preparerJsonDolOrders(client, idDolibarr, etape1Reussie).toString();
 
         StringRequest requete = new StringRequest(
@@ -146,7 +146,7 @@ public class ClientTeleversementService {
             public String getBodyContentType() { return "application/json; charset=utf-8"; }
             @Override
             public Map<String, String> getHeaders() {
-                Map<String, String> headers = apiService.buildDolibarrHeaders(fichierService.getToken());
+                Map<String, String> headers = apiService.buildDolibarrHeaders(preferenceService.getToken());
                 headers.put("Accept", "application/json");
                 return headers;
             }

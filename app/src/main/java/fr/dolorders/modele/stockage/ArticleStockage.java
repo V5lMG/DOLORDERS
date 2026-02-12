@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Article;
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 
 /**
  * Gestion du stockage des articles (produits/services) sur fichiers internes.
@@ -34,7 +34,7 @@ public class ArticleStockage {
 
     private final Context context;
 
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Constructeur.
@@ -43,7 +43,7 @@ public class ArticleStockage {
      */
     public ArticleStockage(Context context) {
         this.context = context;
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -55,18 +55,16 @@ public class ArticleStockage {
      *
      * @param articles La liste des objets Article à stocker.
      */
-    public void sauvegarderArticlesImportes(List<Article> articles) throws IOException {
+    public void sauvegarderArticlesImportes(List<Article> articles) throws IOException, JSONException {
         JSONArray jsonArray = new JSONArray();
 
         for (Article article : articles) {
             try {
                 JSONObject jsonObject = new JSONObject();
-                // On utilise les clés JSON qui correspondent à l'API Dolibarr
-                // pour faciliter la relecture ou le debug.
                 jsonObject.put("id", article.getId());
                 jsonObject.put("ref", article.getRef());
                 jsonObject.put("label", article.getLabel());
-                jsonObject.put("price", article.getPrixHT()); // Attention au mapping : price -> prixHT
+                jsonObject.put("price", article.getPrixHT());
                 jsonObject.put("tva_tx", article.getTvaTx());
 
                 jsonArray.put(jsonObject);
@@ -75,8 +73,7 @@ public class ArticleStockage {
             }
         }
 
-        // Écriture dans le fichier via l'utilitaire
-        fichierService.ecrireFichier(FICHIER_ARTICLES, jsonArray.toString());
+        preferenceService.ecrireFichier(FICHIER_ARTICLES, jsonArray.toString(4));
     }
 
     /**
@@ -86,7 +83,7 @@ public class ArticleStockage {
      */
     public List<Article> recupererArticles() throws IOException {
         List<Article> articles = new ArrayList<>();
-        String jsonContent = fichierService.lireFichier(FICHIER_ARTICLES);
+        String jsonContent = preferenceService.lireFichier(FICHIER_ARTICLES);
 
         if (jsonContent == null || jsonContent.isEmpty()) {
             return articles;
@@ -102,7 +99,7 @@ public class ArticleStockage {
                 article.setId(obj.optString("id"));
                 article.setRef(obj.optString("ref"));
                 article.setLabel(obj.optString("label"));
-                article.setPrixHT(obj.optString("price")); // On relit 'price' vers prixHT
+                article.setPrixHT(obj.optString("price"));
                 article.setTvaTx(obj.optString("tva_tx"));
 
                 articles.add(article);
@@ -115,7 +112,7 @@ public class ArticleStockage {
     }
 
     /**
-     * Supprime le fichier des articles (ex: lors d'une déconnexion).
+     * Supprime le fichier des articles
      */
     public void effacerTout() {
         context.deleteFile(FICHIER_ARTICLES);

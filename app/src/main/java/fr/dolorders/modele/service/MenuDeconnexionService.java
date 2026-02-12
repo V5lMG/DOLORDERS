@@ -17,7 +17,7 @@ import fr.dolorders.controleur.ConnexionActivite;
 
 /**
  * Service UI pour la gestion du menu utilisateur et de la déconnexion.
- * Gère l'affichage du PopupMenu et le nettoyage des données via FichierService.
+ * Gère l'affichage du PopupMenu et le nettoyage des données via PreferenceService.
  *
  * @author Valentin Munier-Génie
  * @author Rodrigo Xavier Taborda
@@ -25,7 +25,7 @@ import fr.dolorders.controleur.ConnexionActivite;
 public class MenuDeconnexionService {
 
     /** Service de gestion des données (Identité, Token). */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /**
      * Initialise le service de déconnexion.
@@ -33,7 +33,7 @@ public class MenuDeconnexionService {
      * @param context contexte pour initialiser l'accès aux fichiers
      */
     public MenuDeconnexionService(Context context) {
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -93,8 +93,8 @@ public class MenuDeconnexionService {
                 Toast.LENGTH_SHORT
         ).show();
 
-        fichierService.effacerIdentite();
-        fichierService.effacerToken();
+        preferenceService.effacerIdentite();
+        preferenceService.effacerToken();
 
         Intent intent = new Intent(activite, ConnexionActivite.class);
 

@@ -34,7 +34,7 @@ import java.lang.reflect.Method;
  * Scénario :
  * 1. Teste l'attachement du listener.
  * 2. Teste la méthode privée 'deconnecter' via réflexion pour valider :
- * - Le nettoyage via le FichierService injecté.
+ * - Le nettoyage via le PreferenceService injecté.
  * - La navigation (Intent) et la fermeture de l'activité.
  */
 public class MenuDeconnexionServiceTest {
@@ -50,7 +50,7 @@ public class MenuDeconnexionServiceTest {
 
     // Le mock qui va remplacer l'instance interne
     @Mock
-    private FichierService fichierService;
+    private PreferenceService preferenceService;
 
     // Toast reste statique (Android framework)
     private MockedStatic<Toast> mockedToast;
@@ -61,15 +61,15 @@ public class MenuDeconnexionServiceTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Prévention du crash lors du 'new FichierService(context)'
+        // 1. Prévention du crash lors du 'new PreferenceService(context)'
         when(context.getApplicationContext()).thenReturn(context);
 
         // 2. Instanciation du service
         menuService = new MenuDeconnexionService(context);
 
-        // 3. Injection du Mock FichierService via Réflexion
+        // 3. Injection du Mock PreferenceService via Réflexion
         // On remplace l'instance réelle créée dans le constructeur par notre Mock
-        injecterChampPrive("fichierService", fichierService);
+        injecterChampPrive("preferenceService", preferenceService);
 
         // 4. Configuration du Mock Toast
         mockedToast = Mockito.mockStatic(Toast.class);
@@ -96,7 +96,7 @@ public class MenuDeconnexionServiceTest {
 
     /**
      * Teste la logique de déconnexion (Méthode privée).
-     * Vérifie le nettoyage des données via l'instance de FichierService.
+     * Vérifie le nettoyage des données via l'instance de PreferenceService.
      */
     @Test
     public void deconnecter_LogiqueMetier_NettoieEtRedirige() throws Exception {
@@ -113,8 +113,8 @@ public class MenuDeconnexionServiceTest {
 
             // VERIFICATION 2 : Nettoyage des données
             // On vérifie les appels sur l'instance mockée injectée
-            verify(fichierService).effacerIdentite();
-            verify(fichierService).effacerToken();
+            verify(preferenceService).effacerIdentite();
+            verify(preferenceService).effacerToken();
 
             // VERIFICATION 3 : Navigation
             Intent intentCree = mockedIntent.constructed().get(0);

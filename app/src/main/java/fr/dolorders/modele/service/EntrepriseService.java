@@ -30,7 +30,7 @@ import java.util.Map;
 public class EntrepriseService extends ApiService {
 
     /** Service de gestion des fichiers et tokens. */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /** File de requêtes Volley pour les appels réseau. */
     private RequestQueue fileRequete;
@@ -62,7 +62,7 @@ public class EntrepriseService extends ApiService {
      */
     public EntrepriseService(Context context) {
         super(context.getApplicationContext());
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
     }
 
     /**
@@ -84,8 +84,8 @@ public class EntrepriseService extends ApiService {
      */
     public void recupererLogoEntreprise(RappelLogo rappel) {
         // Récupération via le service injecté
-        String baseUrl = fichierService.getUrlCourante();
-        String token = fichierService.getToken();
+        String baseUrl = preferenceService.getUrlCourante();
+        String token = preferenceService.getToken();
 
         boolean prerequisOk = verifierPrerequis(baseUrl, token);
 

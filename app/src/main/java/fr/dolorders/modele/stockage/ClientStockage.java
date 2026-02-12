@@ -15,13 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.modele.objet.Client;
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
  * Stockage des clients sur fichiers internes.
  * Gère :
- * - lecture des fichiers local et importé via FichierService
+ * - lecture des fichiers local et importé via PreferenceService
  * - détection de doublon (nom + mail)
  * - ajout d'un client dans le fichier local
  *
@@ -30,7 +30,7 @@ import fr.dolorders.utilitaire.JsonUtilitaire;
 public class ClientStockage {
 
     /** Service de gestion des fichiers (I/O). */
-    private final FichierService fichierService;
+    private final PreferenceService preferenceService;
 
     /** Nom du fichier des clients locaux. */
     private final String fichierLocal;
@@ -41,13 +41,13 @@ public class ClientStockage {
     /**
      * Construit le service de stockage.
      *
-     * @param context contexte Android (pour initialiser FichierService)
+     * @param context contexte Android (pour initialiser PreferenceService)
      * @param fichierLocal nom du fichier local
      * @param fichierImporte nom du fichier importé
      */
     public ClientStockage(Context context, String fichierLocal,
                           String fichierImporte) {
-        this.fichierService = new FichierService(context);
+        this.preferenceService = new PreferenceService(context);
         this.fichierLocal = fichierLocal;
         this.fichierImporte = fichierImporte;
     }
@@ -83,7 +83,7 @@ public class ClientStockage {
     public void ajouterDansLocal(Client client) throws IOException, JSONException {
         JSONArray locaux = chargerTableau(fichierLocal);
         locaux.put(JsonUtilitaire.ObjetToJsonObject(client));
-        fichierService.ecrireFichier(fichierLocal, locaux.toString(4));
+        preferenceService.ecrireFichier(fichierLocal, locaux.toString(4));
     }
 
     /**
@@ -103,7 +103,7 @@ public class ClientStockage {
             }
         }
 
-        fichierService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
+        preferenceService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
     }
 
     /**
@@ -136,7 +136,7 @@ public class ClientStockage {
             nouveauTableau.put(JsonUtilitaire.ObjetToJsonObject(clientModifie));
         }
 
-        fichierService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
+        preferenceService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
     }
 
     /**
@@ -148,7 +148,7 @@ public class ClientStockage {
      * @throws JSONException JSON invalide
      */
     private JSONArray chargerTableau(String nomFichier) throws IOException, JSONException {
-        String contenu = fichierService.lireFichier(nomFichier);
+        String contenu = preferenceService.lireFichier(nomFichier);
 
         if (contenu == null || contenu.trim().isEmpty()) {
             return new JSONArray();
@@ -173,8 +173,11 @@ public class ClientStockage {
     }
 
     /**
-     * Vérifie si un client identique existe déjà dans le tableau.
-     * Puisque les champs sont obligatoires dans le formulaire, on compare directement les valeurs.
+     * Vérifie si un client identique
+     * existe déjà dans le tableau.
+     * Puisque les champs sont
+     * obligatoires dans le formulaire,
+     * on compare directement les valeurs.
      *
      * @param tableau Le tableau JSON à parcourir.
      * @param nouveau Le client à comparer.
@@ -226,7 +229,6 @@ public class ClientStockage {
             tableau.put(JsonUtilitaire.ObjetToJsonObject(client));
         }
 
-        // On écrit uniquement dans le fichier dédié aux imports
-        fichierService.ecrireFichier(fichierImporte, tableau.toString());
+        preferenceService.ecrireFichier(fichierImporte, tableau.toString(4));
     }
 }

@@ -40,7 +40,7 @@ import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Tests unitaires pour AuthentificationService.
- * Utilise la réflexion pour injecter les mocks de ApiService et FichierService,
+ * Utilise la réflexion pour injecter les mocks de ApiService et PreferenceService,
  * car ils sont instanciés en dur dans le constructeur de la classe testée.
  */
 public class AuthentificationServiceTest {
@@ -58,7 +58,7 @@ public class AuthentificationServiceTest {
     private ApiService apiService;
 
     @Mock
-    private FichierService fichierService;
+    private PreferenceService preferenceService;
 
     @Mock
     private Response.Listener<Utilisateur> successListener;
@@ -85,7 +85,7 @@ public class AuthentificationServiceTest {
         // ---------------------------------------------------------------------
         injecterChampPrive("fileRequete", requestQueue); // Empêche Volley.newRequestQueue
         injecterChampPrive("apiService", apiService);
-        injecterChampPrive("fichierService", fichierService);
+        injecterChampPrive("preferenceService", preferenceService);
 
         // ---------------------------------------------------------------------
         // CONFIGURATION DES MOCKS
@@ -139,8 +139,8 @@ public class AuthentificationServiceTest {
 //        livrerReponseVolley(requestUser, jsonUsers);
 //
 //        // 7. Vérifications finales
-//        // Identité sauvegardée via FichierService
-//        verify(fichierService).sauvegarderIdentite(eq("Wayne"), eq("Bruce"));
+//        // Identité sauvegardée via PreferenceService
+//        verify(preferenceService).sauvegarderIdentite(eq("Wayne"), eq("Bruce"));
 //        // Callback de succès appelé
 //        verify(successListener).onResponse(any(Utilisateur.class));
 //    }

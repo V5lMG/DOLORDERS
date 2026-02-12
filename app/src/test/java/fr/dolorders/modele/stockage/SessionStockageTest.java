@@ -27,11 +27,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fr.dolorders.modele.service.FichierService;
+import fr.dolorders.modele.service.PreferenceService;
 
 /**
  * Tests unitaires purs (JVM) pour SessionStockage.
- * Utilise la réflexion pour injecter un Mock de FichierService à la place
+ * Utilise la réflexion pour injecter un Mock de PreferenceService à la place
  * de l'instance réelle créée dans le constructeur.
  */
 public class SessionStockageTest {
@@ -40,7 +40,7 @@ public class SessionStockageTest {
     private Context context;
 
     @Mock
-    private FichierService fichierService;
+    private PreferenceService preferenceService;
 
     private SessionStockage sessionStockage;
 
@@ -48,14 +48,14 @@ public class SessionStockageTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Prévention du crash dans le constructeur (new FichierService(context))
+        // 1. Prévention du crash dans le constructeur (new PreferenceService(context))
         when(context.getApplicationContext()).thenReturn(context);
 
         // 2. Instanciation
         sessionStockage = new SessionStockage(context);
 
-        // 3. Injection du Mock FichierService via Réflexion
-        injecterChampPrive("fichierService", fichierService);
+        // 3. Injection du Mock PreferenceService via Réflexion
+        injecterChampPrive("preferenceService", preferenceService);
     }
 
     @Test
@@ -66,7 +66,7 @@ public class SessionStockageTest {
         sessionStockage.sauvegarderUrlEtHistorique(urlSale);
 
         // Vérifie que l'URL a été trimmée avant d'être passée au service
-        verify(fichierService).sauvegarderUrlEtHistorique(urlPropre);
+        verify(preferenceService).sauvegarderUrlEtHistorique(urlPropre);
     }
 
     @Test
@@ -76,7 +76,7 @@ public class SessionStockageTest {
         sessionStockage.sauvegarderUrlEtHistorique("   ");
 
         // Vérifie qu'aucun appel n'a été fait
-        verify(fichierService, never()).sauvegarderUrlEtHistorique(anyString());
+        verify(preferenceService, never()).sauvegarderUrlEtHistorique(anyString());
     }
 
     @Test
@@ -85,7 +85,7 @@ public class SessionStockageTest {
         simulationSet.add("url1");
         simulationSet.add("url2");
 
-        when(fichierService.getHistoriqueUrls()).thenReturn(simulationSet);
+        when(preferenceService.getHistoriqueUrls()).thenReturn(simulationSet);
 
         Set<String> resultat = sessionStockage.lireHistoriqueUrlsSet();
 
@@ -96,7 +96,7 @@ public class SessionStockageTest {
     @Test
     public void lireHistoriqueSet_RetourneVide_SiFichierNull() {
         // Simulation d'un retour null du service (cas rare mais possible)
-        when(fichierService.getHistoriqueUrls()).thenReturn(null);
+        when(preferenceService.getHistoriqueUrls()).thenReturn(null);
 
         Set<String> resultat = sessionStockage.lireHistoriqueUrlsSet();
 
@@ -109,7 +109,7 @@ public class SessionStockageTest {
     public void lireHistoriqueListe_ConvertitSetEnListe() {
         Set<String> simulationSet = new LinkedHashSet<>(Arrays.asList("A", "B"));
 
-        when(fichierService.getHistoriqueUrls()).thenReturn(simulationSet);
+        when(preferenceService.getHistoriqueUrls()).thenReturn(simulationSet);
 
         List<String> resultat = sessionStockage.lireHistoriqueUrlsListe();
 
@@ -125,7 +125,7 @@ public class SessionStockageTest {
 
         sessionStockage.sauvegarderTokenSecurise(tokenSale);
 
-        verify(fichierService).sauvegarderToken(tokenPropre);
+        verify(preferenceService).sauvegarderToken(tokenPropre);
     }
 
     @Test
@@ -134,12 +134,12 @@ public class SessionStockageTest {
         sessionStockage.sauvegarderTokenSecurise("");
         sessionStockage.sauvegarderTokenSecurise("   ");
 
-        verify(fichierService, never()).sauvegarderToken(anyString());
+        verify(preferenceService, never()).sauvegarderToken(anyString());
     }
 
     @Test
     public void recupererToken_RetourneToken_SiPresent() {
-        when(fichierService.getToken()).thenReturn("  TOKEN_EXISTANT  ");
+        when(preferenceService.getToken()).thenReturn("  TOKEN_EXISTANT  ");
 
         String resultat = sessionStockage.recupererTokenSecurise();
 
@@ -150,11 +150,11 @@ public class SessionStockageTest {
     @Test
     public void recupererToken_RetourneNull_SiVideOuNull() {
         // Cas 1 : Service retourne null
-        when(fichierService.getToken()).thenReturn(null);
+        when(preferenceService.getToken()).thenReturn(null);
         assertNull(sessionStockage.recupererTokenSecurise());
 
         // Cas 2 : Service retourne chaîne vide ou espaces
-        when(fichierService.getToken()).thenReturn("   ");
+        when(preferenceService.getToken()).thenReturn("   ");
         assertNull(sessionStockage.recupererTokenSecurise());
     }
 

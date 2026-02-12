@@ -13,15 +13,15 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:paddingTop="@dimen/header_padding_vertical"
+        android:paddingBottom="@dimen/header_padding_vertical"
+        android:paddingStart="@dimen/header_padding_horizontal"
+        android:paddingEnd="@dimen/header_padding_horizontal">
 
         <ImageView
             android:id="@+id/menu_hamburger"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="@dimen/header_icon_menu_size"
+            android:layout_height="@dimen/header_icon_menu_size"
             android:src="@drawable/ic_menu"
             android:contentDescription="@string/desc_menu_hamburger"
             app:tint="@color/white"
@@ -38,16 +38,16 @@
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackground"
-            android:padding="10dp"
-            android:layout_marginStart="12dp"
+            android:padding="@dimen/header_user_container_padding"
+            android:layout_marginStart="@dimen/header_margin_tiny"
             app:layout_constraintStart_toEndOf="@id/menu_hamburger"
             app:layout_constraintEnd_toStartOf="@id/statut_wifi"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginEnd="10dp"
+                android:layout_width="@dimen/header_icon_user_size"
+                android:layout_height="@dimen/header_icon_user_size"
+                android:layout_marginEnd="@dimen/header_margin_small"
                 android:src="@drawable/ic_utilisateur"
                 app:tint="@color/white"
                 android:contentDescription="@null"/>
@@ -59,15 +59,15 @@
                 android:text="@string/toolbar_utilisateur_defaut"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:textSize="16sp"
+                android:textSize="@dimen/header_text_user_size"
                 android:maxLines="1"
                 android:ellipsize="end"/>
 
             <ImageView
                 android:id="@+id/icone_chevron_user"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="15dp"
+                android:layout_width="@dimen/header_icon_chevron_size"
+                android:layout_height="@dimen/header_icon_chevron_size"
+                android:layout_marginStart="@dimen/header_margin_medium"
                 android:src="@drawable/ic_fleche_bas"
                 android:contentDescription="@string/desc_fleche_user"
                 app:tint="@color/white"/>
@@ -75,9 +75,9 @@
 
         <ImageView
             android:id="@+id/statut_wifi"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="16dp"
+            android:layout_width="@dimen/header_icon_status_size"
+            android:layout_height="@dimen/header_icon_status_size"
+            android:layout_marginEnd="@dimen/header_margin_medium"
             android:src="@drawable/ic_wifi_off"
             android:contentDescription="@string/desc_statut_wifi"
             app:layout_constraintEnd_toStartOf="@id/logo_entreprise"
@@ -86,9 +86,9 @@
 
         <ImageView
             android:id="@+id/logo_entreprise"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:padding="4dp"
+            android:layout_width="@dimen/header_logo_company_size"
+            android:layout_height="@dimen/header_logo_company_size"
+            android:padding="2dp"
             android:src="@android:drawable/ic_menu_gallery"
             android:contentDescription="@string/desc_logo"
             app:layout_constraintEnd_toEndOf="parent"
@@ -98,8 +98,8 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/header_bas"
             android:layout_width="0dp"
-            android:layout_height="68dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="@dimen/header_bottom_height"
+            android:layout_marginTop="@dimen/header_separator_margin_top"
             app:layout_constraintTop_toBottomOf="@id/container_user_dropdown"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -107,7 +107,7 @@
             <View
                 android:id="@+id/separateur_header"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
+                android:layout_height="@dimen/header_separator_height"
                 android:background="@color/gris_texte"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -126,8 +126,8 @@
 
                 <ImageView
                     android:id="@+id/page_logo"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
+                    android:layout_width="@dimen/header_icon_page_size"
+                    android:layout_height="@dimen/header_icon_page_size"
                     android:contentDescription="@string/desc_logo_page"
                     app:tint="@color/white" />
 
@@ -135,11 +135,11 @@
                     android:id="@+id/page_titre"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="@dimen/header_margin_medium"
                     android:textColor="@color/white"
                     android:textStyle="bold"
                     android:textAllCaps="true"
-                    android:textSize="18sp"
+                    android:textSize="@dimen/header_text_title_size"
                     android:maxLines="1"
                     android:ellipsize="end" />
             </LinearLayout>

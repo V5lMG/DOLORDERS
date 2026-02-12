@@ -1,6 +1,8 @@
 # clients_data.py
 
 import random
+import json
+import os
 
 # =============================================================
 # ENTREPRISES REELLES (utilisées max 3 fois)
@@ -135,28 +137,33 @@ def random_email(prenom, nom):
 
 def generate_clients():
     clients = []
-    total = 2000
+    target_count = 2000
+    
+    print(f"--- DÉMARRAGE DE LA GÉNÉRATION DE {target_count} CLIENTS ---")
 
-    # 1) entreprises réelles (max 3 fois)
     real_pool = []
-
     for name, city in ENTREPRISES_REELLES:
-        real_pool.extend([(name, city)] * 3)  # 3 occurrences
+        real_pool.extend([(name, city)] * 3)
+    
+    count_real = len(real_pool)
+    print(f"-> {count_real} entrées créées à partir des entreprises réelles.")
 
-    # 2) compléter avec des entreprises fictives jusqu’à 2000
-    remaining = total - len(real_pool)
+    remaining = target_count - count_real
+    print(f"-> Génération de {remaining} entreprises fictives supplémentaires...")
 
-    for _ in range(remaining):
+    for i in range(remaining):
         name = f"{random.choice(PREFIXES)} {random.choice(SUFFIXES)}"
         city, cp, dep = random.choice(VILLES)
         real_pool.append((name, city))
+        if (i + 1) % 500 == 0:
+            print(f"   [Fictives] {i + 1}/{remaining} générées...")
 
+    print("-> Mélange du pool d'entreprises...")
     random.shuffle(real_pool)
 
-    # 3) construction finale
-    for name, city in real_pool:
+    print("-> Construction des fiches clients détaillées...")
+    for index, (name, city) in enumerate(real_pool):
         ville, cp, dep = VILLE_INDEX[city]
-
         prenom = random.choice(PRENOMS)
         nom = random.choice(NOMS)
         rue = random.choice(RUES)
@@ -176,7 +183,28 @@ def generate_clients():
             "state_id": dep,
             "phone": random_phone(),
             "email": random_email(prenom, nom),
-            "sales_representatives": [3],
+            "id_commercial": random.choice([3, 6]),
         })
+        
+        if (index + 1) % 500 == 0:
+            print(f"   [Final] {index + 1}/{target_count} fiches complétées...")
 
+    print(f"--- GÉNÉRATION TERMINÉE : {len(clients)} CLIENTS PRÊTS ---\n")
     return clients
+
+def save_to_json(clients, filename="clients_data.json"):
+    """ Sauvegarde la liste des clients dans un fichier JSON """
+    print(f"-> Sauvegarde des données dans {filename}...")
+    try:
+        with open(filename, 'w', encoding='utf-8') as f:
+            json.dump(clients, f, indent=4, ensure_ascii=False)
+        print(f"✅ Succès ! Fichier enregistré : {os.path.abspath(filename)}")
+    except Exception as e:
+        print(f"❌ Erreur lors de la sauvegarde : {e}")
+
+# =============================================================
+# EXÉCUTION
+# =============================================================
+if __name__ == "__main__":
+    liste_clients = generate_clients()
+    save_to_json(liste_clients)

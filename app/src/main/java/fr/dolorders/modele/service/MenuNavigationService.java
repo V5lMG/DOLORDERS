@@ -62,19 +62,31 @@ public class MenuNavigationService {
 
         if (itemId == R.id.accueil) {
             targetActivity = AccueilActivite.class;
+            pageName = "Accueil";
         }
         else if (itemId == R.id.nav_clients) {
             targetActivity = ClientActivite.class;
+            pageName = "Affichage des clients";
         }
         else if (itemId == R.id.nav_commandes) {
             targetActivity = CommandeActivite.class;
+            pageName = "Affichage des commandes non envoyées";
         }
-
         else if (itemId == R.id.nav_creer_client) {
+            if (activite instanceof AccueilActivite || activite instanceof ClientActivite) {
+                fermerTiroir(tiroir);
+                if (activite instanceof AccueilActivite) {
+                    ((AccueilActivite) activite).onClickCreerClient(null);
+                } else if (activite instanceof ClientActivite) {
+                    ((ClientActivite) activite).onClickAjouterClient(null);
+                }
+                return true;
+            }
             targetActivity = CreerClientActivite.class;
         }
         else if (itemId == R.id.nav_creer_commande) {
             messageToast = "Incoming Soon";
+            pageName = "Création d'une commande";
         }
 
         else if (itemId == R.id.nav_envoi_donnees || itemId == R.id.nav_synchro_donnees) {

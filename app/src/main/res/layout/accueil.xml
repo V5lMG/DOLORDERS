@@ -9,16 +9,16 @@
         android:id="@+id/contenu_home"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="20dp">
+        android:paddingBottom="12dp">
 
         <TextView
             android:id="@+id/sous_titre"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
+            android:layout_margin="12dp"
             android:text="@string/acc_sous_titre"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -29,8 +29,8 @@
             style="@style/Widget.Dol.CardWidget"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="12dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/sous_titre">
@@ -38,10 +38,10 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
+                android:padding="12dp"
                 android:text="@string/acc_message_bienvenue"
                 android:textColor="@color/text_secondary"
-                android:textSize="15sp" />
+                android:textSize="14sp" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -49,8 +49,8 @@
             style="@style/Widget.Dol.CardWidget"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginHorizontal="12dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/card_welcome">
@@ -59,21 +59,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="6dp"
                     android:text="@string/acc_statut_titre"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -83,7 +83,7 @@
                         android:layout_weight="1"
                         android:text="@string/acc_derniere_synchro"
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/texte_derniere_synchro"
@@ -91,14 +91,14 @@
                         android:layout_height="wrap_content"
                         android:text="@string/acc_barre_textuel"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -108,7 +108,7 @@
                         android:layout_weight="1"
                         android:text="@string/acc_elements_en_attente"
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/texte_elements_en_attente"
@@ -116,7 +116,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/acc_valeur_defaut_pour_donnee_en_attente"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -132,7 +132,7 @@
                         android:layout_weight="1"
                         android:text="@string/acc_connexion"
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/texte_statut_connexion"
@@ -140,7 +140,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/acc_connexion_ok"
                         android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -151,9 +151,8 @@
             android:id="@+id/grille_actions"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="2dp"
-            android:layout_marginHorizontal="8dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="6dp"
             android:columnCount="2"
             android:rowCount="2"
             android:useDefaultMargins="true"
@@ -168,11 +167,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickListeClients"
                 android:text="@string/menu_clients"
                 app:icon="@drawable/ic_client"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_create_order"
@@ -181,11 +184,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickListeCommandes"
                 android:text="@string/menu_commandes"
                 app:icon="@drawable/ic_commande"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_ajout_client"
@@ -194,11 +201,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickCreerClient"
                 android:text="@string/tool_bar_item_menu_clients"
                 app:icon="@drawable/ic_croix_ajout"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_ajout_commande"
@@ -207,11 +218,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickCreerCommande"
                 android:text="@string/tool_bar_item_menu_commandes"
                 app:icon="@drawable/ic_croix_ajout"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
         </GridLayout>
 
@@ -221,7 +236,7 @@
             android:layout_height="wrap_content"
             android:text="@string/synchronisation_des_donnees"
             android:textColor="@color/text_primary"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginStart="16dp"
             android:layout_marginTop="12dp"
@@ -232,15 +247,13 @@
             android:id="@+id/grille_syncro"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            android:layout_marginHorizontal="6dp"
             android:columnCount="2"
             android:rowCount="1"
             android:useDefaultMargins="true"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/titre_synchro"
-            app:layout_constraintVertical_bias="0.0">
+            app:layout_constraintTop_toBottomOf="@+id/titre_synchro">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_send_data"
@@ -249,11 +262,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickEnvoyerDonnees"
                 android:text="@string/tool_bar_item_menu_envoi_donnees"
                 app:icon="@drawable/ic_envoyer_donnee"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_reload_data"
@@ -262,11 +279,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_gravity="fill"
-                android:minHeight="60dp"
+                android:minHeight="52dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textSize="13sp"
                 android:onClick="onClickRechargerDonnees"
                 android:text="@string/tool_bar_item_menu_recuperer_donnees"
                 app:icon="@drawable/ic_recuperer_donnee"
-                app:iconGravity="textStart" />
+                app:iconGravity="textStart"
+                app:iconSize="20dp" />
 
         </GridLayout>
 

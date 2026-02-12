@@ -38,7 +38,7 @@ def generate_products():
 
     products = []
     
-    # 1. Génération des Softs (environ 150)
+    # Génération des Softs (environ 150)
     for m in categories["softs"]["marques"]:
         for s in categories["softs"]["saveurs"]:
             for f in categories["softs"]["formats"]:
@@ -52,7 +52,7 @@ def generate_products():
                     "note_public": "Boisson rafraîchissante sans alcool"
                 })
 
-    # 2. Génération des Bières (environ 150)
+    # Génération des Bières (environ 150)
     for m in categories["bieres"]["marques"]:
         for t in categories["bieres"]["types"]:
             for f in categories["bieres"]["formats"]:
@@ -66,7 +66,7 @@ def generate_products():
                     "note_public": f"Bière de type {t}"
                 })
 
-    # 3. Génération des Vins (environ 100)
+    # Génération des Vins (environ 100)
     for r in categories["vins"]["regions"]:
         for c in categories["vins"]["couleurs"]:
             for g in categories["vins"]["gammes"]:
@@ -80,7 +80,7 @@ def generate_products():
                     "note_public": f"Vin de région {r}"
                 })
 
-    # 4. Génération des Spiritueux (On complète jusqu'à 500)
+    # Génération des Spiritueux
     for m in categories["spiritueux"]["marques"]:
         for f in categories["spiritueux"]["formats"]:
             if len(products) >= 500: break
@@ -93,4 +93,25 @@ def generate_products():
                 "note_public": "Spiritueux premium"
             })
 
-    return products[:500] # On s'assure d'en avoir exactement 500
+    return products[:576]
+
+
+# Pour tester
+if __name__ == "__main__":
+    all_products = generate_products()
+    
+    print("-" * 30)
+    print(f"GÉNÉRATION RÉUSSIE")
+    print(f"Nombre total de produits : {len(all_products)}")
+    print("-" * 30)
+    
+    print("Aperçu des premiers produits :")
+    for p in all_products[:5]:
+        print(f"[{p['ref']}] {p['label']} - {p['price_ttc']}€")
+    
+    print("\n...")
+    
+    for p in all_products[-5:]:
+        print(f"[{p['ref']}] {p['label']} - {p['price_ttc']}€")
+    
+    print("-" * 30)

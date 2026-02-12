@@ -1,6 +1,6 @@
 /*
  * Pas de copyright ni de droit d'auteur           01/02/2026
- * FichierServiceTest.java
+ * PreferenceServiceTest.java
  */
 package fr.dolorders.modele.service;
 
@@ -35,10 +35,10 @@ import java.util.Set;
 import fr.dolorders.utilitaire.CryptoUtilitaire;
 
 /**
- * Tests unitaires pour FichierService.
+ * Tests unitaires pour PreferenceService.
  * Verifie la persistance des fichiers, des preferences et la securite des tokens.
  */
-public class FichierServiceTest {
+public class PreferenceServiceTest {
 
     @Mock
     private Context context;
@@ -50,7 +50,7 @@ public class FichierServiceTest {
     private SharedPreferences.Editor editor;
 
     private MockedStatic<CryptoUtilitaire> mockedCrypto;
-    private FichierService service;
+    private PreferenceService service;
 
     @Before
     public void setUp() {
@@ -69,7 +69,7 @@ public class FichierServiceTest {
         // Mock statique pour le chiffrement
         mockedCrypto = Mockito.mockStatic(CryptoUtilitaire.class);
 
-        service = new FichierService(context);
+        service = new PreferenceService(context);
     }
 
     @After

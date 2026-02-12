@@ -36,7 +36,7 @@ import java.lang.reflect.Method;
 /**
  * Tests unitaires purs (JVM) pour EntrepriseService.
  * Ce test valide le service refactorisé qui utilise désormais
- * une instance de FichierService (injectée via réflexion pour le test).
+ * une instance de PreferenceService (injectée via réflexion pour le test).
  */
 public class EntrepriseServiceTest {
 
@@ -51,7 +51,7 @@ public class EntrepriseServiceTest {
 
     // Le mock de l'objet qui remplace les appels statiques
     @Mock
-    private FichierService fichierService;
+    private PreferenceService preferenceService;
 
     // Seul Uri reste statique car c'est une classe Android finale
     private MockedStatic<Uri> mockedUri;
@@ -75,16 +75,16 @@ public class EntrepriseServiceTest {
         // A. Injection de la RequestQueue Volley
         injecterChampPrive(service, "fileRequete", requestQueue);
 
-        // B. Injection du FichierService (Le point clé de la refonte)
-        injecterChampPrive(service, "fichierService", fichierService);
+        // B. Injection du PreferenceService (Le point clé de la refonte)
+        injecterChampPrive(service, "preferenceService", preferenceService);
 
         // 4. Configuration du Mock Uri (Android)
         mockedUri = Mockito.mockStatic(Uri.class);
         configurerMockUri();
 
-        // 5. Comportement par défaut : URL et Token valides via FichierService
-        when(fichierService.getUrlCourante()).thenReturn("http://api.test");
-        when(fichierService.getToken()).thenReturn("TOKEN_123");
+        // 5. Comportement par défaut : URL et Token valides via PreferenceService
+        when(preferenceService.getUrlCourante()).thenReturn("http://api.test");
+        when(preferenceService.getToken()).thenReturn("TOKEN_123");
     }
 
     @After
@@ -97,9 +97,9 @@ public class EntrepriseServiceTest {
         // Lancement
         service.recupererLogoEntreprise(rappelLogo);
 
-        // Vérification que le service a bien demandé l'URL et le Token à FichierService
-        verify(fichierService).getUrlCourante();
-        verify(fichierService).getToken();
+        // Vérification que le service a bien demandé l'URL et le Token à PreferenceService
+        verify(preferenceService).getUrlCourante();
+        verify(preferenceService).getToken();
 
         // --- ETAPE 1 : Verification Requête Info (JSON) ---
         ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
@@ -125,8 +125,8 @@ public class EntrepriseServiceTest {
 
     @Test
     public void recupererLogo_Erreur_SiTokenManquant() {
-        // Simulation : FichierService renvoie null pour le token
-        when(fichierService.getToken()).thenReturn(null);
+        // Simulation : PreferenceService renvoie null pour le token
+        when(preferenceService.getToken()).thenReturn(null);
 
         service.recupererLogoEntreprise(rappelLogo);
 
