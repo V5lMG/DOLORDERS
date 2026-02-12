@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <group android:checkableBehavior="single">
-
         <item
             android:id="@+id/accueil"
             android:icon="@drawable/ic_maison"
@@ -11,12 +11,14 @@
         <item
             android:id="@+id/nav_clients"
             android:icon="@drawable/ic_client"
-            android:title="@string/menu_clients" />
+            android:title="@string/menu_clients"
+            app:actionLayout="@layout/menu_badge" />
 
         <item
             android:id="@+id/nav_commandes"
             android:icon="@drawable/ic_commande"
-            android:title="@string/menu_commandes" />
+            android:title="@string/menu_commandes"
+            app:actionLayout="@layout/menu_badge" />
     </group>
 
     <item android:title="@string/menu_section_raccourci">
@@ -25,7 +27,6 @@
                 android:id="@+id/nav_creer_client"
                 android:icon="@drawable/ic_croix_ajout"
                 android:title="@string/tool_bar_item_menu_clients" />
-
             <item
                 android:id="@+id/nav_creer_commande"
                 android:icon="@drawable/ic_croix_ajout"
@@ -39,12 +40,10 @@
                 android:id="@+id/nav_envoi_donnees"
                 android:icon="@drawable/ic_envoyer_donnee"
                 android:title="@string/menu_envoi_donnees" />
-
             <item
                 android:id="@+id/nav_synchro_donnees"
                 android:icon="@drawable/ic_recuperer_donnee"
                 android:title="@string/menu_synchro_donnees" />
         </menu>
     </item>
-
 </menu>

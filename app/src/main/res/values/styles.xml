@@ -77,7 +77,7 @@
     </style>
 
     <!-- ========================================================= -->
-    <!--  BOUTON PRINCIPAL                          -->
+    <!--  BOUTON PRINCIPAL                                         -->
     <!-- ========================================================= -->
     <style name="Widget.Dol.PrimaryButton" parent="Widget.Material3.Button">
         <item name="android:layout_height">60dp</item>
@@ -94,5 +94,14 @@
         <!-- Icône si utilisée -->
         <item name="iconTint">@color/white</item>
         <item name="iconPadding">10dp</item>
+    </style>
+
+    <!-- ========================================================= -->
+    <!--  MENU                                                     -->
+    <!-- ========================================================= -->
+    <style name="StyleMenuSansTrait" parent="Widget.MaterialComponents.NavigationView">
+        <item name="dividerInsetStart">0dp</item>
+        <item name="dividerInsetEnd">0dp</item>
+        <item name="android:listDivider">@android:color/transparent</item>
     </style>
 </resources>

@@ -21,6 +21,8 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.android.material.navigation.NavigationView;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.service.ClientService;
+import fr.dolorders.modele.service.CommandeService;
 import fr.dolorders.modele.service.EntrepriseService;
 import fr.dolorders.modele.service.HeaderUiService;
 import fr.dolorders.modele.service.MenuDeconnexionService;
@@ -122,6 +124,16 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     private final ReseauService reseauService = new ReseauService();
 
     /**
+     * TODO
+     */
+    private ClientService clientService;
+
+    /**
+     * TODO
+     */
+    private CommandeService commandeService;
+
+    /**
      * Fournit le layout de contenu.
      *
      * @return resId du layout écran
@@ -141,6 +153,8 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
         this.headerUiService = new HeaderUiService(this);
         this.menuDeconnexionService = new MenuDeconnexionService(this);
+        this.clientService = new ClientService(this);
+        this.commandeService = new CommandeService(this);
 
         injecterContenu();
     }
@@ -164,6 +178,15 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                 // rien
             }
         });
+    }
+
+    /**
+     * TODO
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        actualiserMenu();
     }
 
     /**
@@ -272,6 +295,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
                 if (widgetLogoEntreprise != null) {
                     widgetLogoEntreprise.setImageBitmap(bitmap);
                 }
+                appliquerLogoAuMenu(bitmap);
             }
 
             @Override
@@ -281,8 +305,53 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         });
     }
 
-    public void onClickAide(View v) {
+    /**
+     * Met à jour les éléments visuels du menu latéral (badges et icônes).
+     * Cette méthode gère l'interface utilisateur directement.
+     */
+    public void actualiserMenu() {
+        if (widgetMenu == null) return;
 
+        int nbClients = clientService.recupererTousLesClientsLocaux().size();
+        int nbCommandes = commandeService.recupererToutesLesCommandesLocales().size();
+        boolean estConnecte = reseauService.estConnecte();
+
+        actualiserBadgeItem(R.id.nav_clients, nbClients);
+        actualiserBadgeItem(R.id.nav_commandes, nbCommandes);
+    }
+
+    /**
+     * Trouve le badge d'un item spécifique et met à jour son texte.
+     */
+    private void actualiserBadgeItem(int idItem, int nombre) {
+        MenuItem item = widgetMenu.getMenu().findItem(idItem);
+        if (item != null && item.getActionView() != null) {
+            TextView badge = item.getActionView().findViewById(R.id.badge_text);
+            if (badge != null) {
+                badge.setText(String.valueOf(nombre));
+            }
+        }
+    }
+
+    /**
+     * Applique le bitmap du logo à l'ImageView
+     * située dans le header du menu latéral.
+     */
+    private void appliquerLogoAuMenu(Bitmap bitmap) {
+        if (widgetMenu != null && widgetMenu.getHeaderCount() > 0) {
+            View header = widgetMenu.getHeaderView(0);
+            ImageView logoHeaderNav = header.findViewById(R.id.img_logo_header_nav);
+            if (logoHeaderNav != null && bitmap != null) {
+                logoHeaderNav.setImageBitmap(bitmap);
+            }
+        }
+    }
+
+    /**
+     * TODO
+     * @param v
+     */
+    public void onClickAide(View v) {
         // Lancement de l'ouverture du PDF via notre utilitaire
         AideUtilitaire.ouvrirManuel(this);
     }

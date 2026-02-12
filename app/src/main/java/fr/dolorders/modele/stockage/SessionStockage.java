@@ -107,15 +107,36 @@ public class SessionStockage {
 
     /**
      * Récupère l'URL de base de l'API Dolibarr actuellement configurée.
-     * <p>
      * Cette méthode effectue un nettoyage systématique (trim) pour éviter les
      * erreurs HTTP causées par des espaces invisibles copier-collés par l'utilisateur.
-     * </p>
      *
      * @return L'URL assainie, ou null si aucune configuration valide n'est trouvée.
      */
     public String recupererUrl() {
         String url = preferenceService.getUrlCourante();
         return (url != null && !url.trim().isEmpty()) ? url.trim() : null;
+    }
+
+    /**
+     * Enregistre la date de la dernière synchronisation réussie.
+     * Cette date sera affichée à l'utilisateur pour indiquer la fraîcheur des données.
+     *
+     * @param dateFormater La date formatée (ex: "12/02/2026 10:30") à enregistrer
+     */
+    public void enregistrerDateSynchronisation(String dateFormater) {
+        boolean valide = (dateFormater != null && !dateFormater.trim().isEmpty());
+
+        if (valide) {
+            preferenceService.sauvegarderDerniereSynchro(dateFormater.trim());
+        }
+    }
+
+    /**
+     * Récupère la date de la dernière synchronisation stockée.
+     * @return La date formatée ou une chaîne vide si aucune synchro n'a eu lieu
+     */
+    public String recupererDateSynchronisation() {
+        String date = preferenceService.getDerniereSynchro();
+        return (date != null) ? date : "";
     }
 }
