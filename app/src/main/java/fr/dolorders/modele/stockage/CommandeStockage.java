@@ -57,6 +57,22 @@ public class CommandeStockage {
         preferenceService.ecrireFichier(fichierLocal, array.toString(4));
     }
 
+    public void modifierCommandeLocal(Commande cmdModifiee) throws IOException, JSONException {
+        JSONArray array = chargerTableau(fichierLocal);
+        JSONArray nouveauTableau = new JSONArray();
+
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject obj = array.getJSONObject(i);
+            // On compare avec l'ID Local (s'il existe) ou on utilise une autre clé unique
+            if (obj.optString("id_local").equals(cmdModifiee.getIdLocal())) {
+                nouveauTableau.put(JsonUtilitaire.ObjetToJsonObject(cmdModifiee)); // Remplacement
+            } else {
+                nouveauTableau.put(obj); // Conservation
+            }
+        }
+        preferenceService.ecrireFichier(fichierLocal, nouveauTableau.toString(4));
+    }
+
     /**
      * Lit le fichier et renvoie son contenu sous forme de tableau JSON.
      *

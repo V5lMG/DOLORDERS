@@ -111,6 +111,19 @@ public class CommandeService {
         return succes;
     }
 
+    public boolean modifierCommandeLocal(Commande commande) {
+        try {
+            // Il faut s'assurer d'avoir une méthode modifier dans CommandeStockage
+            // Si elle n'existe pas, on peut utiliser supprimer + ajouter (un peu brut mais fonctionnel)
+            // Ou mieux, implémenter modifierDansLocal dans CommandeStockage
+            stockage.modifierCommandeLocal(commande);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     /**
      * Filtre la liste des commandes selon le nom du client.
      */

@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Commande;
 import fr.dolorders.modele.service.ChoixArticleService;
 import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.objet.Client;
@@ -85,6 +86,8 @@ public class ChoixArticleActivite extends BaseActivite {
     private MaterialButton btnAjouter;
 
     private TextView emptyViewArticles;
+
+    private Commande commandeEnCoursEdition = null;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_article;
@@ -171,7 +174,6 @@ public class ChoixArticleActivite extends BaseActivite {
             }
         };
         miseAJourMessageVide();
-
         listView.setAdapter(adapter);
 
         // Gestion du clic sur une ligne qui met à jour les lignes de prix
@@ -243,6 +245,10 @@ public class ChoixArticleActivite extends BaseActivite {
             if (indexGlobal != -1) {
                 pageActuelle = indexGlobal / 10;
             }
+        }
+
+        if (intent.hasExtra("commande_source")) {
+            commandeEnCoursEdition = (Commande) intent.getSerializableExtra("commande_source");
         }
 
         // Tri des articles
@@ -464,6 +470,11 @@ public class ChoixArticleActivite extends BaseActivite {
 
         if (getIntent().hasExtra("est_modification")) {
             intent.putExtra("retour_modification", true);
+        }
+
+        if (commandeEnCoursEdition != null) {
+            intent.putExtra("commande_source", commandeEnCoursEdition);
+            intent.putExtra("edition_commande_existante", true);
         }
 
         startActivity(intent);

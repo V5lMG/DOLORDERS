@@ -12,6 +12,8 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.service.RechercheClientService;
+import fr.dolorders.modele.service.ResumeCommandeService;
+
 /**
  * Activité permettant de rechercher un client via plusieurs critères de filtrage.
  * Cette page est la première étape du processus de création d'une commande.
@@ -46,6 +48,12 @@ public class RechercheClientActivite extends BaseActivite {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_recherche_client_titre, R.drawable.ic_caddie, true);
+
+        // On s'assure de vider la mémoire (panier fantôme) avant de commencer une nouvelle commande.
+        // Cela évite de récupérer des articles d'une ancienne visualisation ou d'un abandon précédent.
+        ResumeCommandeService serviceNettoyage = new ResumeCommandeService();
+        serviceNettoyage.getLignesCommande().clear();
+        serviceNettoyage.setClient(null);
 
         // Initialisation du Service
         service = new RechercheClientService();

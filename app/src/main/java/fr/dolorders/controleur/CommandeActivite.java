@@ -195,8 +195,12 @@ public class CommandeActivite extends BaseActivite {
     }
 
     private void onClickVisualiser(Commande cmd) {
-        Toast.makeText(this, "Voir commande (A venir)", Toast.LENGTH_SHORT).show();
-        // TODO Plus tard
+        Intent intent = new Intent(this, ResumeCommandeActivite.class);
+        intent.putExtra("commande_existante", cmd);
+        // On indique qu'on ouvre en mode "Visualisation" (Lecture seule au début)
+        intent.putExtra("mode_visualisation", true);
+
+        startActivity(intent);
     }
 
     private void onClickSupprimer(Commande cmd) {

@@ -17,9 +17,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.button.MaterialButton;
+
 import java.util.Locale;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Commande;
 import fr.dolorders.modele.service.CommandeService;
 import fr.dolorders.modele.service.ResumeCommandeService;
 import fr.dolorders.modele.objet.Article;
@@ -46,9 +49,17 @@ public class ResumeCommandeActivite extends BaseActivite {
     public static final String EXTRA_REMISE_AJOUTEE = "remise_ajoutee";
     public static final String EXTRA_TMS_SAISIE = "tms_saisie";
 
+    // Clés pour le mode Visualisation/Modification de la page des commandes non synchro
+    public static final String EXTRA_COMMANDE_EXISTANTE = "commande_existante";
+    public static final String EXTRA_MODE_VISUALISATION = "mode_visualisation";
+
     // Modèles
     private ResumeCommandeService resumeService;
     private CommandeService commandeService;
+
+    private boolean isModeVisualisation = false;
+    private boolean isModeModification = false;
+    private Commande commandeExistante = null;
 
     private ArrayAdapter<LigneCommande> adapter;
 
@@ -64,6 +75,8 @@ public class ResumeCommandeActivite extends BaseActivite {
     private TextView lblTotalArticles,
             lblTotalPrix;
 
+    private MaterialButton btnAjouterArticle,
+                           btnSauvegarder;
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_resume;
@@ -86,7 +99,44 @@ public class ResumeCommandeActivite extends BaseActivite {
         lblTotalArticles = findViewById(R.id.lbl_total_articles);
         lblTotalPrix = findViewById(R.id.lbl_total_prix);
 
+        btnAjouterArticle = findViewById(R.id.btn_ajouter_autre_article);
+        btnSauvegarder = findViewById(R.id.btn_sauvegarder_commande);
+
         listView.setEmptyView(aucunArticle);
+
+        Intent intent = getIntent();
+
+        // On vient de la liste des commandes non synchro (Visualisation)
+        if (intent.hasExtra(EXTRA_COMMANDE_EXISTANTE)) {
+            commandeExistante = (Commande) intent.getSerializableExtra(EXTRA_COMMANDE_EXISTANTE);
+            isModeVisualisation = intent.getBooleanExtra(EXTRA_MODE_VISUALISATION, false);
+
+            // On initialise le service avec les données existantes
+            if (commandeExistante != null) {
+                resumeService.getLignesCommande().clear();
+
+                Client clientTmp = new Client();
+                clientTmp.setId(commandeExistante.getIdClient());
+                clientTmp.setNom(commandeExistante.getNomClient());
+                // Note: Les autres infos (tel, adresse) ne sont pas stockées dans Commande,
+                // donc elles seront vides en visualisation,
+                // sauf si on fait une requête pour récupérer le client complet.
+                resumeService.setClient(clientTmp);
+
+                if (commandeExistante.getLignes() != null) {
+                    resumeService.getLignesCommande().addAll(commandeExistante.getLignes());
+                }
+            }
+        }
+
+        // Processus de création d'une commande standard
+        else {
+            if (intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
+                Client client = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
+                resumeService.setClient(client);
+            }
+        }
+
         // Configuration de la liste
         adapter = new ArrayAdapter<LigneCommande>(this, R.layout.item_ligne_commande, resumeService.getLignesCommande()) {
             @NonNull
@@ -107,15 +157,25 @@ public class ResumeCommandeActivite extends BaseActivite {
                 if (ligne.getPourcentageRemise() > 0) {
                     txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Remise : %d%% - Prix total : %.2f€",
                             ligne.getPrixUnitaire(),
-                            ligne.getPourcentageRemise(), // int
+                            ligne.getPourcentageRemise(),
                             ligne.getPrixTotalLigne()));
                 } else {
                     txtSousTitre.setText(String.format(Locale.FRANCE, "Prix unitaire : %.2f€ - Prix total: %.2f€",
-                            ligne.getPrixUnitaire(), ligne.getPrixTotalLigne()));
+                            ligne.getPrixUnitaire(),
+                            ligne.getPrixTotalLigne()));
                 }
 
                 ImageView btnEdit = convertView.findViewById(R.id.btn_modifier_ligne);
                 ImageView btnDelete = convertView.findViewById(R.id.btn_supprimer_ligne);
+
+                // Si on est en mode Visualisation, alors on cache les boutons
+                if (isModeVisualisation && !isModeModification) {
+                    btnEdit.setVisibility(View.GONE);
+                    btnDelete.setVisibility(View.GONE);
+                } else {
+                    btnEdit.setVisibility(View.VISIBLE);
+                    btnDelete.setVisibility(View.VISIBLE);
+                }
 
                 // Action Supprimer
                 btnDelete.setOnClickListener(v -> confirmerSuppressionLigne(position, art));
@@ -127,9 +187,18 @@ public class ResumeCommandeActivite extends BaseActivite {
                     intentEdit.putExtra("article_a_modifier", art);
                     intentEdit.putExtra("quantite_initiale", ligne.getQuantite());
                     intentEdit.putExtra("remise_initiale", ligne.getPourcentageRemise());
-
-                    // On signale que l'on est en mode modification afin de ne pas afficher la pop up "Article déjà saisi"
                     intentEdit.putExtra("est_modification", true);
+
+                    // Si on est en édition de commande existante, on le signale
+                    if (isModeModification) {
+                        intentEdit.putExtra("edition_commande_existante", true);
+
+                        // On passe la commande entière pour ne pas la perdre ---
+                        if (commandeExistante != null) {
+                            intentEdit.putExtra("commande_source", commandeExistante);
+                        }
+                    }
+
                     startActivity(intentEdit);
                 });
 
@@ -138,16 +207,14 @@ public class ResumeCommandeActivite extends BaseActivite {
         };
         listView.setAdapter(adapter);
 
-        Intent intent = getIntent();
-
-        // Client
-        if (intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
-            Client client = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
-            resumeService.setClient(client);
-        }
-
         // Article (Ajout ou modif)
         if (intent.hasExtra(EXTRA_ARTICLE_AJOUTE)) {
+            if (intent.hasExtra("commande_source")) {
+                commandeExistante = (Commande) intent.getSerializableExtra("commande_source");
+                // On restaure le mode modification car on a retrouvé notre commande
+                isModeModification = true;
+            }
+
             Article article = (Article) intent.getSerializableExtra(EXTRA_ARTICLE_AJOUTE);
             int quantite = intent.getIntExtra(EXTRA_QUANTITE_AJOUTEE, 1);
             int remise = intent.getIntExtra(EXTRA_REMISE_AJOUTEE, 0);
@@ -173,10 +240,56 @@ public class ResumeCommandeActivite extends BaseActivite {
                 resumeService.ajouterOuRemplacerLigne(article, quantite, remise, tmsSaisie);
                 rafraichirInterface();
             }
+
+            // Si on revient d'un ajout alors qu'on était en modification de commande
+            if (intent.getBooleanExtra("edition_commande_existante", false)) {
+                activerModeModification();
+            }
         }
 
         afficherInfosClient();
         mettreAJourTotaux();
+        mettreAJourBoutonsAction();
+    }
+
+    /**
+     * Gère l'état des boutons (Visu vs Modif vs Création).
+     */
+    private void mettreAJourBoutonsAction() {
+        if (isModeVisualisation && !isModeModification) {
+            // Mode Visuallisation
+            btnAjouterArticle.setEnabled(false);
+            btnAjouterArticle.setAlpha(0.5f); // Grisé
+
+            btnSauvegarder.setText("Modifier la commande");
+            // On change le comportement du clic pour passer en mode édition
+            btnSauvegarder.setOnClickListener(v -> activerModeModification());
+
+        } else if (isModeModification) {
+            // Mode Modification
+            btnAjouterArticle.setEnabled(true);
+            btnAjouterArticle.setAlpha(1.0f);
+
+            btnSauvegarder.setText("Mettre à jour");
+            // On réactive la sauvegarde
+            btnSauvegarder.setOnClickListener(this::sauvegarderCommande);
+
+        } else {
+            // Mode CRÉATION (Défaut)
+            btnAjouterArticle.setEnabled(true);
+            btnSauvegarder.setText(getString(R.string.commande_resume_btn_sauvegarder));
+            btnSauvegarder.setOnClickListener(this::sauvegarderCommande);
+        }
+    }
+
+    /**
+     * Active le mode modification : réactive les listes et change les boutons.
+     */
+    private void activerModeModification() {
+        isModeModification = true;
+
+        mettreAJourBoutonsAction();
+        adapter.notifyDataSetChanged(); // Pour faire apparaître les boutons poubelle/crayon
     }
 
     /**
@@ -243,6 +356,10 @@ public class ResumeCommandeActivite extends BaseActivite {
         Client client = resumeService.getClient();
         if (client != null) {
             lblNomClient.setText(getString(R.string.commande_resume_partie_details_client_nom, client.getNom()));
+            // Gérer les nulls pour éviter "null null" si on vient de la visu commande
+            String adresse = client.getAdresse() != null ? client.getAdresse() : "";
+            String ville = client.getVille() != null ? client.getVille() : "";
+
             lblAdresseClient.setText(getString(R.string.commande_resume_partie_details_client_adresse, client.getAdresse(), client.getVille()));
             lblTelClient.setText(getString(R.string.commande_resume_partie_details_client_tel, client.getTelephone()));
             lblMailClient.setText(getString(R.string.commande_resume_partie_details_client_mail, client.getMail()));
@@ -272,6 +389,17 @@ public class ResumeCommandeActivite extends BaseActivite {
         // On repasse le client pour être sûr qu'il suive
         Intent intent = new Intent(this, ChoixArticleActivite.class);
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
+
+        // Si on est en modification, il faut propager l'info pour le retour
+        if (isModeModification) {
+            intent.putExtra("edition_commande_existante", true);
+
+            // On passe la commande pour ne pas la perdre ---
+            if (commandeExistante != null) {
+                intent.putExtra("commande_source", commandeExistante);
+            }
+        }
+
         startActivity(intent);
     }
 
@@ -298,17 +426,35 @@ public class ResumeCommandeActivite extends BaseActivite {
             return;
         }
 
-        // Lancement de la sauvegarde
-        boolean succes = commandeService.sauvegarderNouvelleCommande(
-                client,
-                resumeService.getLignesCommande(),
-                resumeService.getPrixTotalCommande()
-        );
+        boolean succes;
+
+        if (isModeModification && commandeExistante != null) {
+            // Mode MISE À JOUR
+            commandeExistante.setLignes(resumeService.getLignesCommande());
+            commandeExistante.setTotalTTC(resumeService.getPrixTotalCommande());
+            commandeExistante.setDateCommande(DateUtilitaire.getMaintenantDate()); // Mise à jour date modif ?
+
+            // Appel au service
+            succes = commandeService.modifierCommandeLocal(commandeExistante);
+
+            if (succes){
+                Toast.makeText(this, "Commande mise à jour !", Toast.LENGTH_LONG).show();
+            }
+
+        } else {
+            // Mode CRÉATION (Défaut)
+            succes = commandeService.sauvegarderNouvelleCommande(
+                    client,
+                    resumeService.getLignesCommande(),
+                    resumeService.getPrixTotalCommande()
+            );
+            if (succes){
+                Toast.makeText(this, "Commande créée !", Toast.LENGTH_LONG).show();
+            }
+        }
 
         if (succes) {
-            // Succès : On affiche un message et on retourne à l'accueil
-            Toast.makeText(this, "Commande sauvegardée localement !", Toast.LENGTH_LONG).show();
-
+            // Retour à l'accueil ou à la liste des commandes non synchro
             Intent intent = new Intent(this, AccueilActivite.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
