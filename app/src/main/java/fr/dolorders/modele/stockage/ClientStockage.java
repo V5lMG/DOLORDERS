@@ -229,6 +229,6 @@ public class ClientStockage {
             tableau.put(JsonUtilitaire.ObjetToJsonObject(client));
         }
 
-        preferenceService.ecrireFichier(fichierImporte, tableau.toString());
+        preferenceService.ecrireFichier(fichierImporte, tableau.toString(4));
     }
 }

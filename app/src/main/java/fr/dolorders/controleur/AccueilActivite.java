@@ -240,8 +240,7 @@ public class AccueilActivite extends BaseActivite {
         }
 
         // On lance la confirmation globale
-        String message = String.format("Voulez-vous envoyer %d client(s) et %d commande(s) ?",
-                clients.size(), commandes.size());
+        String message = String.format("Voulez-vous envoyer %d client(s) et %d commande(s) ?", clients.size(), commandes.size());
 
         notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
             // ÉTAPE 1 : On lance d'abord les clients
@@ -264,39 +263,39 @@ public class AccueilActivite extends BaseActivite {
             demanderConfirmationRechargement(v);
         }
     }
+//
+//    /**
+//     * Valide les pré-requis (réseau et données) avant
+//     * de lancer l'envoi vers le serveur.
+//     * @return true si l'envoi peut être initié.
+//     */
+//    private boolean verifierPreRequisEnvoi() {
+//        boolean resultat = true;
+//
+//        if (!reseauService.estConnecte()) {
+//            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
+//            resultat = false;
+//        }
+//
+//        else if (commandeService.recupererToutesLesCommandesLocales().isEmpty()) {
+//            Toast.makeText(this, "Aucune commande à téléverser.", Toast.LENGTH_SHORT).show();
+//            resultat = false;
+//        }
+//
+//        return resultat;
+//    }
 
-    /**
-     * Valide les pré-requis (réseau et données) avant
-     * de lancer l'envoi vers le serveur.
-     * @return true si l'envoi peut être initié.
-     */
-    private boolean verifierPreRequisEnvoi() {
-        boolean resultat = true;
-
-        if (!reseauService.estConnecte()) {
-            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
-            resultat = false;
-        }
-
-        else if (commandeService.recupererToutesLesCommandesLocales().isEmpty()) {
-            Toast.makeText(this, "Aucune commande à téléverser.", Toast.LENGTH_SHORT).show();
-            resultat = false;
-        }
-
-        return resultat;
-    }
-
-    /**
-     * Affiche une demande de confirmation pour les commandes.
-     * @param aEnvoyer Liste des commandes à synchroniser.
-     */
-    private void confirmerEtLancerTeleversementCommandes(List<Commande> aEnvoyer) {
-        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " commande(s) vers Dolibarr ?";
-
-        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
-            executerProcessusTeleversementCommandes(aEnvoyer);
-        });
-    }
+//    /**
+//     * Affiche une demande de confirmation pour les commandes.
+//     * @param aEnvoyer Liste des commandes à synchroniser.
+//     */
+//    private void confirmerEtLancerTeleversementCommandes(List<Commande> aEnvoyer) {
+//        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " commande(s) vers Dolibarr ?";
+//
+//        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
+//            executerProcessusTeleversementCommandes(aEnvoyer);
+//        });
+//    }
 
     /**
      * Affiche une alerte informant l'utilisateur
