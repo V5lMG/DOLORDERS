@@ -19,6 +19,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +45,7 @@ public class CommandeActivite extends BaseActivite {
 
     private ArrayAdapter<Commande> adapter;
     private List<Commande> listeCommandesAffichees;
-    private List<Commande> listeCommandesComplete; // Garde la liste totale pour le filtre
+    private List<Commande> listeCommandesComplete;
 
     private CommandeService service;
 
@@ -124,7 +125,6 @@ public class CommandeActivite extends BaseActivite {
         TextView txtDate = view.findViewById(R.id.txt_date);
 
         ImageButton btnVisualiser = view.findViewById(R.id.btn_visualiser);
-//        ImageButton btnModifier = view.findViewById(R.id.btn_modifier);
         ImageButton btnSupprimer = view.findViewById(R.id.btn_supprimer);
 
         txtClient.setText(cmd.getNomClient());
@@ -140,7 +140,6 @@ public class CommandeActivite extends BaseActivite {
 
         // Gestion des actions (Plus tard)
         btnVisualiser.setOnClickListener(v -> onClickVisualiser(cmd));
-//        btnModifier.setOnClickListener(v -> onClickModifier(cmd));
         btnSupprimer.setOnClickListener(v -> onClickSupprimer(cmd));
     }
 
@@ -161,7 +160,6 @@ public class CommandeActivite extends BaseActivite {
 
     private void rafraichirDonnees() {
         listeCommandesComplete = service.recupererToutesLesCommandesLocales();
-
         String filtreActuel = inputRecherche.getText().toString();
         appliquerFiltre(filtreActuel);
     }
@@ -201,13 +199,30 @@ public class CommandeActivite extends BaseActivite {
         // TODO Plus tard
     }
 
-    private void onClickModifier(Commande cmd) {
-        Toast.makeText(this, "Modifier commande (A venir)", Toast.LENGTH_SHORT).show();
-        // TODO Plus tard
+    private void onClickSupprimer(Commande cmd) {
+        new AlertDialog.Builder(this)
+                .setTitle("Confirmation")
+                .setMessage("Voulez-vous vraiment supprimer la commande de " + cmd.getNomClient() + " ?")
+                .setPositiveButton("Supprimer", (dialog, which) -> executerSuppression(cmd))
+                .setNegativeButton("Annuler", null)
+                .show();
     }
 
-    private void onClickSupprimer(Commande cmd) {
-        Toast.makeText(this, "Supprimer commande (A venir)", Toast.LENGTH_SHORT).show();
-        // TODO Plus tard
+    /**
+     * Exécute la suppression via le service et met à jour l'interface.
+     */
+    private void executerSuppression(Commande cmd) {
+        if (service.supprimerCommande(cmd)) {
+            listeCommandesComplete.remove(cmd);
+
+            adapter.remove(cmd);
+            adapter.notifyDataSetChanged();
+
+            actualiserInterface();
+
+            Toast.makeText(this, "Commande supprimée", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
+        }
     }
 }
