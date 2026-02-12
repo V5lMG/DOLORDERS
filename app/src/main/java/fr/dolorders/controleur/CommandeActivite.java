@@ -160,7 +160,7 @@ public class CommandeActivite extends BaseActivite {
     }
 
     private void rafraichirDonnees() {
-        listeCommandesComplete = service.recupererToutesLesCommandes();
+        listeCommandesComplete = service.recupererToutesLesCommandesLocales();
 
         String filtreActuel = inputRecherche.getText().toString();
         appliquerFiltre(filtreActuel);
