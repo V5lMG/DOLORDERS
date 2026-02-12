@@ -177,7 +177,7 @@
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_accueil">Accueil</string>
     <string name="menu_clients">Clients non synchronisés</string>
-    <string name="menu_commandes">Commandes non synchronisés</string>
+    <string name="menu_commandes">Commandes non synchronisées</string>
     <string name="menu_clients_ajout">Ajouter un Client</string>
     <string name="menu_clients_modif">Modifier un Client</string>
 

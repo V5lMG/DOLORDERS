@@ -14,38 +14,41 @@
         android:layout_height="wrap_content"
         android:layout_weight="2"
         android:textColor="@color/noir"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:textSize="14sp"/>
 
     <TextView
         android:id="@+id/txt_quantite"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_weight="0.8"
         android:gravity="center"
-        android:textColor="@color/noir" />
+        android:textColor="@color/noir"
+        android:textSize="13sp"/>
 
     <TextView
         android:id="@+id/txt_total"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1.5"
+        android:layout_weight="1.7"
         android:gravity="end"
         android:paddingEnd="10dp"
-        android:textColor="@color/noir" />
+        android:textColor="@color/noir"
+        android:textSize="13sp"/>
 
     <TextView
         android:id="@+id/txt_date"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="2"
+        android:layout_weight="1.5"
         android:gravity="center"
         android:textColor="@color/noir"
-        android:textSize="12sp"/>
+        android:textSize="13sp"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1.5"
+        android:layout_weight="1"
         android:orientation="horizontal"
         android:gravity="end">
 
@@ -55,19 +58,7 @@
             android:layout_height="30dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_visualisation"
-            app:tint="@color/noir"
             android:contentDescription="Visualiser"
-            android:layout_marginEnd="5dp"/>
-
-        <ImageButton
-
-            android:id="@+id/btn_modifier"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_edit"
-            app:tint="@color/noir"
-            android:contentDescription="Modifier"
             android:layout_marginEnd="5dp"/>
 
         <ImageButton

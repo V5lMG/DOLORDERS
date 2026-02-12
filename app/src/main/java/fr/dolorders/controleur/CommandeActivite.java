@@ -124,7 +124,7 @@ public class CommandeActivite extends BaseActivite {
         TextView txtDate = view.findViewById(R.id.txt_date);
 
         ImageButton btnVisualiser = view.findViewById(R.id.btn_visualiser);
-        ImageButton btnModifier = view.findViewById(R.id.btn_modifier);
+//        ImageButton btnModifier = view.findViewById(R.id.btn_modifier);
         ImageButton btnSupprimer = view.findViewById(R.id.btn_supprimer);
 
         txtClient.setText(cmd.getNomClient());
@@ -140,7 +140,7 @@ public class CommandeActivite extends BaseActivite {
 
         // Gestion des actions (Plus tard)
         btnVisualiser.setOnClickListener(v -> onClickVisualiser(cmd));
-        btnModifier.setOnClickListener(v -> onClickModifier(cmd));
+//        btnModifier.setOnClickListener(v -> onClickModifier(cmd));
         btnSupprimer.setOnClickListener(v -> onClickSupprimer(cmd));
     }
 
