@@ -76,7 +76,7 @@ public final class DateUtilitaire {
 
             return parisDateTime.format(displayFormatter);
         } catch (Exception e) {
-            return dateStockage; // Retourne la date brute en cas d'erreur
+            return dateStockage;
         }
     }
 }

@@ -60,12 +60,22 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- MENU LATERAL -->
+    <!--      android:theme="@style/StyleMenuSansTrait" -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
+
+
+        app:headerLayout="@layout/nav_header"
+        app:menu="@menu/menu_principal"
+
+        android:background="@color/background_screen"
+        app:itemBackground="@drawable/bg_nav_effet_verre"
+
+        app:subheaderColor="@color/primary_blue"
         app:itemIconTint="@color/primary_blue"
-        app:menu="@menu/menu_principal"/>
+        app:itemTextColor="@color/primary_blue"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

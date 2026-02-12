@@ -40,6 +40,7 @@ public class PreferenceService {
     private static final String KEY_USER_PRENOM = "user_prenom";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_TOKEN_CHIFFRE = "api_token_enc";
+    private static final String KEY_DERNIERE_SYNCHRO = "derniere_synchro";
 
     /** Contexte de l'application. */
     private final Context context;
@@ -244,6 +245,26 @@ public class PreferenceService {
         getPrefs().edit()
                   .remove(KEY_TOKEN_CHIFFRE)
                   .apply();
+    }
+
+    /**
+     * Sauvegarde la date de la dernière synchronisation réussie dans les préférences.
+     *
+     * @param date La date formatée à stocker.
+     */
+    public void sauvegarderDerniereSynchro(String date) {
+        getPrefs().edit()
+                .putString(KEY_DERNIERE_SYNCHRO, date)
+                .apply();
+    }
+
+    /**
+     * Récupère la date de la dernière synchronisation enregistrée.
+     *
+     * @return La date formatée ou null si aucune synchronisation n'a été effectuée.
+     */
+    public String getDerniereSynchro() {
+        return getPrefs().getString(KEY_DERNIERE_SYNCHRO, null);
     }
 
     /**

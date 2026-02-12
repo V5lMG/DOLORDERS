@@ -17,22 +17,22 @@ import android.widget.TextView;
 import fr.dolorders.R;
 
 /**
- * Service responsable de l'affichage des retours visuels à l'utilisateur via des boîtes de dialogue.
- * <p>
- * Ce service gère principalement la pop-up de synchronisation multi-étapes (Clients + Articles)
+ * Service responsable de l'affichage des retours
+ * visuels à l'utilisateur via des boîtes de dialogue.
+ * Ce service gère principalement la pop-up
+ * de synchronisation multi-étapes (Clients + Articles)
  * et les messages d'erreur standards.
- * </p>
- *  @author Valentin Munier-Génie
+ *
+ * @author Erwan Thierry
+ * @author Valentin Munier-Génie
  */
 public class NotificationService {
 
-    private static final int COULEUR_SUCCES = Color.parseColor("#2E7D32"); // Vert sapin
+    private static final int COULEUR_SUCCES = Color.parseColor("#2E7D32");
     private static final int COULEUR_ERREUR = Color.RED;
     private static final int NOMBRE_TOTAL_TACHES = 2;
-
     private final Context context;
     private AlertDialog dialog;
-
     private ImageView iconClients;
     private TextView textClients;
     private ProgressBar progressBarClients;
@@ -40,7 +40,8 @@ public class NotificationService {
     private TextView textArticles;
     private ProgressBar progressBarArticles;
     private Button btnTerminer;
-
+    private boolean clientsSucces = false;
+    private boolean articlesSucces = false;
     private int compteurTachesTerminees = 0;
     private Runnable actionFermeture;
 
@@ -78,6 +79,7 @@ public class NotificationService {
      * @param message Le message de résultat à afficher.
      */
     public void setClientsTermine(boolean estEnSucces, String message) {
+        this.clientsSucces = estEnSucces;
         mettreAJourLigne(iconClients, textClients, progressBarClients, estEnSucces, message);
         incrementerEtVerifierFin();
     }
@@ -89,6 +91,7 @@ public class NotificationService {
      * @param message Le message de résultat à afficher.
      */
     public void setArticlesTermine(boolean estEnSucces, String message) {
+        this.articlesSucces = estEnSucces;
         mettreAJourLigne(iconArticles, textArticles, progressBarArticles, estEnSucces, message);
         incrementerEtVerifierFin();
     }
@@ -247,5 +250,27 @@ public class NotificationService {
         // Préparation du retour propre
         Object[] composants = {dialog, progressBar};
         return composants;
+    }
+
+    /**
+     * @return True si l'import des clients a réussi.
+     */
+    public boolean isClientsSucces() {
+        return clientsSucces;
+    }
+
+    /**
+     * @return True si l'import des articles a réussi.
+     */
+    public boolean isArticlesSucces() {
+        return articlesSucces;
+    }
+
+    /**
+     * Réinitialise les états de succès avant une nouvelle synchronisation.
+     */
+    public void resetEtatsSynchronisation() {
+        this.clientsSucces = false;
+        this.articlesSucces = false;
     }
 }

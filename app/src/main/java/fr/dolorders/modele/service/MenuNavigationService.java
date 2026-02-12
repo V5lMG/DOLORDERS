@@ -6,6 +6,7 @@ package fr.dolorders.modele.service;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.view.GravityCompat;
@@ -16,6 +17,7 @@ import fr.dolorders.controleur.AccueilActivite;
 import fr.dolorders.controleur.ClientActivite;
 import fr.dolorders.controleur.CreerClientActivite;
 import fr.dolorders.controleur.CommandeActivite;
+import fr.dolorders.controleur.RechercheClientActivite;
 
 /**
  * Service de navigation via DrawerLayout.
@@ -85,12 +87,30 @@ public class MenuNavigationService {
             targetActivity = CreerClientActivite.class;
         }
         else if (itemId == R.id.nav_creer_commande) {
-            messageToast = "Incoming Soon";
+            targetActivity = RechercheClientActivite.class;
             pageName = "Création d'une commande";
         }
-
-        else if (itemId == R.id.nav_envoi_donnees || itemId == R.id.nav_synchro_donnees) {
-            messageToast = "Incoming Soon";
+        else if (itemId == R.id.nav_synchro_donnees) {
+            if (activite instanceof AccueilActivite) {
+                ((AccueilActivite) activite).lancerMultiSynchronisationDepuisMenu();
+            } else {
+                Intent intent = new Intent(activite, AccueilActivite.class);
+                intent.putExtra("LANCER_SYNC", true);
+                activite.startActivity(intent);
+            }
+            fermerTiroir(tiroir);
+            return true;
+        }
+        else if (itemId == R.id.nav_envoi_donnees) {
+            if (activite instanceof AccueilActivite) {
+                ((AccueilActivite) activite).onClickEnvoyerDonnees(null);
+            } else {
+                Intent intent = new Intent(activite, AccueilActivite.class);
+                intent.putExtra("ACTION_ENVOI", true);
+                activite.startActivity(intent);
+            }
+            fermerTiroir(tiroir);
+            return true;
         }
 
         if (targetActivity != null) {

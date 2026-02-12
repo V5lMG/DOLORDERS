@@ -5,10 +5,8 @@
 package fr.dolorders.controleur;
 
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -31,6 +29,7 @@ import fr.dolorders.modele.service.TelechargementService;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.SessionStockage;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Activité d'accueil.
@@ -53,24 +52,33 @@ public class AccueilActivite extends BaseActivite {
     private final ReseauService reseauService = new ReseauService();
 
     /**
-     * TODO
+     * Service gérant la logique métier et
+     * les opérations de persistance des clients.
      */
     private ClientService clientService;
 
     /**
-     * TODO
+     * Service gérant le cycle de vie des
+     * commandes et les calculs associés.
      */
     private CommandeService commandeService;
 
     /**
-     * TODO
+     * Service responsable de la récupération
+     * des données distantes (API) vers le stockage local.
      */
     private TelechargementService telechargementService;
 
     /**
-     * TODO
+     * Service centralisant la gestion des dialogues,
+     * notifications et retours visuels utilisateur.
      */
     private NotificationService notificationService;
+
+    /**
+     * TODO
+     */
+    private SessionStockage sessionStockage;
 
     /**
      * Retourne le layout de contenu spécifique à l'écran d'accueil.
@@ -93,7 +101,6 @@ public class AccueilActivite extends BaseActivite {
         configurerEntete(0, 0, false);
 
         binderVuesAccueil();
-        appliquerStatutConnexion(reseauService.estConnecte());
 
         ClientStockage clientStockage = new ClientStockage(this, "clients_local.json", "clients_importe.json");
         ArticleStockage articleStockage = new ArticleStockage(this);
@@ -102,6 +109,11 @@ public class AccueilActivite extends BaseActivite {
         notificationService = new NotificationService(this);
         clientService = new ClientService(this);
         commandeService = new CommandeService(this);
+        sessionStockage = new SessionStockage(this);
+
+        appliquerDerniereSynchro();
+        appliquerElementEnAttente();
+        appliquerStatutConnexion(reseauService.estConnecte());
     }
 
     /**
@@ -160,6 +172,51 @@ public class AccueilActivite extends BaseActivite {
             } else {
                 texteStatutConnexion.setText(R.string.acc_connexion_ko);
                 texteStatutConnexion.setTextColor(getColor(R.color.rouge));
+            }
+        }
+    }
+
+    /**
+     * Récupère le nombre total d'éléments (clients + commandes) stockés localement
+     * et met à jour l'indicateur visuel global de manière sécurisée.
+     */
+    private void appliquerElementEnAttente() {
+        List<Client> clients = clientService.recupererTousLesClientsLocaux();
+        List<Commande> commandes = commandeService.recupererToutesLesCommandesLocales();
+
+        int nbClients = 0;
+        int nbCommandes = 0;
+
+        if (clients != null) {
+            nbClients = clients.size();
+        }
+
+        if (commandes != null) {
+            nbCommandes = commandes.size();
+        }
+
+        int total = nbClients + nbCommandes;
+
+        TextView texteTotal = findViewById(R.id.texte_elements_en_attente);
+
+        if (texteTotal != null) {
+            if (total > 0) {
+                texteTotal.setText(String.valueOf(total));
+            }
+        }
+    }
+
+    /**
+     * Récupère la date de la dernière synchronisation réussie depuis le stockage
+     * et l'affiche dans le champ texte dédié.
+     */
+    private void appliquerDerniereSynchro() {
+        String derniereSynchro = sessionStockage.recupererDateSynchronisation();
+        TextView texteDateSynchro = findViewById(R.id.texte_derniere_synchro);
+
+        if (texteDateSynchro != null) {
+            if (derniereSynchro != null && !derniereSynchro.isEmpty()) {
+                texteDateSynchro.setText(derniereSynchro);
             }
         }
     }
@@ -239,15 +296,13 @@ public class AccueilActivite extends BaseActivite {
             return;
         }
 
-        // On lance la confirmation globale
-        String message = String.format("Voulez-vous envoyer %d client(s) et %d commande(s) ?", clients.size(), commandes.size());
+        String message = "Voulez-vous envoyer " + clients.size() + " client(s) et "
+                         + commandes.size() + " commande(s) ?";
 
         notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
-            // ÉTAPE 1 : On lance d'abord les clients
             if (!clients.isEmpty()) {
                 executerProcessusTeleversementClient(clients, commandes);
             } else {
-                // S'il n'y a pas de clients, on passe directement aux commandes
                 executerProcessusTeleversementCommandes(commandes);
             }
         });
@@ -263,39 +318,6 @@ public class AccueilActivite extends BaseActivite {
             demanderConfirmationRechargement(v);
         }
     }
-//
-//    /**
-//     * Valide les pré-requis (réseau et données) avant
-//     * de lancer l'envoi vers le serveur.
-//     * @return true si l'envoi peut être initié.
-//     */
-//    private boolean verifierPreRequisEnvoi() {
-//        boolean resultat = true;
-//
-//        if (!reseauService.estConnecte()) {
-//            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
-//            resultat = false;
-//        }
-//
-//        else if (commandeService.recupererToutesLesCommandesLocales().isEmpty()) {
-//            Toast.makeText(this, "Aucune commande à téléverser.", Toast.LENGTH_SHORT).show();
-//            resultat = false;
-//        }
-//
-//        return resultat;
-//    }
-
-//    /**
-//     * Affiche une demande de confirmation pour les commandes.
-//     * @param aEnvoyer Liste des commandes à synchroniser.
-//     */
-//    private void confirmerEtLancerTeleversementCommandes(List<Commande> aEnvoyer) {
-//        String message = "Voulez-vous envoyer " + aEnvoyer.size() + " commande(s) vers Dolibarr ?";
-//
-//        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
-//            executerProcessusTeleversementCommandes(aEnvoyer);
-//        });
-//    }
 
     /**
      * Affiche une alerte informant l'utilisateur
@@ -306,6 +328,14 @@ public class AccueilActivite extends BaseActivite {
                 getString(R.string.tel_msg_erreur_internet_titre),
                 getString(R.string.tel_msg_erreur_internet)
         );
+    }
+
+    /**
+     * Version sans paramètre pour appel externe (Toolbar/Menu)
+     */
+    public void lancerMultiSynchronisationDepuisMenu() {
+        View bouton = findViewById(R.id.nav_synchro_donnees);
+        demanderConfirmationRechargement(bouton);
     }
 
     /**
@@ -327,10 +357,25 @@ public class AccueilActivite extends BaseActivite {
      * simultanée des clients et des articles.
      * @param bouton Vue à réactiver en fin de processus.
      */
-    private void lancerMultiSynchronisation(View bouton) {
+    public void lancerMultiSynchronisation(View bouton) {
         bouton.setEnabled(false);
 
-        notificationService.demarrerMultiSynchronisation(() -> bouton.setEnabled(true));
+        notificationService.resetEtatsSynchronisation();
+
+        String dateActuelle = DateUtilitaire.getMaintenantDate();
+        String dateFormater = DateUtilitaire.formaterDatePourAffichage(dateActuelle);
+
+        notificationService.demarrerMultiSynchronisation(() -> {
+            runOnUiThread(() -> {
+                bouton.setEnabled(true);
+
+                if (notificationService.isClientsSucces() && notificationService.isArticlesSucces()) {
+                    sessionStockage.enregistrerDateSynchronisation(dateFormater);
+                    appliquerDerniereSynchro();
+                    Toast.makeText(this, "Synchronisation réussie !", Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
 
         synchroniserFluxClients();
         synchroniserFluxArticles();
@@ -396,7 +441,6 @@ public class AccueilActivite extends BaseActivite {
             public void onTermine() {
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
-                    Log.d("SYNC", "✅ Clients terminés. Passage aux commandes...");
                     if (commandesSuivantes != null && !commandesSuivantes.isEmpty()) {
                         executerProcessusTeleversementCommandes(commandesSuivantes);
                     } else {
@@ -422,9 +466,6 @@ public class AccueilActivite extends BaseActivite {
      * @param aEnvoyer Données à transmettre à Dolibarr.
      */
     private void executerProcessusTeleversementCommandes(List<Commande> aEnvoyer) {
-        android.util.Log.d("SYNC_COMMANDES", "🚀 --- DÉBUT DU TÉLÉVERSEMENT ---");
-        android.util.Log.d("SYNC_COMMANDES", "📦 Nombre de commandes à envoyer : " + aEnvoyer.size());
-
         Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
         AlertDialog progressDialog = (AlertDialog) ui[0];
         ProgressBar progressBar = (ProgressBar) ui[1];
@@ -432,8 +473,6 @@ public class AccueilActivite extends BaseActivite {
         new CommandeTeleversementService(this).lancerSynchronisation(aEnvoyer, new CommandeTeleversementService.OnSyncListener() {
             @Override
             public void onProgress(int actuel, int total) {
-                android.util.Log.i("SYNC_COMMANDES", "🔄 Progression : " + actuel + "/" + total);
-
                 runOnUiThread(() -> {
                     progressBar.setProgress(actuel);
                     progressDialog.setMessage("Envoi commandes : " + actuel + " / " + total);
@@ -442,8 +481,6 @@ public class AccueilActivite extends BaseActivite {
 
             @Override
             public void onTermine() {
-                android.util.Log.i("SYNC_COMMANDES", "✅ --- TÉLÉVERSEMENT TERMINÉ AVEC SUCCÈS ---");
-
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
                     Toast.makeText(AccueilActivite.this, "Téléversement des commandes réussi !", Toast.LENGTH_LONG).show();
@@ -452,9 +489,6 @@ public class AccueilActivite extends BaseActivite {
 
             @Override
             public void onErreur(String message) {
-                android.util.Log.e("SYNC_COMMANDES", "❌ --- ERREUR DE SYNCHRONISATION ---");
-                android.util.Log.e("SYNC_COMMANDES", "📝 Message : " + message);
-
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
                     notificationService.afficherMessageErreur("Erreur synchronisation commandes", message);
