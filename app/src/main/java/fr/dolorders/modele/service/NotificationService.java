@@ -185,7 +185,7 @@ public class NotificationService {
         }
     }
 
-    private void fermerDialogueSiOuvert() {
+    public void fermerDialogueSiOuvert() {
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
         }
@@ -222,6 +222,47 @@ public class NotificationService {
 
         dialog = builder.create();
         dialog.show();
+    }
+
+    /**
+     * Affiche une pop-up avec deux actions personnalisables.
+     */
+    public void afficherPopUpDoubleAction(String titre, String message, 
+                                         String texteAction1, Runnable action1,
+                                         String texteAction2, Runnable action2) {
+        fermerDialogueSiOuvert();
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(titre)
+            .setMessage(message)
+            .setIcon(R.drawable.ic_attention)
+            .setCancelable(false)
+            .setPositiveButton(texteAction1, (d, i) -> {
+                if (action1 != null) action1.run();
+            })
+            .setNegativeButton(texteAction2, (d, i) -> {
+                if (action2 != null) action2.run();
+            });
+
+        dialog = builder.create();
+        dialog.show();
+    }
+
+    /**
+     * Affiche une pop-up informative bloquante avec un seul bouton.
+     */
+    public void afficherPopUpInfoBloquante(String titre, String message, String texteBouton, Runnable actionAuClic) {
+        fermerDialogueSiOuvert();
+
+        new AlertDialog.Builder(context)
+                .setTitle(titre)
+                .setMessage(message)
+                .setIcon(R.drawable.ic_attention)
+                .setCancelable(false)
+                .setPositiveButton(texteBouton, (d, i) -> {
+                    if (actionAuClic != null) actionAuClic.run();
+                })
+                .show();
     }
 
     /**

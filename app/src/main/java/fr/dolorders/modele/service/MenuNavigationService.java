@@ -6,7 +6,6 @@ package fr.dolorders.modele.service;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.view.GravityCompat;
@@ -28,9 +27,23 @@ import fr.dolorders.controleur.RechercheClientActivite;
 public class MenuNavigationService {
 
     /**
+     * Classe interne contenant les informations de navigation.
+     * Structure pour lier une activité et son nom.
+     */
+    private static class NavigationCible {
+        final Class<?> destination;
+        final String nom;
+
+        NavigationCible(Class<?> destination, String nom) {
+            this.destination = destination;
+            this.nom = nom;
+        }
+    }
+
+    /**
      * Ouvre le tiroir de navigation.
      *
-     * @param tiroir DrawerLayout
+     * @param tiroir Layout du menu
      */
     public void ouvrirTiroir(DrawerLayout tiroir) {
         if (tiroir != null) {
@@ -41,7 +54,7 @@ public class MenuNavigationService {
     /**
      * Ferme le tiroir de navigation.
      *
-     * @param tiroir DrawerLayout
+     * @param tiroir Layout du menu
      */
     public void fermerTiroir(DrawerLayout tiroir) {
         if (tiroir != null) {
@@ -57,72 +70,114 @@ public class MenuNavigationService {
      * @param itemId id de l'item sélectionné
      * @return true si l'événement est traité
      */
-    public boolean gererNavigation(Activity activite, DrawerLayout tiroir, int itemId) {
-        Class<?> targetActivity = null;
-        String messageToast = null;
-        String pageName = "";
+    public boolean gererNavigation(Activity activite,
+                                   DrawerLayout tiroir,
+                                   int itemId) {
+        boolean traite = true;
+        fermerTiroir(tiroir);
+
+        if (itemId == R.id.nav_creer_client) {
+            executerActionCreerClient(activite);
+
+        } else if (itemId == R.id.nav_synchro_donnees || itemId == R.id.nav_envoi_donnees) {
+            executerActionTransfert(activite, itemId);
+
+        } else {
+            NavigationCible cible = getCibleNavigation(itemId);
+            if (cible != null) {
+                lancerActivite(activite, cible.destination, cible.nom);
+            } else {
+                traite = false;
+            }
+        }
+
+        return traite;
+    }
+
+    /**
+     * Associe un ID de menu à une destination.
+     * @param itemId Id de l'item
+     * @return Données de navigation ou null
+     */
+    private NavigationCible getCibleNavigation(int itemId) {
+        NavigationCible cible = null;
 
         if (itemId == R.id.accueil) {
-            targetActivity = AccueilActivite.class;
-            pageName = "Accueil";
-        }
-        else if (itemId == R.id.nav_clients) {
-            targetActivity = ClientActivite.class;
-            pageName = "Affichage des clients";
-        }
-        else if (itemId == R.id.nav_commandes) {
-            targetActivity = CommandeActivite.class;
-            pageName = "Affichage des commandes non envoyées";
-        }
-        else if (itemId == R.id.nav_creer_client) {
-            if (activite instanceof AccueilActivite || activite instanceof ClientActivite) {
-                fermerTiroir(tiroir);
-                if (activite instanceof AccueilActivite) {
-                    ((AccueilActivite) activite).onClickCreerClient(null);
-                } else if (activite instanceof ClientActivite) {
-                    ((ClientActivite) activite).onClickAjouterClient(null);
-                }
-                return true;
-            }
-            targetActivity = CreerClientActivite.class;
-        }
-        else if (itemId == R.id.nav_creer_commande) {
-            targetActivity = RechercheClientActivite.class;
-            pageName = "Création d'une commande";
-        }
-        else if (itemId == R.id.nav_synchro_donnees) {
-            if (activite instanceof AccueilActivite) {
-                ((AccueilActivite) activite).lancerMultiSynchronisationDepuisMenu();
-            } else {
-                Intent intent = new Intent(activite, AccueilActivite.class);
-                intent.putExtra("LANCER_SYNC", true);
-                activite.startActivity(intent);
-            }
-            fermerTiroir(tiroir);
-            return true;
-        }
-        else if (itemId == R.id.nav_envoi_donnees) {
-            if (activite instanceof AccueilActivite) {
-                ((AccueilActivite) activite).onClickEnvoyerDonnees(null);
-            } else {
-                Intent intent = new Intent(activite, AccueilActivite.class);
-                intent.putExtra("ACTION_ENVOI", true);
-                activite.startActivity(intent);
-            }
-            fermerTiroir(tiroir);
-            return true;
+            cible = new NavigationCible(AccueilActivite.class,
+                                   "Accueil");
+
+        } else if (itemId == R.id.nav_clients) {
+            cible = new NavigationCible(ClientActivite.class,
+                                   "Affichage des clients");
+
+        } else if (itemId == R.id.nav_commandes) {
+            cible = new NavigationCible(CommandeActivite.class,
+                                   "Affichage des commandes");
+
+        } else if (itemId == R.id.nav_creer_commande) {
+            cible = new NavigationCible(RechercheClientActivite.class,
+                                   "Création d'une commande");
         }
 
-        if (targetActivity != null) {
-            if (activite.getClass().equals(targetActivity)) {
-                Toast.makeText(activite, "Vous êtes déjà sur la page : "
-                                              + pageName, Toast.LENGTH_SHORT).show();
-            } else {
-                Intent intent = new Intent(activite, targetActivity);
-                activite.startActivity(intent);
-            }
+        return cible;
+    }
+
+    /**
+     * Démarre l'activité si elle n'est pas déjà affichée.
+     *
+     * @param activite Context actuel
+     * @param destination Classe cible
+     * @param nomPage Label pour le Toast
+     */
+    private void lancerActivite(Activity activite,
+                                Class<?> destination,
+                                String nomPage) {
+        if (activite.getClass().equals(destination)) {
+            String msg = "Vous êtes déjà sur : " + nomPage;
+            Toast.makeText(activite, msg, Toast.LENGTH_SHORT).show();
+        } else {
+            activite.startActivity(new Intent(activite, destination));
         }
-        fermerTiroir(tiroir);
-        return true;
+    }
+
+    /**
+     * Appelle la méthode de création selon l'activité.
+     *
+     * @param activite Context actuel
+     */
+    private void executerActionCreerClient(Activity activite) {
+        if (activite instanceof AccueilActivite) {
+            ((AccueilActivite) activite).onClickCreerClient(null);
+        } else if (activite instanceof ClientActivite) {
+            ((ClientActivite) activite).onClickAjouterClient(null);
+        } else {
+            Intent intent = new Intent(activite,
+                                       CreerClientActivite.class);
+            activite.startActivity(intent);
+        }
+    }
+
+    /**
+     * Gère l'envoi ou la synchronisation des données.
+     *
+     * @param activite Context actuel
+     * @param itemId Id de l'action
+     */
+    private void executerActionTransfert(Activity activite, int itemId) {
+        boolean estSync = (itemId == R.id.nav_synchro_donnees);
+        String cle = estSync ? "LANCER_SYNC" : "ACTION_ENVOI";
+
+        if (activite instanceof AccueilActivite) {
+            AccueilActivite accueil = (AccueilActivite) activite;
+            if (estSync) {
+                accueil.lancerMultiSynchronisationDepuisMenu();
+            } else {
+                accueil.onClickEnvoyerDonnees(null);
+            }
+        } else {
+            Intent intent = new Intent(activite, AccueilActivite.class);
+            intent.putExtra(cle, true);
+            activite.startActivity(intent);
+        }
     }
 }

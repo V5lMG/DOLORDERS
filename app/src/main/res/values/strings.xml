@@ -7,6 +7,10 @@
 
     <string name="btn_commun_retour">Retour</string>
     <string name="btn_commun_valider">Valider</string>
+    <string name="btn_annuler">Annuler</string>
+    <string name="btn_tout_supprimer">Tout supprimer</string>
+    <string name="btn_supprimer">Supprimer</string>
+    <string name="btn_continuer">Continuer</string>
 
 
     <!--====================== ====================== ======================-->
@@ -74,7 +78,7 @@
     <string name="erreur_mail_domaine_invalide">Le domaine de l’e-mail est invalide (ex : exemple@domaine.fr)</string>
     <string name="erreur_mail_format">Format d’e-mail invalide (ex : exemple@domaine.fr)</string>
     <string name="erreur_formulaire">Veuillez corriger les erreurs du formulaire</string>
-    <string name="erreur_sauvegarde">Erreur lors de l’enregistrement du client</string>
+    <string name="erreur_sauvegarde">Erreur lors de l\'enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
 
     <string name="client_txt_aucun_resultat">Aucun client trouvé pour cette recherche</string>
@@ -90,7 +94,7 @@
     <!--====================== ====================== ======================-->
 
     <!-- commande_recherche_client -->
-    <string name="commande_recherche_client_titre">Recherche du client</string>
+    <string name="commande_recherche_client_titre">Recherche du client pour la commande</string>
     <string name="commande_recherche_client_instruction">Saisissez au moins un critère pour retrouver le compte client</string>
 
     <string name="commande_recherche_client_label_id">ID Client</string>
@@ -172,7 +176,7 @@
     <string name="tool_bar_item_menu_clients">Créer un client</string>
     <string name="tool_bar_item_menu_commandes">Créer une commande</string>
     <string name="tool_bar_item_menu_envoi_donnees">Envoyer les données</string>
-    <string name="tool_bar_item_menu_recuperer_donnees">Recharger les données</string>
+    <string name="tool_bar_item_menu_recuperer_donnees">Charger les données</string>
 
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_accueil">Accueil</string>
@@ -248,5 +252,38 @@
     <string name="synchro_liste_vide">Aucun client à synchroniser.</string>
 
     <string name="synchro_etape">Synchronisation : %1$d / %2$d</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== Dialogues              ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="dialog_confirmation_titre">Confirmation</string>
+    <string name="dialog_supprimer_client_msg">Supprimer le client : %s ?</string>
+    <string name="dialog_nouveau_client_titre">Nouveau client créé</string>
+    <string name="dialog_nouveau_client_msg">Voulez-vous créer une commande immédiatement pour %s ?</string>
+    <string name="dialog_nouveau_client_btn_oui">Oui, créer</string>
+    <string name="dialog_nouveau_client_btn_non">Plus tard</string>
+
+    <string name="dialog_conflit_titre">Attention : Commandes liées</string>
+    <string name="dialog_conflit_intro">Le client %1$s possède %2$d commande(s) locale(s) en attente d\'envoi.</string>
+    <string name="dialog_conflit_question">Voulez-vous supprimer définitivement ce client et toutes ses commandes locales ?</string>
+    <string name="dialog_conflit_commande_date">Commande du %s</string>
+
+    <string name="toast_client_supprime">Client supprimé</string>
+
+    <string name="dialog_client_inexistant_titre">Le client n\'existe plus</string>
+    <string name="dialog_client_inexistant_msg">Le client %1$s n\'existe plus dans l\'ERP donc la commande sera supprimée en local.</string>
+
+    <string name="dialog_erreur_connexion_titre">Pas de connexion</string>
+    <string name="dialog_erreur_connexion_msg">Impossible de joindre le serveur. Vérifiez votre connexion internet.</string>
+
+    <string name="btn_compris_supprimer">Compris, supprimer localement</string>
+    <string name="btn_annuler_envoi_global">Annuler tout l\'envoi</string>
+
+    <string name="dialog_annuler_confirm_titre">Arrêter l\'envoi ?</string>
+    <string name="dialog_annuler_confirm_msg">Voulez-vous vraiment arrêter le processus d\'envoi global ? Les éléments restants ne seront pas transmis.</string>
+
+    <string name="sync_erreur_titre">Synchronisation</string>
+    <string name="sync_erreur_clients_prefix">L\'envoi des clients a échoué. Détail : %s</string>
+    <string name="sync_erreur_commandes_prefix">L\'envoi des commandes a été interrompu. Détail : %s</string>
 
 </resources>

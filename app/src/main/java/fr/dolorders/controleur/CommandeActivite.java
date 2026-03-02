@@ -10,6 +10,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -155,6 +156,16 @@ public class CommandeActivite extends BaseActivite {
 
             @Override
             public void afterTextChanged(Editable s) {}
+        });
+
+        // Gestion explicite de la validation pour fermer le clavier et enlever le focus
+        inputRecherche.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                masquerClavier();
+                v.clearFocus();
+                return true;
+            }
+            return false;
         });
     }
 

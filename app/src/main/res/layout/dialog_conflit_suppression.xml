@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/background_screen">
+
+    <!-- En-tête style Dolibarr -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bleu_fonce_dolibarr"
+        android:padding="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/ic_dialog_alert"
+            android:contentDescription="TODO"
+            android:layout_marginEnd="10dp"/>
+
+        <TextView
+            android:id="@+id/txt_titre_conflit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dialog_conflit_titre"
+            android:textColor="@color/blanc"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="380dp"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txt_intro_conflit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/noir"
+                android:textSize="14sp"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/txt_question_conflit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/dialog_conflit_question"
+                android:textColor="@color/rouge"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginBottom="20dp"/>
+
+            <LinearLayout
+                android:id="@+id/container_commandes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Pied de page avec boutons personnalisés -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom"
+        android:padding="16dp"
+        android:background="@color/background_screen">
+
+        <TextView
+            android:id="@+id/txt_code_erreur_cache"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="10sp"
+            android:textColor="@color/gris_texte"
+            android:alpha="0.3"
+            android:gravity="bottom"
+            android:layout_gravity="bottom"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_annuler_conflit"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_annuler"
+            android:textColor="@color/bleu_fonce_dolibarr"
+            android:layout_marginEnd="20dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_supprimer_tout_conflit"
+            style="@style/Widget.Dol.PrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:text="@string/btn_tout_supprimer" />
+    </LinearLayout>
+
+</LinearLayout>

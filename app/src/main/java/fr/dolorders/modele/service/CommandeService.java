@@ -95,6 +95,23 @@ public class CommandeService {
     }
 
     /**
+     * Récupère les commandes locales d'un client spécifique.
+     *
+     * @param idClient ID du client à filtrer
+     * @return Liste des commandes trouvées
+     */
+    public List<Commande> recupererCommandesParClient(String idClient) {
+        List<Commande> toutes = recupererToutesLesCommandesLocales();
+        List<Commande> filtrees = new ArrayList<>();
+        for (Commande c : toutes) {
+            if (idClient != null && idClient.equals(c.getIdClient())) {
+                filtrees.add(c);
+            }
+        }
+        return filtrees;
+    }
+
+    /**
      * Supprime une commande du stockage local.
      *
      * @param commande La commande à supprimer

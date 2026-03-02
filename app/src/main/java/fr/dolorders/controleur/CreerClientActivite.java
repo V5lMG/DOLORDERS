@@ -9,6 +9,7 @@ import static android.widget.Toast.LENGTH_SHORT;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -79,6 +80,7 @@ public class CreerClientActivite extends BaseActivite {
 
         initialiserVues();
         initialiserServices();
+        configurerGestionClavier();
         masquerBandeau();
 
         int titreResId = R.string.menu_clients_ajout;
@@ -127,6 +129,20 @@ public class CreerClientActivite extends BaseActivite {
     }
 
     /**
+     * Configure l'action sur le dernier champ pour fermer le clavier
+     * au lieu de donner le focus au bouton.
+     */
+    private void configurerGestionClavier() {
+        champMail.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                enregistrerClient(v);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /**
      * Initialise les services utilisés par l’activité.
      */
     private void initialiserServices() {
@@ -140,6 +156,7 @@ public class CreerClientActivite extends BaseActivite {
      * @param bouton vue déclenchant l’action (non utilisé)
      */
     public void enregistrerClient(View bouton) {
+        masquerClavier(); // Fermeture forcée du clavier
         masquerBandeau();
         effacerErreursChamps();
 

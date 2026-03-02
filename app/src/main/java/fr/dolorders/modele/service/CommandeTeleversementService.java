@@ -40,7 +40,17 @@ public class CommandeTeleversementService {
     public interface OnSyncListener {
         void onProgress(int actuel, int total);
         void onTermine();
-        void onErreur(String message);
+        /**
+         * Appelé lors d'une erreur critique (serveur, réseau, etc.)
+         * @param commande La commande en échec
+         * @param message Message d'erreur lisible
+         * @param onIgnore Action pour supprimer la commande locale et passer à la suivante
+         */
+        void onErreur(Commande commande, String message, Runnable onIgnore);
+        /**
+         * Appelé spécifiquement lorsqu'un client n'existe plus sur Dolibarr (404).
+         */
+        void onClientInexistant(Commande commande, Runnable onComplete);
     }
 
     public void lancerSynchronisation(List<Commande> commandes, OnSyncListener listener) {
@@ -61,26 +71,41 @@ public class CommandeTeleversementService {
 
         envoyerCommandeNative(commande,
                 idCommande -> {
-                    executerEtape2(commande, idCommande, true, liste, index, listener);
+                    executerEtape2(commande, idCommande, true, false, liste, index, listener);
                 },
                 error -> {
-                    executerEtape2(commande, 0, false, liste, index, listener);
+                    // Si 404 : Le client (socid) n'existe probablement plus dans Dolibarr
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 404) {
+                        listener.onClientInexistant(commande, () -> {
+                            // On passe à l'étape 2 (historique) avec forceSuppression=true
+                            executerEtape2(commande, 0, false, true, liste, index, listener);
+                        });
+                    } else {
+                        // Pour les autres erreurs (dont 500), on permet à l'utilisateur de décider via onErreur
+                        String detail = apiService.messageLisibleVolley("Serveur Dolibarr", error);
+                        listener.onErreur(commande, detail, () -> {
+                            // Si l'utilisateur choisit d'ignorer/supprimer, on tente quand même l'historique (étape 2)
+                            // et on force la suppression locale pour continuer la boucle.
+                            executerEtape2(commande, 0, false, true, liste, index, listener);
+                        });
+                    }
                 }
         );
     }
 
-    private void executerEtape2(Commande commande, int idCommandeErp, boolean etape1Ok, List<Commande> liste, int index, OnSyncListener listener) {
+    private void executerEtape2(Commande commande, int idCommandeErp, boolean etape1Ok, boolean forceSuppression, List<Commande> liste, int index, OnSyncListener listener) {
         List<LigneCommande> lignes = commande.getLignes();
 
         envoyerLignesVersModuleCustom(commande, lignes, 0, idCommandeErp, etape1Ok, success -> {
-            if (etape1Ok) {
+            if (etape1Ok || forceSuppression) {
                 commandeService.supprimerCommande(commande);
             }
             listener.onProgress(index + 1, liste.size());
             traiterProchaineCommande(liste, index + 1, listener);
         }, error -> {
             String detail = apiService.messageLisibleVolley("Module Historique", error);
-            listener.onErreur("Erreur sur commande " + commande.getIdLocal() + " : " + detail);
+            // Si l'étape 2 (historique) échoue aussi, on notifie l'erreur
+            listener.onErreur(commande, detail, null); // null car on arrête tout si l'historique échoue
         });
     }
 
@@ -115,24 +140,16 @@ public class CommandeTeleversementService {
         String url = buildUrl(preferenceService.getUrlCourante(), "orders");
         JSONObject body = preparerJsonNative(cmd);
 
-        Log.d(TAG, "📤 Tentative d'envoi Natif vers : " + url);
-        Log.d(TAG, "📤 Body envoyé : " + body);
-
         StringRequest req = new StringRequest(Request.Method.POST, url,
                 resp -> {
                     try {
-                        // Nettoyage agressif : on ne garde que les chiffres à la toute fin de la réponse
-                        // car Dolibarr affiche ses warnings puis l'ID à la fin
                         String cleanResp = resp.replaceAll("<[^>]*>", "").trim();
-
-                        // Regex qui cherche le dernier nombre dans la chaîne
                         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)$").matcher(cleanResp);
 
                         if (m.find()) {
                             int idFinal = Integer.parseInt(m.group(1));
                             success.onResponse(idFinal);
                         } else {
-                            Log.e(TAG, "❌ Aucun ID trouvé dans : " + cleanResp);
                             error.onErrorResponse(new VolleyError("ID non trouvé"));
                         }
                     } catch (Exception e) {
@@ -140,23 +157,6 @@ public class CommandeTeleversementService {
                     }
                 },
                 err -> {
-                    // --- AFFICHAGE DÉTAILLÉ DES ERREURS DANS LES LOGS ---
-                    Log.e(TAG, "❌ ERREUR API DOLIBARR (Native)");
-
-                    if (err.networkResponse != null) {
-                        int statusCode = err.networkResponse.statusCode;
-                        Log.e(TAG, "⚠️ Code HTTP : " + statusCode);
-
-                        try {
-                            String errorBody = new String(err.networkResponse.data, "UTF-8");
-                            Log.e(TAG, "💬 Message Serveur : " + errorBody);
-                        } catch (Exception e) {
-                            Log.e(TAG, "Impossible de lire le corps de l'erreur.");
-                        }
-                    } else {
-                        Log.e(TAG, "⚠️ Erreur réseau locale (Timeout, DNS, etc.) : " + err.getMessage());
-                    }
-
                     error.onErrorResponse(err);
                 }) {
             @Override
@@ -173,17 +173,11 @@ public class CommandeTeleversementService {
             }
         };
 
-        // Optionnel : Augmenter le timeout si Dolibarr est lent à répondre
-        req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(
-                10000, // 10 secondes
-                0,     // Pas de tentatives automatiques pour éviter les doublons de commande
-                1.0f));
-
+        req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(10000, 0, 1.0f));
         getFileRequete().add(req);
     }
 
 
-    // --- Les méthodes de préparation JSON restent identiques mais avec un log possible ---
     private JSONObject preparerJsonNative(Commande c) {
         JSONObject json = new JSONObject();
         try {
@@ -198,8 +192,6 @@ public class CommandeTeleversementService {
                 line.put("subprice", l.getPrixUnitaire());
                 line.put("tva_tx", l.getArticle().getTvaTx());
                 line.put("remise_percent", l.getPourcentageRemise());
-
-                // Champs de sécurité...
                 line.put("id", "auto");
                 line.put("product_type", "0");
                 line.put("desc", "");

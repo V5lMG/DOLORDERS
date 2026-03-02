@@ -4,10 +4,15 @@
  */
 package fr.dolorders.controleur;
 
+import static fr.dolorders.utilitaire.DateUtilitaire.formaterDatePourAffichage;
+
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,10 +20,12 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 
 import java.util.List;
+import java.util.Locale;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.objet.Commande;
+import fr.dolorders.modele.objet.LigneCommande;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.service.ClientTeleversementService;
 import fr.dolorders.modele.service.CommandeService;
@@ -76,7 +83,7 @@ public class AccueilActivite extends BaseActivite {
     private NotificationService notificationService;
 
     /**
-     * TODO
+     * Stockage local de la session.
      */
     private SessionStockage sessionStockage;
 
@@ -488,12 +495,108 @@ public class AccueilActivite extends BaseActivite {
             }
 
             @Override
-            public void onErreur(String message) {
+            public void onErreur(Commande commande, String message, Runnable onIgnore) {
                 runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    notificationService.afficherMessageErreur("Erreur synchronisation commandes", message);
+                    progressDialog.hide();
+
+                    String titre;
+                    String intro;
+
+                    boolean estClientInexistant = message.contains("Code 404")
+                            || message.contains("Code 500")
+                            || message.toLowerCase().contains("socid")
+                            || message.toLowerCase().contains("not found");
+
+                    if (!reseauService.estConnecte()) {
+                        titre = getString(R.string.dialog_erreur_connexion_titre);
+                        intro = getString(R.string.dialog_erreur_connexion_msg);
+                    } else if (estClientInexistant) {
+                        titre = getString(R.string.dialog_client_inexistant_titre);
+                        intro = getString(R.string.dialog_client_inexistant_msg, commande.getNomClient());
+                    } else {
+                        titre = "Erreur de synchronisation";
+                        intro = "Une erreur serveur est survenue. La commande sera supprimée localement pour continuer.";
+                    }
+
+                    afficherPopupErreurForcee(commande, titre, intro, message, () -> {
+                        if (onIgnore != null) {
+                            progressDialog.show();
+                            onIgnore.run();
+                        } else {
+                            commandeService.supprimerCommande(commande);
+                            progressDialog.show();
+                        }
+                    });
                 });
             }
+
+            @Override
+            public void onClientInexistant(Commande commande, Runnable onComplete) {
+                onErreur(commande, "Code 404", onComplete);
+            }
         });
+    }
+
+    /**
+     * Affiche une popup stylisée avec les détails de la commande, un bouton unique et le code erreur caché.
+     */
+    private void afficherPopupErreurForcee(Commande commande, String titre, String messageIntro, String messageErreurBrut, Runnable onContinuer) {
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
+
+        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        TextView txtQuestion = dialogView.findViewById(R.id.txt_question_conflit);
+        TextView txtErreurCache = dialogView.findViewById(R.id.txt_code_erreur_cache);
+        LinearLayout container = dialogView.findViewById(R.id.container_commandes);
+        Button btnAnnuler = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnContinuer = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+
+        if (txtTitre != null) txtTitre.setText(titre);
+        if (txtIntro != null) txtIntro.setText(messageIntro);
+        if (txtQuestion != null) txtQuestion.setVisibility(View.GONE);
+
+        // Affichage discret du code erreur technique
+        if (txtErreurCache != null) {
+            txtErreurCache.setVisibility(View.VISIBLE);
+            txtErreurCache.setText(messageErreurBrut);
+        }
+
+        if (btnAnnuler != null) btnAnnuler.setVisibility(View.GONE);
+        if (btnContinuer != null) btnContinuer.setText(R.string.btn_continuer);
+
+        // Ajout du détail de la commande
+        View itemView = inflater.inflate(R.layout.item_commande_conflit, container, false);
+        TextView txtDate = itemView.findViewById(R.id.txt_date_conflit);
+        TextView txtTotal = itemView.findViewById(R.id.txt_total_conflit);
+        TextView txtArticles = itemView.findViewById(R.id.txt_articles_conflit);
+
+        txtDate.setText(getString(R.string.dialog_conflit_commande_date, formaterDatePourAffichage(commande.getDateCommande())));
+        txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", commande.getTotalTTC()));
+
+        String resume = "";
+        if (commande.getLignes() != null) {
+            for (int i = 0; i < commande.getLignes().size(); i++) {
+                LigneCommande lc = commande.getLignes().get(i);
+                if (lc.getArticle() != null) {
+                    resume += "• " + lc.getQuantite() + "x " + lc.getArticle().getLabel();
+                    if (i < commande.getLignes().size() - 1) resume += "\n";
+                }
+            }
+        }
+        txtArticles.setText(resume);
+        container.addView(itemView);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .setCancelable(false)
+                .create();
+
+        btnContinuer.setOnClickListener(v -> {
+            dialog.dismiss();
+            onContinuer.run();
+        });
+
+        dialog.show();
     }
 }

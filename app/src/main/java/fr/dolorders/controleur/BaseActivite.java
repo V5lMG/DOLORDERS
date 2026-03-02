@@ -4,11 +4,13 @@
  */
 package fr.dolorders.controleur;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -124,12 +126,12 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     private final ReseauService reseauService = new ReseauService();
 
     /**
-     * TODO
+     * Service de gestion des clients.
      */
     private ClientService clientService;
 
     /**
-     * TODO
+     * Service de gestion des commandes.
      */
     private CommandeService commandeService;
 
@@ -181,7 +183,9 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * TODO
+     * Rappel du cycle de vie de l'activité.
+     * Déclenche la mise à jour des éléments visuels du menu de navigation,
+     * notamment les compteurs (badges) des clients et des commandes.
      */
     @Override
     protected void onResume() {
@@ -348,11 +352,25 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * TODO
-     * @param v
+     * Gère l'événement de clic sur le bouton d'aide.
+     * Déclenche l'ouverture du manuel d'utilisation au format PDF.
+     * @param v La vue ayant déclenché l'événement.
      */
     public void onClickAide(View v) {
         // Lancement de l'ouverture du PDF via notre utilitaire
         AideUtilitaire.ouvrirManuel(this);
+    }
+
+    /**
+     * Masque le clavier virtuel si celui-ci est affiché.
+     */
+    protected void masquerClavier() {
+        View vue = this.getCurrentFocus();
+        if (vue != null) {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(vue.getWindowToken(), 0);
+            }
+        }
     }
 }

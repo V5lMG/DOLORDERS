@@ -5,12 +5,17 @@
 package fr.dolorders.modele.service;
 
 import android.content.Context;
+import android.util.Log;
 import android.widget.Toast;
 
 import com.android.volley.VolleyError;
 
+import org.json.JSONObject;
+
 import java.util.HashMap;
 import java.util.Map;
+
+import fr.dolorders.R;
 
 /**
  * Fournit des utilitaires communs
@@ -66,7 +71,7 @@ public class ApiService {
      * @param token token d'API
      * @return map d'en-têtes HTTP
      */
-    protected Map<String, String> buildDolibarrHeaders(String token) {
+    public Map<String, String> buildDolibarrHeaders(String token) {
 
         Map<String, String> headers = new HashMap<>();
 
@@ -98,6 +103,27 @@ public class ApiService {
             return messageErreurReseau();
         }
 
+        // Tentative d'extraction du message d'erreur envoyé par le serveur (JSON Dolibarr)
+        try {
+            String responseBody = new String(error.networkResponse.data, "UTF-8");
+            JSONObject json = new JSONObject(responseBody);
+            
+            // Dolibarr v19+ structure : {"error": {"code": 404, "message": "..."}}
+            if (json.has("error")) {
+                JSONObject errorObj = json.getJSONObject("error");
+                String msg = errorObj.optString("message", "");
+                int internalCode = errorObj.optInt("code", 0);
+                
+                if (!msg.isEmpty()) {
+                    return msg + (internalCode != 0 ? " (Code " + internalCode + ")" : "");
+                }
+            } else if (json.has("message")) {
+                return json.getString("message");
+            }
+        } catch (Exception e) {
+            Log.e("API_SERVICE", "Erreur lors du décodage du message serveur");
+        }
+
         return messageSelonCodeHttp(prefix,
                 error.networkResponse.statusCode);
     }
@@ -114,14 +140,18 @@ public class ApiService {
             String prefix, int code) {
 
         if (code == 401 || code == 403) {
-            return "Identifiant ou mot de passe incorrect.";
+            return "Authentification échouée ou accès refusé par l'ERP.";
+        }
+
+        if (code == 404) {
+            return "La ressource demandée n'existe plus sur le serveur (404).";
         }
 
         if (code >= 500) {
-            return "Serveur indisponible. Réessayez plus tard.";
+            return "Erreur technique du serveur Dolibarr (Code " + code + ").";
         }
 
-        return prefix + " (HTTP " + code + ")";
+        return prefix + " (Erreur HTTP " + code + ")";
     }
 
     /**
@@ -131,9 +161,10 @@ public class ApiService {
      * @return message réseau
      */
     private String messageErreurReseau() {
-
-        return "Problème réseau. Vérifiez votre connexion "
-                + "et l’URL de l’API.";
+        if (appContext != null) {
+            return appContext.getString(R.string.tel_msg_erreur_connexion);
+        }
+        return "Impossible de joindre le serveur. Vérifiez votre connexion.";
     }
 
     /**

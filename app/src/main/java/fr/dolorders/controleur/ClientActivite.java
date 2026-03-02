@@ -11,10 +11,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,10 +27,14 @@ import androidx.activity.result.ActivityResultLauncher;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.objet.Commande;
+import fr.dolorders.modele.objet.LigneCommande;
 import fr.dolorders.modele.service.ClientService;
+import fr.dolorders.modele.service.CommandeService;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
@@ -72,6 +80,9 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
+    /** Service métier pour la gestion des commandes. */
+    private CommandeService commandeService;
+
     /** Champ de recherche pour conserver la saisie. */
     private EditText editRecherche;
 
@@ -95,6 +106,7 @@ public class ClientActivite extends BaseActivite {
 
         listeClients = new ArrayList<>();
         clientService = new ClientService(this);
+        commandeService = new CommandeService(this);
 
         initialiserVues();
         configurerFiltrage();
@@ -105,8 +117,6 @@ public class ClientActivite extends BaseActivite {
      * Configure le filtrage dynamique de la liste via le champ de recherche.
      */
     private void configurerFiltrage() {
-        EditText editRecherche = findViewById(R.id.edit_recherche_nom);
-
         editRecherche.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence sequence, int start, int count, int after) {
@@ -122,6 +132,16 @@ public class ClientActivite extends BaseActivite {
             public void afterTextChanged(Editable sequence) {
                 // Pas d'action ici
             }
+        });
+
+        // Gestion explicite de la validation pour fermer le clavier et enlever le focus
+        editRecherche.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                masquerClavier();
+                v.clearFocus();
+                return true;
+            }
+            return false;
         });
     }
 
@@ -263,7 +283,6 @@ public class ClientActivite extends BaseActivite {
         lanceurCreationClient.launch(intent);
     }
 
-    // Dans les variables de classe, en haut TODO
     private final ActivityResultLauncher<Intent> lanceurCreationClient =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     result -> {
@@ -277,21 +296,20 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Affiche une popup pour proposer de créer une commande suite à l'ajout.
-     * @param client Le client fraîchement créé. TODO
+     * @param client Le client fraîchement créé.
      */
     private void proposerCreationCommande(Client client) {
         rafraichirDonnees();
 
         new AlertDialog.Builder(this)
-                .setTitle("Nouveau client créé")
-                .setMessage("Voulez-vous créer une commande immédiatement pour " + client.getNom() + " ?")
-                .setPositiveButton("Oui, créer", (dialog, which) -> {
-                    // Remplacez 'AjoutCommandeActivite' par le nom réel de votre activité de commande
+                .setTitle(getString(R.string.dialog_nouveau_client_titre))
+                .setMessage(getString(R.string.dialog_nouveau_client_msg, client.getNom()))
+                .setPositiveButton(getString(R.string.dialog_nouveau_client_btn_oui), (dialog, which) -> {
                     Intent intent = new Intent(this, ChoixArticleActivite.class);
                     intent.putExtra("client_selectionne", client);
                     startActivity(intent);
                 })
-                .setNegativeButton("Plus tard", null)
+                .setNegativeButton(getString(R.string.dialog_nouveau_client_btn_non), null)
                 .show();
     }
 
@@ -309,19 +327,81 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Declenche par android:onClick sur le bouton delete d'une ligne.
-     * Recupere le client via le tag de la vue et affiche la confirmation.
+     * Recupere le client via le tag de la vue et verifie les commandes liees.
      *
      * @param vue Vue declenchante (ImageButton)
      */
     public void onClickSupprimerClient(View vue) {
         final Client client = (Client) vue.getTag();
+        List<Commande> commandesLiees = commandeService.recupererCommandesParClient(client.getId());
 
-        new AlertDialog.Builder(this)
-                       .setTitle("Confirmation")
-                       .setMessage("Supprimer le client : " + client.getNom())
-                       .setPositiveButton("Supprimer", (dialog, which) -> executerSuppression(client))
-                       .setNegativeButton("Annuler", null)
-                       .show();
+        if (!commandesLiees.isEmpty()) {
+            afficherPopupConflitCommande(client, commandesLiees);
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.dialog_confirmation_titre))
+                    .setMessage(getString(R.string.dialog_supprimer_client_msg, client.getNom()))
+                    .setPositiveButton(getString(R.string.btn_supprimer), (dialog, which) -> executerSuppression(client))
+                    .setNegativeButton(getString(R.string.btn_annuler), null)
+                    .show();
+        }
+    }
+
+    /**
+     * Affiche un message d'avertissement stylisé si le client possède des commandes locales.
+     * Utilise un layout personnalisé pour un rendu professionnel style Dolibarr.
+     */
+    private void afficherPopupConflitCommande(Client client, List<Commande> commandes) {
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
+
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        LinearLayout container = dialogView.findViewById(R.id.container_commandes);
+        Button btnAnnuler = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnSupprimerTout = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+
+        txtIntro.setText(getString(R.string.dialog_conflit_intro, client.getNom(), commandes.size()));
+
+        for (Commande c : commandes) {
+            View itemView = inflater.inflate(R.layout.item_commande_conflit, container, false);
+
+            TextView txtDate = itemView.findViewById(R.id.txt_date_conflit);
+            TextView txtTotal = itemView.findViewById(R.id.txt_total_conflit);
+            TextView txtArticles = itemView.findViewById(R.id.txt_articles_conflit);
+
+            txtDate.setText(getString(R.string.dialog_conflit_commande_date, formaterDatePourAffichage(c.getDateCommande())));
+            txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", c.getTotalTTC()));
+
+            String resume = "";
+            if (c.getLignes() != null) {
+                for (int i = 0; i < c.getLignes().size(); i++) {
+                    LigneCommande lc = c.getLignes().get(i);
+                    if (lc.getArticle() != null) {
+                        resume += "• " + lc.getQuantite() + "x " + lc.getArticle().getLabel();
+                        if (i < c.getLignes().size() - 1) resume += "\n";
+                    }
+                }
+            }
+            txtArticles.setText(resume);
+
+            container.addView(itemView);
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        btnAnnuler.setOnClickListener(v -> dialog.dismiss());
+
+        btnSupprimerTout.setOnClickListener(v -> {
+            for (Commande c : commandes) {
+                commandeService.supprimerCommande(c);
+            }
+            executerSuppression(client);
+            dialog.dismiss();
+        });
+
+        dialog.show();
     }
 
     /**
@@ -336,7 +416,7 @@ public class ClientActivite extends BaseActivite {
 
             actualiserInterface();
 
-            Toast.makeText(this, "Client supprimé", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.toast_client_supprime), Toast.LENGTH_SHORT).show();
         }
     }
 }

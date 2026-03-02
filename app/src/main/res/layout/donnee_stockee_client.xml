@@ -36,7 +36,7 @@
                 android:id="@+id/edit_recherche_nom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:imeOptions="actionNext"
+                android:imeOptions="actionDone"
                 android:inputType="textPersonName"
                 android:maxLength="60"
                 android:singleLine="true" />
