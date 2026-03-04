@@ -11,6 +11,27 @@
     <string name="btn_tout_supprimer">Tout supprimer</string>
     <string name="btn_supprimer">Supprimer</string>
     <string name="btn_continuer">Continuer</string>
+    <string name="btn_non">Non</string>
+    <string name="btn_oui_creer">Oui, créer</string>
+    <string name="btn_oui">Oui</string>
+
+    <string name="msg_deja_sur_page">Vous êtes déjà sur : %s</string>
+    <string name="msg_erreur_champs_obligatoires">Veuillez remplir tous les champs.</string>
+    <string name="msg_connexion_en_cours">Connexion en cours…</string>
+    <string name="msg_connexion_reussie">Connexion réussie</string>
+    <string name="msg_connexion_impossible">Connexion impossible.</string>
+    <string name="msg_erreur_serveur_generique">Une erreur serveur est survenue. La commande sera supprimée localement pour continuer.</string>
+    <string name="msg_synchro_reussie">Synchronisation réussie !</string>
+    <string name="msg_aucune_donnee_televerser">Aucune donnée à téléverser.</string>
+    <string name="msg_televersement_clients_reussi">Téléversement des clients réussi !</string>
+    <string name="msg_televersement_commandes_reussi">Téléversement des commandes réussi !</string>
+
+    <string name="generique_devise_euro">%.2f €</string>
+    <string name="generique_tirets">—</string>
+    <string name="generique_aucun_resultat">Aucun résultat trouvé</string>
+    <string name="generique_erreur_technique">Une erreur technique est survenue.</string>
+    <string name="generique_pagination">Page %1$d / %2$d</string>
+    <string name="generique_confirmation">Confirmation</string>
 
 
     <!--====================== ====================== ======================-->
@@ -31,6 +52,18 @@
 
     <string name="acc_connexion_ok">En ligne</string>
     <string name="acc_connexion_ko">Hors ligne</string>
+
+    <string name="acc_dialog_nouveau_client_titre">Nouveau client</string>
+    <string name="acc_dialog_nouveau_client_msg">Voulez-vous créer une commande avec le client : %s ?</string>
+    <string name="acc_dialog_confirm_envoi_titre">Confirmation d\'envoi</string>
+    <string name="acc_dialog_confirm_envoi_msg">Voulez-vous envoyer %1$d client(s) et %2$d commande(s) ?</string>
+    <string name="acc_envoi_clients_progress">Envoi Clients : %1$d / %2$d</string>
+    <string name="acc_envoi_commandes_progress">Envoi commandes : %1$d / %2$d</string>
+    <string name="acc_erreur_synchro_clients_titre">Erreur synchronisation clients</string>
+    <string name="acc_erreur_synchro_clients_msg">L\'envoi a échoué. Les commandes n\'ont pas été envoyées par sécurité.\nDétail : %s</string>
+    <string name="acc_erreur_synchro_generique_titre">Erreur de synchronisation</string>
+
+    <string name="nav_accueil">Accueil</string>
 
     <!--====================== =========================== ======================-->
     <!--====================== Téléchargement des données ======================-->
@@ -61,6 +94,9 @@
     <string name="creation_client_label_telephone">Téléphone</string>
     <string name="creation_client_label_mail">E-mail</string>
 
+    <string name="creation_client_succes_creation">Client créé avec succès</string>
+    <string name="creation_client_succes_maj">Client mis à jour</string>
+
     <!-- Message d'erreur -->
     <string name="erreur_nom_obligatoire">Le nom est obligatoire</string>
     <string name="erreur_adresse_obligatoire">L’adresse est obligatoire</string>
@@ -81,12 +117,16 @@
     <string name="erreur_sauvegarde">Erreur lors de l\'enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
 
+    <string name="toast_client_mis_a_jour">Client mis à jour</string>
+
     <string name="client_txt_aucun_resultat">Aucun client trouvé pour cette recherche</string>
 
     <string name="info_placeholder">Information</string>
 
     <!-- Bouton -->
     <string name="creation_client_bouton_sauvegarder">Sauvegarder un client</string>
+
+    <string name="nav_clients_affichage">Affichage des clients</string>
 
 
     <!--====================== ====================== ======================-->
@@ -106,6 +146,8 @@
 
     <string name="commande_recherche_client_bouton_filtrer">Filtrer les clients</string>
 
+    <string name="nav_commandes_creation">Création d\'une commande</string>
+
     <!-- commande_choix_client -->
     <string name="commande_choix_client_titre">Sélection du client</string>
     <string name="commande_choix_client_instruction">Parmi les résultats ci-dessous, cochez le client concerné par la commande</string>
@@ -116,6 +158,8 @@
     <string name="commande_choix_client_tab_choix">Choix</string>
 
     <string name="commande_choix_client_btn_valider">Valider le client</string>
+
+    <string name="choix_client_erreur_selection">Veuillez sélectionner un client dans la liste.</string>
 
     <string name="liste_vide_client_recherche">Aucun client ne correspond à vos recherches.</string>
     <string name="liste_vide_client_base_vide">Aucun client n\'existe dans l\'application.\nVeuillez créer un client ou récupérer les données.</string>
@@ -139,6 +183,11 @@
     <string name="commande_choix_article_detail_total">Prix total :</string>
 
     <string name="commande_choix_article_btn_ajouter">Ajouter l\'article</string>
+
+    <string name="choix_article_pagination">Page %1$d / %2$d</string>
+    <string name="choix_article_erreur_remise_max">Max 100%</string>
+    <string name="choix_article_erreur_select_article">Veuillez sélectionner un article</string>
+    <string name="choix_article_erreur_format_remise">Format de remise invalide</string>
 
     <string name="pagination_precedent">&lt;</string>
     <string name="pagination_suivant">&gt;</string>
@@ -168,6 +217,29 @@
     <string name="commande_resume_btn_sauvegarder">Sauvegarder la commande</string>
     <string name="creation_client_bouton_maj">Mettre à jour</string>
 
+    <string name="nav_commandes_affichage">Affichage des commandes</string>
+
+    <string name="resume_commande_ligne_titre">%1$dx %2$s</string>
+    <string name="resume_commande_ligne_ss_titre_remise">Prix unitaire : %1$.2f€ - Remise : %2$d%% - Prix total : %3$.2f€</string>
+    <string name="resume_commande_ligne_ss_titre">Prix unitaire : %1$.2f€ - Prix total: %2$.2f€</string>
+    <string name="resume_commande_dialog_suppr_titre">Suppression</string>
+    <string name="resume_commande_dialog_suppr_msg">Voulez-vous vraiment supprimer l\'article \"%s\" ?</string>
+    <string name="resume_commande_toast_ligne_suppr">Article supprimé</string>
+    <string name="resume_commande_toast_ligne_modif">Ligne modifiée</string>
+    <string name="resume_commande_dialog_cumul_titre">Article déjà présent</string>
+    <string name="resume_commande_dialog_cumul_msg">L\'article \"%s\" est déjà dans votre panier.\n\nVoulez-vous cumuler la quantité ou remplacer l\'ancienne ?\n\n</string>
+    <string name="resume_commande_btn_cumuler">Cumuler</string>
+    <string name="resume_commande_btn_remplacer">Remplacer</string>
+    <string name="resume_commande_toast_cumul">Quantités cumulées</string>
+    <string name="resume_commande_toast_remplace">Quantité remplacée</string>
+    <string name="resume_commande_btn_sauvegarder_maj">Mettre à jour</string>
+    <string name="resume_commande_btn_visu_modif">Modifier la commande</string>
+    <string name="resume_commande_toast_cree">Commande créée !</string>
+    <string name="resume_commande_toast_maj">Commande mise à jour !</string>
+    <string name="resume_commande_erreur_sauvegarde">Erreur lors de la sauvegarde JSON</string>
+    <string name="resume_commande_erreur_aucun_client">Erreur : Aucun client sélectionné</string>
+
+
     <!-- ========================================================= -->
     <!--  Toolbar    /         Titre                               -->
     <!-- ========================================================= -->
@@ -176,7 +248,7 @@
     <string name="tool_bar_item_menu_clients">Créer un client</string>
     <string name="tool_bar_item_menu_commandes">Créer une commande</string>
     <string name="tool_bar_item_menu_envoi_donnees">Envoyer les données</string>
-    <string name="tool_bar_item_menu_recuperer_donnees">Charger les données</string>
+    <string name="tool_bar_item_menu_recuperer_donnees">Recharger les données</string>
 
     <string name="toolbar_utilisateur_defaut">Nom du commercial</string>
     <string name="menu_accueil">Accueil</string>
@@ -214,6 +286,10 @@
     <string name="queue_commande_vide">Aucune commande en attente\nde synchronisation.</string>
     <string name="queue_btn_synchroniser_cmd">Synchroniser les commandes</string>
 
+    <string name="commande_liste_dialog_suppr_msg">Voulez-vous vraiment supprimer la commande de %s ?</string>
+    <string name="commande_liste_toast_suppr">Commande supprimée</string>
+    <string name="commande_liste_err_suppr">Erreur lors de la suppression</string>
+
     <!--====================== ====================== ======================-->
     <!--====================== Page de connexion      ======================-->
     <!--====================== ====================== ======================-->
@@ -234,6 +310,12 @@
 
     <string name="deconnexion_toast">Déconnexion … </string>
     <string name="synchronisation_des_donnees">Synchronisation des données</string>
+
+    <string name="api_err_auth">Authentification échouée ou accès refusé par l\'ERP.</string>
+    <string name="api_err_404">La ressource demandée n\'existe plus sur le serveur (404).</string>
+    <string name="api_err_500">Erreur technique du serveur Dolibarr (Code %d).</string>
+    <string name="api_err_http">%1$s (Erreur HTTP %2$d)</string>
+    <string name="api_err_reseau">Impossible de joindre le serveur. Vérifiez votre connexion.</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== Client non syncro      ======================-->
@@ -261,7 +343,7 @@
     <string name="dialog_nouveau_client_titre">Nouveau client créé</string>
     <string name="dialog_nouveau_client_msg">Voulez-vous créer une commande immédiatement pour %s ?</string>
     <string name="dialog_nouveau_client_btn_oui">Oui, créer</string>
-    <string name="dialog_nouveau_client_btn_non">Plus tard</string>
+    <string name="dialog_nouveau_client_btn_non">Non</string>
 
     <string name="dialog_conflit_titre">Attention : Commandes liées</string>
     <string name="dialog_conflit_intro">Le client %1$s possède %2$d commande(s) locale(s) en attente d\'envoi.</string>

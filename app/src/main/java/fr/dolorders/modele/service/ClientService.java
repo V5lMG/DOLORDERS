@@ -95,30 +95,22 @@ public class ClientService {
         boolean estModif = (client.getMajEnCours() == 1);
 
         try {
-            if (estModif) {
-                clientStockage.supprimerDansLocal(client.getId());
-            }
-
+            // Lors d'une création (pas de majEnCours), on vérifie le doublon AVANT d'ajouter.
+            // Lors d'une modification, on vérifie si un AUTRE client possède déjà ces infos.
             if (clientStockage.clientExisteDeja(client)) {
                 return ERR_EXISTE;
-            } else {
-                finaliserEnregistrement(client, estModif);
-                return AUCUNE_ERREUR;
             }
+
+            if (estModif) {
+                clientStockage.modifierDansLocal(client);
+                client.setMajEnCours(0);
+            } else {
+                clientStockage.ajouterDansLocal(client);
+            }
+            return AUCUNE_ERREUR;
+
         } catch (IOException | JSONException e) {
             return ERR_TECHNIQUE;
-        }
-    }
-
-    /**
-     * Appelle la méthode de stockage finale et réinitialise l'état de modification.
-     */
-    private void finaliserEnregistrement(Client client, boolean estModif) throws IOException, JSONException {
-        if (estModif) {
-            clientStockage.modifierDansLocal(client);
-            client.setMajEnCours(0);
-        } else {
-            clientStockage.ajouterDansLocal(client);
         }
     }
 
@@ -134,15 +126,26 @@ public class ClientService {
     }
 
     /**
-     * Supprime un client du stockage local.
+     * Supprime un client du stockage local via son objet.
      *
      * @param client Le client à supprimer
      * @return true si la suppression a réussi, false sinon
      */
     public boolean supprimerClient(Client client) {
+        if (client == null) return false;
+        return supprimerClientParId(client.getId());
+    }
+
+    /**
+     * Supprime un client du stockage local via son ID.
+     *
+     * @param id L'identifiant unique du client
+     * @return true si la suppression a réussi, false sinon
+     */
+    public boolean supprimerClientParId(String id) {
         boolean succes;
         try {
-            clientStockage.supprimerDansLocal(client.getId());
+            clientStockage.supprimerDansLocal(id);
             succes = true;
         } catch (Exception e) {
             succes = false;

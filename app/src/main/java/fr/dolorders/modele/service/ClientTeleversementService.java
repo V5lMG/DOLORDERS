@@ -2,6 +2,7 @@ package fr.dolorders.modele.service;
 
 import android.content.Context;
 import android.net.Uri;
+import android.util.Log;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -13,10 +14,12 @@ import com.android.volley.toolbox.Volley;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
 public class ClientTeleversementService {
@@ -25,6 +28,7 @@ public class ClientTeleversementService {
     private final ApiService apiService;
     private final PreferenceService preferenceService;
     private final ClientService clientService;
+    private final ClientStockage clientStockage;
     private RequestQueue fileRequete;
 
     public ClientTeleversementService(Context context) {
@@ -32,6 +36,7 @@ public class ClientTeleversementService {
         this.apiService = new ApiService(context);
         this.preferenceService = new PreferenceService(context);
         this.clientService = new ClientService(context);
+        this.clientStockage = new ClientStockage(context, "clients_local.json", "clients_importe.json");
     }
 
     public interface OnSyncListener {
@@ -63,9 +68,9 @@ public class ClientTeleversementService {
                     executerEtape2(client, idDolibarr, true, liste, index, listener);
                 },
                 error -> {
-                    // Si l'étape 1 échoue, on tente quand même l'étape 2 (ID 0)
-                    // mais le client NE SERA PAS supprimé à la fin.
-                    executerEtape2(client, 0, false, liste, index, listener);
+                    // Si l'étape 1 échoue, on arrête tout car la commande liée échouera
+                    String detail = apiService.messageLisibleVolley("Erreur création tiers", error);
+                    listener.onErreur("Impossible de créer le client " + client.getNom() + ". Détail : " + detail);
                 }
         );
     }
@@ -76,9 +81,17 @@ public class ClientTeleversementService {
     private void executerEtape2(Client client, int idDolibarr, boolean etape1Reussie, List<Client> liste, int index, OnSyncListener listener) {
         envoyerRequeteDolOrders(client, idDolibarr, etape1Reussie,
                 success -> {
-                    // Suppression locale : STRICTEMENT si l'étape 1 (Tiers) ET l'étape 2 ont réussi
+                    // Succès total : l'étape 1 (Tiers) ET l'étape 2 ont réussi
                     if (etape1Reussie) {
-                        clientService.supprimerClient(client);
+                        // On garde l'identifiant local temporairement pour la suppression
+                        String idLocalASupprimer = client.getId();
+                        
+                        // On met à jour l'objet client avec son nouvel ID Dolibarr avant de le basculer dans les imports
+                        client.setId(String.valueOf(idDolibarr));
+                        basculerVersClientImporte(client);
+                        
+                        // Suppression du fichier local en utilisant l'ID local d'origine
+                        clientService.supprimerClientParId(idLocalASupprimer);
                     }
 
                     listener.onProgress(index + 1, liste.size());
@@ -90,6 +103,33 @@ public class ClientTeleversementService {
                     listener.onErreur("Erreur sur " + client.getNom() + " : " + detail);
                 }
         );
+    }
+
+    /**
+     * Ajoute le client au fichier des clients importés (cache local) pour permettre
+     * la création immédiate de commandes sans attendre un rechargement global.
+     */
+    private void basculerVersClientImporte(Client client) {
+        try {
+            // On récupère la liste actuelle des importés
+            List<Client> importes = clientStockage.recupererListeImportee();
+            
+            // Vérification si déjà présent (sécurité)
+            boolean existe = false;
+            for (Client c : importes) {
+                if (c.getId().equals(client.getId())) {
+                    existe = true;
+                    break;
+                }
+            }
+
+            if (!existe) {
+                importes.add(client);
+                clientStockage.sauvegarderClientsImportes(importes);
+            }
+        } catch (IOException | JSONException e) {
+            Log.e("SYNC_SERVICE", "Impossible de basculer le client vers le cache importé", e);
+        }
     }
 
     private void envoyerRequeteThirdparty(Client client,

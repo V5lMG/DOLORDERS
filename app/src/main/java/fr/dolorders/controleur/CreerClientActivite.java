@@ -134,7 +134,7 @@ public class CreerClientActivite extends BaseActivite {
      */
     private void configurerGestionClavier() {
         champMail.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
                 enregistrerClient(v);
                 return true;
             }
@@ -164,7 +164,7 @@ public class CreerClientActivite extends BaseActivite {
         String[] codesRetour = clientService.traiterEnregistrementClient(client);
 
         if (codesRetour.length == 0) {
-            String message = modeModification ? "Client mis à jour" : "Client créé avec succès";
+            String message = modeModification ? getString(R.string.creation_client_succes_maj) : getString(R.string.creation_client_succes_creation);
             Toast.makeText(this, message, LENGTH_SHORT).show();
 
             if (!modeModification) {

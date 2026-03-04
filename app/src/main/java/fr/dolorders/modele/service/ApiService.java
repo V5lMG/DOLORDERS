@@ -103,6 +103,19 @@ public class ApiService {
             return messageErreurReseau();
         }
 
+        int statusCode = error.networkResponse.statusCode;
+
+        // Gestion spécifique des erreurs demandées (Authentification, Permissions, Serveur)
+        if (statusCode == 401) {
+            return "401 Unauthorized : Votre clé API est introuvable ou incorrecte. Assurez-vous d'avoir bien passé la clé dans l'en-tête (header) HTTP DOLAPIKEY.";
+        }
+        if (statusCode == 403) {
+            return "403 Forbidden : Votre clé API est correcte, mais l'utilisateur lié à cette clé n'a pas les droits suffisants dans Dolibarr pour créer un tiers. Vous devez vérifier les permissions du module \"Tiers\" pour cet utilisateur précis.";
+        }
+        if (statusCode == 500) {
+            return "500 Internal Server Error : Ce code indique que la requête a atteint le serveur, mais qu'un problème inattendu s'est produit lors de l'exécution du code PHP ou de l'insertion en base de données.";
+        }
+
         // Tentative d'extraction du message d'erreur envoyé par le serveur (JSON Dolibarr)
         try {
             String responseBody = new String(error.networkResponse.data, "UTF-8");
@@ -124,8 +137,7 @@ public class ApiService {
             Log.e("API_SERVICE", "Erreur lors du décodage du message serveur");
         }
 
-        return messageSelonCodeHttp(prefix,
-                error.networkResponse.statusCode);
+        return messageSelonCodeHttp(prefix, statusCode);
     }
 
     /**
@@ -138,10 +150,6 @@ public class ApiService {
      */
     private String messageSelonCodeHttp(
             String prefix, int code) {
-
-        if (code == 401 || code == 403) {
-            return "Authentification échouée ou accès refusé par l'ERP.";
-        }
 
         if (code == 404) {
             return "La ressource demandée n'existe plus sur le serveur (404).";

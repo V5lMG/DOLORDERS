@@ -9,23 +9,19 @@ import static fr.dolorders.utilitaire.DateUtilitaire.formaterDatePourAffichage;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 
+import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.objet.Commande;
-import fr.dolorders.modele.objet.LigneCommande;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.service.ClientTeleversementService;
 import fr.dolorders.modele.service.CommandeService;
@@ -209,6 +205,8 @@ public class AccueilActivite extends BaseActivite {
         if (texteTotal != null) {
             if (total > 0) {
                 texteTotal.setText(String.valueOf(total));
+            } else {
+                texteTotal.setText(R.string.acc_valeur_defaut_pour_donnee_en_attente);
             }
         }
     }
@@ -272,12 +270,11 @@ public class AccueilActivite extends BaseActivite {
                     });
 
     private void proposerCreationCommande(Client client) {
-        String message = "Voulez-vous créer une commande avec le client : " + client.getNom() + " ?";
+        String message = getString(R.string.acc_dialog_nouveau_client_msg, client.getNom());
 
-        notificationService.afficherPopUpGeneral(
-                "Nouveau client",
+        notificationService.afficherPopUpClientCree(
+                getString(R.string.dialog_nouveau_client_titre),
                 message,
-                false,
                 () -> {
                     Intent intent = new Intent(this, ChoixArticleActivite.class);
                     intent.putExtra("client_selectionne", client);
@@ -291,7 +288,7 @@ public class AccueilActivite extends BaseActivite {
      */
     public void onClickEnvoyerDonnees(View v) {
         if (!reseauService.estConnecte()) {
-            notificationService.afficherMessageErreur("Hors ligne", "Connexion internet requise.");
+            notificationService.afficherMessageErreur(getString(R.string.acc_connexion_ko), getString(R.string.tel_msg_erreur_internet));
             return;
         }
 
@@ -299,14 +296,13 @@ public class AccueilActivite extends BaseActivite {
         List<Commande> commandes = commandeService.recupererToutesLesCommandesLocales();
 
         if (clients.isEmpty() && commandes.isEmpty()) {
-            Toast.makeText(this, "Aucune donnée à téléverser.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_aucune_donnee_televerser, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String message = "Voulez-vous envoyer " + clients.size() + " client(s) et "
-                         + commandes.size() + " commande(s) ?";
+        String message = getString(R.string.acc_dialog_confirm_envoi_msg, clients.size(), commandes.size());
 
-        notificationService.afficherPopUpGeneral("Confirmation d'envoi", message, false, () -> {
+        notificationService.afficherPopUpGeneral(getString(R.string.acc_dialog_confirm_envoi_titre), message, false, () -> {
             if (!clients.isEmpty()) {
                 executerProcessusTeleversementClient(clients, commandes);
             } else {
@@ -365,43 +361,26 @@ public class AccueilActivite extends BaseActivite {
      * @param bouton Vue à réactiver en fin de processus.
      */
     public void lancerMultiSynchronisation(View bouton) {
-        bouton.setEnabled(false);
+        if (bouton != null) bouton.setEnabled(false);
 
-        notificationService.resetEtatsSynchronisation();
-
-        String dateActuelle = DateUtilitaire.getMaintenantDate();
-        String dateFormater = DateUtilitaire.formaterDatePourAffichage(dateActuelle);
-
-        notificationService.demarrerMultiSynchronisation(() -> {
-            runOnUiThread(() -> {
-                bouton.setEnabled(true);
-
-                if (notificationService.isClientsSucces() && notificationService.isArticlesSucces()) {
-                    sessionStockage.enregistrerDateSynchronisation(dateFormater);
-                    appliquerDerniereSynchro();
-                    Toast.makeText(this, "Synchronisation réussie !", Toast.LENGTH_SHORT).show();
-                }
-            });
-        });
-
-        synchroniserFluxClients();
-        synchroniserFluxArticles();
-    }
-
-    /**
-     * Déclenche la synchronisation descendante des
-     * clients et met à jour l'interface de suivi.
-     */
-    private void synchroniserFluxClients() {
         telechargementService.synchroniserClients(
-                msg -> notificationService.setClientsTermine(true, msg),
+                msg -> synchroniserFluxArticles(),
                 err -> notificationService.setClientsTermine(false, genererMessageErreurClair())
+        );
+
+        notificationService.afficherPopUpChargement(
+                getString(R.string.tel_dialog_titre),
+                getString(R.string.tel_dialog_loading_clients),
+                () -> {
+                    if (bouton != null) bouton.setEnabled(true);
+                    appliquerElementEnAttente();
+                    appliquerDerniereSynchro();
+                }
         );
     }
 
     /**
-     * Déclenche la synchronisation descendante des
-     * articles et met à jour l'interface de suivi.
+     * Seconde étape : Synchronisation des articles.
      */
     private void synchroniserFluxArticles() {
         telechargementService.synchroniserArticles(
@@ -440,7 +419,7 @@ public class AccueilActivite extends BaseActivite {
             public void onProgress(int actuel, int total) {
                 runOnUiThread(() -> {
                     progressBar.setProgress(actuel);
-                    progressDialog.setMessage("Envoi Clients : " + actuel + " / " + total);
+                    progressDialog.setMessage(getString(R.string.acc_envoi_clients_progress, actuel, total));
                 });
             }
 
@@ -451,7 +430,8 @@ public class AccueilActivite extends BaseActivite {
                     if (commandesSuivantes != null && !commandesSuivantes.isEmpty()) {
                         executerProcessusTeleversementCommandes(commandesSuivantes);
                     } else {
-                        Toast.makeText(AccueilActivite.this, "Téléversement des clients réussi !", Toast.LENGTH_LONG).show();
+                        appliquerElementEnAttente();
+                        Toast.makeText(AccueilActivite.this, R.string.msg_televersement_clients_reussi, Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -460,8 +440,8 @@ public class AccueilActivite extends BaseActivite {
             public void onErreur(String message) {
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
-                    notificationService.afficherMessageErreur("Erreur synchronisation clients",
-                            "L'envoi a échoué. Les commandes n'ont pas été envoyées par sécurité.\nDétail : " + message);
+                    notificationService.afficherMessageErreur(getString(R.string.acc_erreur_synchro_clients_titre),
+                            getString(R.string.acc_erreur_synchro_clients_msg, message));
                 });
             }
         });
@@ -482,7 +462,7 @@ public class AccueilActivite extends BaseActivite {
             public void onProgress(int actuel, int total) {
                 runOnUiThread(() -> {
                     progressBar.setProgress(actuel);
-                    progressDialog.setMessage("Envoi commandes : " + actuel + " / " + total);
+                    progressDialog.setMessage(getString(R.string.acc_envoi_commandes_progress, actuel, total));
                 });
             }
 
@@ -490,7 +470,8 @@ public class AccueilActivite extends BaseActivite {
             public void onTermine() {
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
-                    Toast.makeText(AccueilActivite.this, "Téléversement des commandes réussi !", Toast.LENGTH_LONG).show();
+                    appliquerElementEnAttente();
+                    Toast.makeText(AccueilActivite.this, R.string.msg_televersement_commandes_reussi, Toast.LENGTH_LONG).show();
                 });
             }
 
@@ -514,19 +495,26 @@ public class AccueilActivite extends BaseActivite {
                         titre = getString(R.string.dialog_client_inexistant_titre);
                         intro = getString(R.string.dialog_client_inexistant_msg, commande.getNomClient());
                     } else {
-                        titre = "Erreur de synchronisation";
-                        intro = "Une erreur serveur est survenue. La commande sera supprimée localement pour continuer.";
+                        titre = getString(R.string.acc_erreur_synchro_generique_titre);
+                        intro = getString(R.string.msg_erreur_serveur_generique);
                     }
 
-                    afficherPopupErreurForcee(commande, titre, intro, message, () -> {
-                        if (onIgnore != null) {
-                            progressDialog.show();
-                            onIgnore.run();
-                        } else {
-                            commandeService.supprimerCommande(commande);
-                            progressDialog.show();
-                        }
-                    });
+                    notificationService.afficherPopUpListeCommandes(
+                            titre,
+                            intro,
+                            null,
+                            getString(R.string.btn_continuer),
+                            Collections.singletonList(commande),
+                            message,
+                            () -> {
+                                commandeService.supprimerCommande(commande);
+                                appliquerElementEnAttente();
+                                if (onIgnore != null) {
+                                    progressDialog.show();
+                                    onIgnore.run();
+                                }
+                            }
+                    );
                 });
             }
 
@@ -535,68 +523,5 @@ public class AccueilActivite extends BaseActivite {
                 onErreur(commande, "Code 404", onComplete);
             }
         });
-    }
-
-    /**
-     * Affiche une popup stylisée avec les détails de la commande, un bouton unique et le code erreur caché.
-     */
-    private void afficherPopupErreurForcee(Commande commande, String titre, String messageIntro, String messageErreurBrut, Runnable onContinuer) {
-        LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
-
-        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
-        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
-        TextView txtQuestion = dialogView.findViewById(R.id.txt_question_conflit);
-        TextView txtErreurCache = dialogView.findViewById(R.id.txt_code_erreur_cache);
-        LinearLayout container = dialogView.findViewById(R.id.container_commandes);
-        Button btnAnnuler = dialogView.findViewById(R.id.btn_annuler_conflit);
-        Button btnContinuer = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
-
-        if (txtTitre != null) txtTitre.setText(titre);
-        if (txtIntro != null) txtIntro.setText(messageIntro);
-        if (txtQuestion != null) txtQuestion.setVisibility(View.GONE);
-
-        // Affichage discret du code erreur technique
-        if (txtErreurCache != null) {
-            txtErreurCache.setVisibility(View.VISIBLE);
-            txtErreurCache.setText(messageErreurBrut);
-        }
-
-        if (btnAnnuler != null) btnAnnuler.setVisibility(View.GONE);
-        if (btnContinuer != null) btnContinuer.setText(R.string.btn_continuer);
-
-        // Ajout du détail de la commande
-        View itemView = inflater.inflate(R.layout.item_commande_conflit, container, false);
-        TextView txtDate = itemView.findViewById(R.id.txt_date_conflit);
-        TextView txtTotal = itemView.findViewById(R.id.txt_total_conflit);
-        TextView txtArticles = itemView.findViewById(R.id.txt_articles_conflit);
-
-        txtDate.setText(getString(R.string.dialog_conflit_commande_date, formaterDatePourAffichage(commande.getDateCommande())));
-        txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", commande.getTotalTTC()));
-
-        String resume = "";
-        if (commande.getLignes() != null) {
-            for (int i = 0; i < commande.getLignes().size(); i++) {
-                LigneCommande lc = commande.getLignes().get(i);
-                if (lc.getArticle() != null) {
-                    resume += "• " + lc.getQuantite() + "x " + lc.getArticle().getLabel();
-                    if (i < commande.getLignes().size() - 1) resume += "\n";
-                }
-            }
-        }
-        txtArticles.setText(resume);
-        container.addView(itemView);
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setView(dialogView)
-                .setCancelable(false)
-                .create();
-
-        btnContinuer.setOnClickListener(v -> {
-            dialog.dismiss();
-            onContinuer.run();
-        });
-
-        dialog.show();
     }
 }

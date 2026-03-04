@@ -48,6 +48,21 @@ public final class DateUtilitaire {
     }
 
     /**
+     * Convertit une date au format BD vers un timestamp Unix (secondes).
+     * @param dateStockage date au format yyyy-MM-dd HH:mm:ss
+     * @return timestamp en secondes
+     */
+    public static long convertirDatePourIso8601(String dateStockage) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(PATTERN_BD);
+            LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, formatter);
+            return localDateTime.toEpochSecond(ZoneOffset.UTC);
+        } catch (Exception e) {
+            return Instant.now().getEpochSecond();
+        }
+    }
+
+    /**
      * Convertit une date brute UTC de la base vers le format lisible en heure de Paris.
      */
     public static String formaterDatePourAffichage(String dateStockage) {

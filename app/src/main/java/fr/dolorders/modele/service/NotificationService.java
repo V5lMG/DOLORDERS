@@ -7,14 +7,23 @@ package fr.dolorders.modele.service;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import java.util.List;
+import java.util.Locale;
+
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.objet.Commande;
+import fr.dolorders.modele.objet.LigneCommande;
+import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
  * Service responsable de l'affichage des retours
@@ -192,36 +201,185 @@ public class NotificationService {
     }
 
     /**
-     * Affiche une pop-up générique (Succès, Info ou Erreur).
-     *
-     * @param titre         Le titre de la fenêtre.
-     * @param message       Le corps du message.
-     * @param estUneErreur  Si true, affiche une icône rouge d'alerte. Si false, une icône d'info.
-     * @param actionAuClic  (Optionnel) Code à exécuter quand l'utilisateur clique sur "OK". Peut être null.
+     * Affiche une pop-up générique stylisée Dolibarr avec boutons Oui/Non standards.
      */
     public void afficherPopUpGeneral(String titre, String message, boolean estUneErreur, Runnable actionAuClic) {
+        afficherPopUpStylise(titre, message, context.getString(R.string.btn_oui), context.getString(R.string.btn_non), actionAuClic);
+    }
+
+    /**
+     * Affiche la pop-up spécifique après création client avec "Oui, créer" et "Non".
+     */
+    public void afficherPopUpClientCree(String titre, String message, Runnable actionAuClic) {
+        afficherPopUpStylise(titre, message, context.getString(R.string.btn_oui_creer), context.getString(R.string.btn_non), actionAuClic);
+    }
+
+    /**
+     * Logique interne pour afficher une popup avec le layout dolibarr et des textes de boutons variables.
+     */
+    private void afficherPopUpStylise(String titre, String message, String texteOui, String texteNon, Runnable actionAuClic) {
         fermerDialogueSiOuvert();
 
-        int icone = estUneErreur ? R.drawable.ic_attention : R.drawable.ic_info;
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle(titre)
-            .setMessage(message)
-            .setIcon(icone)
-            .setCancelable(true)
-            .setPositiveButton("OUI", (dialogInterface, i) -> {
-                dialogInterface.dismiss();
-                // Exécuter l'action si elle existe
-                if (actionAuClic != null) {
-                    actionAuClic.run();
-                }
-            })
-            .setNegativeButton("NON", (dialogInterface, i) -> {
-                dialogInterface.dismiss();
+        // Récupération du header pour s'assurer qu'il est visible
+        View layoutHeader = dialogView.findViewById(R.id.layout_header_dialog);
+        if (layoutHeader != null) {
+            layoutHeader.setVisibility(View.VISIBLE);
+        }
+
+        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        TextView txtQuestion = dialogView.findViewById(R.id.txt_question_conflit);
+        Button btnNon = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnOui = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+
+        if (txtTitre != null) txtTitre.setText(titre);
+        if (txtIntro != null) txtIntro.setText(message);
+        
+        // On cache les éléments spécifiques à la suppression de commande
+        if (txtQuestion != null) txtQuestion.setVisibility(View.GONE);
+        View container = dialogView.findViewById(R.id.container_commandes);
+        if (container != null) container.setVisibility(View.GONE);
+
+        if (btnNon != null) {
+            btnNon.setText(texteNon);
+            btnNon.setOnClickListener(v -> dialog.dismiss());
+        }
+
+        if (btnOui != null) {
+            btnOui.setText(texteOui);
+            btnOui.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (actionAuClic != null) actionAuClic.run();
             });
+        }
 
-        dialog = builder.create();
+        dialog = new AlertDialog.Builder(context)
+                .setView(dialogView)
+                .setCancelable(true)
+                .create();
+
         dialog.show();
+    }
+
+    /**
+     * Affiche une popup stylisée listant des commandes liées à un conflit ou une erreur.
+     * Mutualise la logique entre AccueilActivite (erreur ERP) et ClientActivite (suppression client).
+     *
+     * @param titre          Titre de la popup.
+     * @param messageIntro   Texte d'introduction.
+     * @param messageQuestion Question finale (peut être null).
+     * @param texteBoutonOui Libellé du bouton d'action.
+     * @param commandes      Liste des commandes à afficher.
+     * @param codeErreurBrut Code technique optionnel à afficher discrètement.
+     * @param actionAuClic   Action à exécuter au clic sur le bouton Oui.
+     */
+    public void afficherPopUpListeCommandes(String titre, String messageIntro, String messageQuestion,
+                                            String texteBoutonOui, List<Commande> commandes,
+                                            String codeErreurBrut, Runnable actionAuClic) {
+        fermerDialogueSiOuvert();
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
+
+        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        TextView txtQuestion = dialogView.findViewById(R.id.txt_question_conflit);
+        TextView txtErreurCache = dialogView.findViewById(R.id.txt_code_erreur_cache);
+        LinearLayout container = dialogView.findViewById(R.id.container_commandes);
+        Button btnAnnuler = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnOui = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+
+        if (txtTitre != null) txtTitre.setText(titre);
+        if (txtIntro != null) txtIntro.setText(messageIntro);
+
+        if (txtQuestion != null) {
+            if (messageQuestion != null) {
+                txtQuestion.setText(messageQuestion);
+                txtQuestion.setVisibility(View.VISIBLE);
+            } else {
+                txtQuestion.setVisibility(View.GONE);
+            }
+        }
+
+        if (txtErreurCache != null) {
+            if (codeErreurBrut != null && !codeErreurBrut.isEmpty()) {
+                txtErreurCache.setText(codeErreurBrut);
+                txtErreurCache.setVisibility(View.VISIBLE);
+            } else {
+                txtErreurCache.setVisibility(View.GONE);
+            }
+        }
+
+        if (btnAnnuler != null) {
+            if (messageQuestion == null) {
+                btnAnnuler.setVisibility(View.GONE);
+            } else {
+                btnAnnuler.setVisibility(View.VISIBLE);
+                btnAnnuler.setText(R.string.btn_annuler);
+                btnAnnuler.setOnClickListener(v -> dialog.dismiss());
+            }
+        }
+
+        if (btnOui != null) {
+            btnOui.setText(texteBoutonOui);
+            btnOui.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (actionAuClic != null) actionAuClic.run();
+            });
+        }
+
+        // Remplissage de la liste des commandes
+        if (container != null && commandes != null) {
+            for (Commande c : commandes) {
+                View itemView = inflater.inflate(R.layout.item_commande_conflit, container, false);
+
+                TextView txtDate = itemView.findViewById(R.id.txt_date_conflit);
+                TextView txtTotal = itemView.findViewById(R.id.txt_total_conflit);
+                TextView txtArticles = itemView.findViewById(R.id.txt_articles_conflit);
+
+                txtDate.setText(context.getString(R.string.dialog_conflit_commande_date,
+                        DateUtilitaire.formaterDatePourAffichage(c.getDateCommande())));
+                txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", c.getTotalTTC()));
+
+                StringBuilder summaryBuilder = new StringBuilder();
+                if (c.getLignes() != null) {
+                    for (int i = 0; i < c.getLignes().size(); i++) {
+                        LigneCommande lc = c.getLignes().get(i);
+                        if (lc != null && lc.getArticle() != null) {
+                            summaryBuilder.append("• ").append(lc.getArticle().getLabel())
+                                    .append(" — ×<b>").append(lc.getQuantite()).append("</b>");
+                            if (i < c.getLignes().size() - 1) summaryBuilder.append("<br/>");
+                        }
+                    }
+                }
+                txtArticles.setText(Html.fromHtml(summaryBuilder.toString(), Html.FROM_HTML_MODE_LEGACY));
+
+                container.addView(itemView);
+            }
+        }
+
+        dialog = new AlertDialog.Builder(context)
+                .setView(dialogView)
+                .setCancelable(false)
+                .create();
+
+        dialog.show();
+    }
+
+    /**
+     * Affiche un message d'avertissement stylisé si le client possède des commandes locales.
+     * Utilise un layout personnalisé pour un rendu professionnel style Dolibarr.
+     */
+    public void afficherPopupConflitCommande(Client client, List<Commande> commandes, Runnable actionSuppression) {
+        String titre = context.getString(R.string.dialog_conflit_titre);
+        String intro = context.getString(R.string.dialog_conflit_intro, client.getNom(), commandes.size());
+        String question = context.getString(R.string.dialog_conflit_question);
+        String boutonOui = context.getString(R.string.btn_tout_supprimer);
+
+        afficherPopUpListeCommandes(titre, intro, question, boutonOui, commandes, null, actionSuppression);
     }
 
     /**
@@ -263,6 +421,14 @@ public class NotificationService {
                     if (actionAuClic != null) actionAuClic.run();
                 })
                 .show();
+    }
+
+    /**
+     * Affiche une popup de chargement.
+     */
+    public void afficherPopUpChargement(String titre, String message, Runnable onFermeture) {
+        // Optionnel : on pourrait mettre à jour un TextView dans le dialogue avec 'message'
+        demarrerMultiSynchronisation(onFermeture);
     }
 
     /**

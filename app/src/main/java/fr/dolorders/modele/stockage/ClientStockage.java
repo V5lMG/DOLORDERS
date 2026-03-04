@@ -173,6 +173,21 @@ public class ClientStockage {
     }
 
     /**
+     * Lit le fichier des clients importés et convertit le JSONArray en List<Client>.
+     */
+    public List<Client> recupererListeImportee() throws IOException, JSONException {
+        List<Client> liste = new ArrayList<>();
+        JSONArray array = chargerTableau(fichierImporte);
+
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject obj = array.getJSONObject(i);
+            Client client = JsonUtilitaire.JsonObjectToObjet(obj, Client.class);
+            liste.add(client);
+        }
+        return liste;
+    }
+
+    /**
      * Vérifie si un client identique
      * existe déjà dans le tableau.
      * Puisque les champs sont

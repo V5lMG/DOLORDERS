@@ -32,11 +32,11 @@ public class MenuNavigationService {
      */
     private static class NavigationCible {
         final Class<?> destination;
-        final String nom;
+        final int nomResId;
 
-        NavigationCible(Class<?> destination, String nom) {
+        NavigationCible(Class<?> destination, int nomResId) {
             this.destination = destination;
-            this.nom = nom;
+            this.nomResId = nomResId;
         }
     }
 
@@ -85,7 +85,7 @@ public class MenuNavigationService {
         } else {
             NavigationCible cible = getCibleNavigation(itemId);
             if (cible != null) {
-                lancerActivite(activite, cible.destination, cible.nom);
+                lancerActivite(activite, cible.destination, cible.nomResId);
             } else {
                 traite = false;
             }
@@ -104,19 +104,19 @@ public class MenuNavigationService {
 
         if (itemId == R.id.accueil) {
             cible = new NavigationCible(AccueilActivite.class,
-                                   "Accueil");
+                                   R.string.nav_accueil);
 
         } else if (itemId == R.id.nav_clients) {
             cible = new NavigationCible(ClientActivite.class,
-                                   "Affichage des clients");
+                                   R.string.nav_clients_affichage);
 
         } else if (itemId == R.id.nav_commandes) {
             cible = new NavigationCible(CommandeActivite.class,
-                                   "Affichage des commandes");
+                                   R.string.nav_commandes_affichage);
 
         } else if (itemId == R.id.nav_creer_commande) {
             cible = new NavigationCible(RechercheClientActivite.class,
-                                   "Création d'une commande");
+                                   R.string.nav_commandes_creation);
         }
 
         return cible;
@@ -127,13 +127,14 @@ public class MenuNavigationService {
      *
      * @param activite Context actuel
      * @param destination Classe cible
-     * @param nomPage Label pour le Toast
+     * @param nomPageResId Ressource pour le label du Toast
      */
     private void lancerActivite(Activity activite,
                                 Class<?> destination,
-                                String nomPage) {
+                                int nomPageResId) {
         if (activite.getClass().equals(destination)) {
-            String msg = "Vous êtes déjà sur : " + nomPage;
+            String nomPage = activite.getString(nomPageResId);
+            String msg = activite.getString(R.string.msg_deja_sur_page, nomPage);
             Toast.makeText(activite, msg, Toast.LENGTH_SHORT).show();
         } else {
             activite.startActivity(new Intent(activite, destination));

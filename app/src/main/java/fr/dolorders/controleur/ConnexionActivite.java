@@ -167,9 +167,9 @@ public class ConnexionActivite extends AppCompatActivity {
         boolean champsOk = verifierChamps(login, mdp, baseUrl);
 
         if (!champsOk) {
-            afficherErreur("Veuillez remplir tous les champs.");
+            afficherErreur(getString(R.string.msg_erreur_champs_obligatoires));
         } else {
-            Toast.makeText(this, "Connexion en cours...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_connexion_en_cours, Toast.LENGTH_SHORT).show();
             lancerConnexion(login, mdp, baseUrl);
         }
     }
@@ -197,7 +197,7 @@ public class ConnexionActivite extends AppCompatActivity {
      * @param utilisateur utilisateur connecté
      */
     private void onConnexionSucces(Utilisateur utilisateur) {
-        Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.msg_connexion_reussie, Toast.LENGTH_SHORT).show();
         lancerAccueil(utilisateur);
     }
 
@@ -208,7 +208,7 @@ public class ConnexionActivite extends AppCompatActivity {
      */
     private void onConnexionErreur(com.android.volley.VolleyError erreur) {
         ApiService apiService = new ApiService(this);
-        String message = apiService.messageLisibleVolley("Connexion impossible.", erreur);
+        String message = apiService.messageLisibleVolley(getString(R.string.msg_connexion_impossible), erreur);
         afficherErreur(message);
     }
 

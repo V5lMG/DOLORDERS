@@ -7,6 +7,7 @@
 
     <!-- En-tête style Dolibarr -->
     <LinearLayout
+        android:id="@+id/layout_header_dialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/bleu_fonce_dolibarr"
@@ -15,10 +16,11 @@
         android:orientation="horizontal">
 
         <ImageView
+            android:id="@+id/img_dialog_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@android:drawable/ic_dialog_alert"
-            android:contentDescription="TODO"
+            android:contentDescription="@string/desc_logo_page"
             android:layout_marginEnd="10dp"/>
 
         <TextView
@@ -74,7 +76,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="bottom"
+        android:gravity="end"
         android:padding="16dp"
         android:background="@color/background_screen">
 
@@ -87,7 +89,8 @@
             android:textColor="@color/gris_texte"
             android:alpha="0.3"
             android:gravity="bottom"
-            android:layout_gravity="bottom"/>
+            android:layout_gravity="bottom"
+            android:visibility="gone"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_annuler_conflit"
