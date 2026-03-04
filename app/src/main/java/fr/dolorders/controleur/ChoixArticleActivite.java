@@ -88,6 +88,9 @@ public class ChoixArticleActivite extends BaseActivite {
     private TextView emptyViewArticles;
 
     private Commande commandeEnCoursEdition = null;
+
+    private boolean isModeModificationLigne = false;
+
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_article;
@@ -227,6 +230,8 @@ public class ChoixArticleActivite extends BaseActivite {
         // Modification d'un article ajouté à une commande
         // L'article souhaitant être modifié doit être sélectionné par défaut lors du retour sur cette page
         if (intent.hasExtra("article_a_modifier")) {
+            isModeModificationLigne = true;
+
             Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
             int qteInitiale = intent.getIntExtra("quantite_initiale", 1);
             int remiseInitiale = intent.getIntExtra("remise_initiale", 0);
@@ -241,20 +246,28 @@ public class ChoixArticleActivite extends BaseActivite {
             inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
             calculerTotal();
 
-            int indexGlobal = service.trouverIndexArticle(articleAModifier.getId());
-            if (indexGlobal != -1) {
-                pageActuelle = indexGlobal / 10;
-            }
+            articlesAffiches.clear();
+            articlesAffiches.add(articleAModifier);
+            adapter.notifyDataSetChanged();
+
+            // On cache la pagination pour empêcher de changer de page
+            txtPagination.setVisibility(View.GONE);
+            btnPrecedent.setVisibility(View.GONE);
+            btnSuivant.setVisibility(View.GONE);
+
+            // On grise les barres de recherche pour bloquer le changement d'article
+            inputRechercheArticle.setEnabled(false);
+            inputRechercheId.setEnabled(false);
+        } else {
+            // Tri des articles
+            service.trierArticles("LIBELLE", true);
+            mettreAJourIconesTri();
+            miseAJourPagination();
         }
 
         if (intent.hasExtra("commande_source")) {
             commandeEnCoursEdition = (Commande) intent.getSerializableExtra("commande_source");
         }
-
-        // Tri des articles
-        service.trierArticles("LIBELLE", true);
-        mettreAJourIconesTri();
-        miseAJourPagination();
     }
 
     // Méthodes pour le bandeau d'erreur
@@ -274,10 +287,16 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     public void trierParLibelle(View v) {
+        // Si on est mode modification on empêche le tri de s'exécuter
+        if (isModeModificationLigne) return;
+
         appliquerTri("LIBELLE");
     }
 
     public void trierParPrix(View v) {
+        // Si on est mode modification on empêche le tri de s'exécuter
+        if (isModeModificationLigne) return;
+
         appliquerTri("PRIX");
     }
 
@@ -315,6 +334,12 @@ public class ChoixArticleActivite extends BaseActivite {
      * 3. Revient page 0 et rafraîchit
      */
     public void rechercherArticles(View v) {
+        // Si on est en mode modification,
+        // on empêche la recherche de s'exécuter.
+        if (isModeModificationLigne) {
+            return;
+        }
+
         String libelle = "";
         if (inputRechercheArticle.getText() != null) {
             libelle = inputRechercheArticle.getText().toString();
@@ -362,6 +387,11 @@ public class ChoixArticleActivite extends BaseActivite {
      * Vide les champs de recherche et réinitialise la liste complète.
      */
     public void effacerFiltres(View v) {
+        // Si on est en mode modification, on empêche l'effacement.
+        if (isModeModificationLigne) {
+            return;
+        }
+
         inputRechercheArticle.setText("");
         inputRechercheId.setText("");
 
@@ -475,6 +505,8 @@ public class ChoixArticleActivite extends BaseActivite {
         if (commandeEnCoursEdition != null) {
             intent.putExtra("commande_source", commandeEnCoursEdition);
             intent.putExtra("edition_commande_existante", true);
+            // On nettoie la pile
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         }
 
         startActivity(intent);
