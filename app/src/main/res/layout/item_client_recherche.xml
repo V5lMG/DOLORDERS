@@ -55,7 +55,8 @@
             android:focusable="false"
             android:layout_gravity="center"
             android:minWidth="0dp"
-            android:minHeight="0dp"/>
+            android:minHeight="0dp"
+            android:buttonTint="@color/vert_radio"/>
     </LinearLayout>
 
 </LinearLayout>

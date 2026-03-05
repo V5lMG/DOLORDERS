@@ -12,7 +12,7 @@
         android:padding="@dimen/com_non_synchro_header_padding"
         android:textSize="@dimen/com_taille_police_standard"
         android:textStyle="bold"
-        android:textColor="@android:color/white"
+        android:textColor="@color/blanc"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/txt_titre_page"
         app:layout_constraintStart_toStartOf="parent"
@@ -73,7 +73,7 @@
             android:layout_height="match_parent"
             android:src="@drawable/ic_croix"
             android:background="@color/transparent"
-            android:layout_marginLeft="@dimen/com_marge_entre_boutons"
+            android:layout_marginStart="@dimen/com_marge_entre_boutons"
             android:onClick="effacerFiltres"/>
     </LinearLayout>
 
@@ -82,7 +82,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/com_header_marge_haut"
-        android:background="@color/header_background"
+        android:background="@color/fond_entete"
         android:orientation="horizontal"
         android:paddingTop="@dimen/com_header_padding_vertical"
         android:paddingBottom="@dimen/com_header_padding_vertical"

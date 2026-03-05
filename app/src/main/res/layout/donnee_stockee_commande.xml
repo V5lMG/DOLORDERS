@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_screen">
+    android:background="@color/fond_ecran">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_recherche_barre"
@@ -27,7 +27,7 @@
             app:startIconDrawable="@android:drawable/ic_menu_search"
             app:endIconMode="clear_text"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_bottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/btn_creer_commande"
             android:layout_marginEnd="@dimen/com_non_synchro_marge_recherche_fin">
@@ -64,7 +64,7 @@
         android:layout_marginTop="@dimen/com_non_synchro_header_marge_haut"
         android:layout_marginStart="@dimen/com_non_synchro_marge_horizontale"
         android:layout_marginEnd="@dimen/com_non_synchro_marge_horizontale"
-        android:background="@color/header_background"
+        android:background="@color/fond_entete"
         android:orientation="horizontal"
         android:padding="@dimen/com_non_synchro_header_padding"
         app:layout_constraintTop_toBottomOf="@id/layout_recherche_barre"
@@ -120,7 +120,7 @@
         android:id="@+id/listview_commandes"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:divider="@android:color/transparent"
+        android:divider="@color/transparent"
         android:dividerHeight="0dp"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -135,7 +135,7 @@
         android:text="@string/queue_commande_vide"
         android:textSize="@dimen/com_taille_police_soustitre"
         android:textStyle="italic"
-        android:textColor="@color/text_footer"
+        android:textColor="@color/texte_pied_page"
         android:gravity="center"
         android:drawablePadding="@dimen/com_resume_marge_verticale_separateur"
         android:visibility="gone"

@@ -59,7 +59,8 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_visualisation"
             android:contentDescription="Visualiser"
-            android:layout_marginEnd="@dimen/com_detail_article_padding"/>
+            android:layout_marginEnd="@dimen/com_detail_article_padding"
+            app:tint="@color/noir"/>
 
         <ImageButton
             android:id="@+id/btn_supprimer"
