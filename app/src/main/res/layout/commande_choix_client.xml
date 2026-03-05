@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="15dp">
+    android:padding="@dimen/com_padding_ecran">
 
     <TextView
         android:id="@+id/txt_titre_page"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/commande_choix_client_instruction"
-        android:textSize="18sp"
+        android:textSize="@dimen/com_taille_police_titre"
         android:textStyle="bold"
         android:gravity="center_horizontal"
         android:textColor="@color/noir"
@@ -22,13 +22,13 @@
         android:id="@+id/layout_header_tableau"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
+        android:layout_marginTop="@dimen/com_header_marge_haut_large"
         android:background="@color/header_background"
         android:orientation="horizontal"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:paddingStart="5dp"
-        android:paddingEnd="5dp"
+        android:paddingTop="@dimen/com_header_padding_vertical"
+        android:paddingBottom="@dimen/com_header_padding_vertical"
+        android:paddingStart="@dimen/com_header_padding_horizontal"
+        android:paddingEnd="@dimen/com_header_padding_horizontal"
         app:layout_constraintTop_toBottomOf="@id/txt_titre_page"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -48,7 +48,7 @@
                 android:text="@string/commande_choix_client_tab_nom"
                 android:textStyle="bold"
                 android:textColor="@color/noir"
-                android:drawablePadding="5dp"/>
+                android:drawablePadding="@dimen/com_header_drawable_padding"/>
         </LinearLayout>
 
         <LinearLayout
@@ -66,7 +66,7 @@
                 android:text="@string/commande_choix_client_tab_adresse"
                 android:textStyle="bold"
                 android:textColor="@color/noir"
-                android:drawablePadding="5dp"/>
+                android:drawablePadding="@dimen/com_header_drawable_padding"/>
         </LinearLayout>
 
         <LinearLayout
@@ -84,7 +84,7 @@
                 android:text="@string/commande_choix_client_tab_ville"
                 android:textStyle="bold"
                 android:textColor="@color/noir"
-                android:drawablePadding="5dp"/>
+                android:drawablePadding="@dimen/com_header_drawable_padding"/>
         </LinearLayout>
 
         <TextView
@@ -102,7 +102,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:divider="@color/gris_diviseur"
-        android:dividerHeight="1dp"
+        android:dividerHeight="@dimen/com_liste_diviseur_hauteur"
         android:listSelector="@android:color/transparent"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toTopOf="@id/layout_pagination"
@@ -114,10 +114,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:gravity="center"
-        android:padding="20dp"
+        android:padding="@dimen/com_recherche_padding"
         android:text=""
         android:textColor="@color/gris_texte"
-        android:textSize="16sp"
+        android:textSize="@dimen/com_taille_police_soustitre"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toTopOf="@id/layout_pagination"/>
@@ -127,7 +127,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="5dp"
+        android:padding="@dimen/com_pagination_padding"
         app:layout_constraintTop_toBottomOf="@id/listview_clients"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
         app:layout_constraintEnd_toEndOf="parent">
@@ -135,8 +135,8 @@
         <Button
             android:id="@+id/btn_page_precedente"
             style="@style/Widget.Dol.PrimaryButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/com_btn_pagination_taille"
+            android:layout_height="@dimen/com_btn_pagination_taille"
             android:text="@string/pagination_precedent"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -150,13 +150,13 @@
             android:text="1 / 1"
             android:textStyle="bold"
             android:textColor="@color/noir"
-            android:layout_marginStart="15dp"
-            android:layout_marginEnd="15dp"/>
+            android:layout_marginStart="@dimen/com_marge_entre_champs"
+            android:layout_marginEnd="@dimen/com_marge_entre_champs"/>
 
         <Button
             android:id="@+id/btn_page_suivante"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/com_btn_pagination_taille"
+            android:layout_height="@dimen/com_btn_pagination_taille"
             android:text="@string/pagination_suivant"
             style="@style/Widget.Dol.PrimaryButton"
             android:insetTop="0dp"
@@ -171,7 +171,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingTop="10dp"
+        android:paddingTop="@dimen/com_header_padding_vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -180,8 +180,8 @@
             android:id="@+id/btn_retour"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginEnd="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginEnd="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="retourEtapePrecedente"
             android:text="@string/btn_commun_retour" />
@@ -190,8 +190,8 @@
             android:id="@+id/btn_valider_client"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginStart="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginStart="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="validerClientSelectionne"
             android:text="@string/commande_choix_client_btn_valider" />

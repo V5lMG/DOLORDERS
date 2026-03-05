@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="5dp"
+    android:padding="@dimen/com_detail_article_padding"
     android:background="@color/blanc"
     android:gravity="center_vertical"
-    android:minHeight="70dp">
+    android:minHeight="@dimen/com_item_min_hauteur_large">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="@color/noir"
-            android:textSize="16sp"/>
+            android:textSize="@dimen/com_taille_police_soustitre"/>
 
         <TextView
             android:id="@+id/txt_sous_titre_ligne"
@@ -37,16 +37,16 @@
 
         <ImageView
             android:id="@+id/btn_modifier_ligne"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="@dimen/com_icon_btn_taille"
+            android:layout_height="@dimen/com_icon_btn_taille"
             android:src="@android:drawable/ic_menu_edit"
-            android:layout_marginEnd="15dp"
+            android:layout_marginEnd="@dimen/com_marge_entre_champs"
             app:tint="@color/noir"/>
 
         <ImageView
             android:id="@+id/btn_supprimer_ligne"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="@dimen/com_icon_btn_taille"
+            android:layout_height="@dimen/com_icon_btn_taille"
             android:src="@android:drawable/ic_menu_delete"
             app:tint="@color/rouge"/>
     </LinearLayout>

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="15dp"
+    android:padding="@dimen/com_padding_ecran"
     android:background="@color/background_screen">
 
     <LinearLayout
@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="15dp"
+        android:padding="@dimen/com_padding_ecran"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -21,9 +21,9 @@
             android:layout_height="wrap_content"
             android:text="@string/commande_resume_partie_details_client"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:textColor="@color/noir"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="@dimen/com_marge_entre_boutons"
             android:singleLine="true"/>
 
         <TextView
@@ -58,9 +58,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:orientation="vertical"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="5dp"
-        android:padding="10dp"
+        android:layout_marginTop="@dimen/com_marge_entre_boutons"
+        android:layout_marginBottom="@dimen/com_detail_article_padding"
+        android:padding="@dimen/com_resume_padding_liste"
         app:layout_constraintTop_toBottomOf="@id/card_client"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
         app:layout_constraintStart_toStartOf="parent"
@@ -71,9 +71,9 @@
             android:layout_height="wrap_content"
             android:text="@string/commande_resume_partie_details_commande"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:textColor="@color/noir"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="@dimen/com_marge_entre_boutons"
             android:singleLine="true"/>
 
         <ListView
@@ -82,7 +82,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:divider="@color/gris_diviseur"
-            android:dividerHeight="1dp"
+            android:dividerHeight="@dimen/com_liste_diviseur_hauteur"
             android:scrollbars="vertical"/>
 
         <TextView
@@ -92,15 +92,15 @@
             android:gravity="center"
             android:text="@string/commande_resume_aucun_article_ajoute"
             android:textColor="@color/noir"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:visibility="gone" />
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="1dp"
+            android:layout_height="@dimen/com_liste_diviseur_hauteur"
             android:background="@color/noir"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="10dp"/>
+            android:layout_marginTop="@dimen/com_resume_marge_verticale_separateur"
+            android:layout_marginBottom="@dimen/com_resume_marge_verticale_separateur"/>
 
         <TextView
             android:id="@+id/lbl_total_articles"
@@ -108,7 +108,7 @@
             android:layout_height="wrap_content"
             android:text="@string/commande_resume_nb_articles"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:textColor="@color/noir"/>
 
         <TextView
@@ -117,7 +117,7 @@
             android:layout_height="wrap_content"
             android:text="@string/commande_resume_total_commande"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:textColor="@color/noir"/>
     </LinearLayout>
 
@@ -135,8 +135,8 @@
             android:id="@+id/btn_ajouter_autre_article"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginEnd="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginEnd="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="ajouterAutreArticle"
             android:text="@string/commande_resume_btn_ajouter_autre_article"/>
@@ -145,8 +145,8 @@
             android:id="@+id/btn_sauvegarder_commande"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginStart="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginStart="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="sauvegarderCommande"
             android:text="@string/commande_resume_btn_sauvegarder" />

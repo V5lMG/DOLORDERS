@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="10dp"
+    android:padding="@dimen/com_item_padding_vertical"
     android:gravity="center_vertical"
     android:background="@color/background_screen">
 
@@ -15,7 +15,7 @@
         android:layout_weight="2"
         android:textColor="@color/noir"
         android:textStyle="bold"
-        android:textSize="14sp"/>
+        android:textSize="@dimen/com_taille_police_standard"/>
 
     <TextView
         android:id="@+id/txt_quantite"
@@ -24,7 +24,7 @@
         android:layout_weight="0.8"
         android:gravity="center"
         android:textColor="@color/noir"
-        android:textSize="13sp"/>
+        android:textSize="@dimen/com_taille_police_petite"/>
 
     <TextView
         android:id="@+id/txt_total"
@@ -32,9 +32,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1.7"
         android:gravity="end"
-        android:paddingEnd="10dp"
+        android:paddingEnd="@dimen/com_item_padding_vertical"
         android:textColor="@color/noir"
-        android:textSize="13sp"/>
+        android:textSize="@dimen/com_taille_police_petite"/>
 
     <TextView
         android:id="@+id/txt_date"
@@ -43,7 +43,7 @@
         android:layout_weight="1.5"
         android:gravity="center"
         android:textColor="@color/noir"
-        android:textSize="13sp"/>
+        android:textSize="@dimen/com_taille_police_petite"/>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -54,17 +54,17 @@
 
         <ImageButton
             android:id="@+id/btn_visualiser"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="@dimen/com_icon_btn_taille"
+            android:layout_height="@dimen/com_icon_btn_taille"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_visualisation"
             android:contentDescription="Visualiser"
-            android:layout_marginEnd="5dp"/>
+            android:layout_marginEnd="@dimen/com_detail_article_padding"/>
 
         <ImageButton
             android:id="@+id/btn_supprimer"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="@dimen/com_icon_btn_taille"
+            android:layout_height="@dimen/com_icon_btn_taille"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_delete"
             app:tint="@color/rouge"

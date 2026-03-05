@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="15dp">
+    android:padding="@dimen/com_padding_ecran">
 
     <TextView
         android:id="@+id/bandeau_erreur"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:textSize="14sp"
+        android:padding="@dimen/com_non_synchro_header_padding"
+        android:textSize="@dimen/com_taille_police_standard"
         android:textStyle="bold"
         android:textColor="@android:color/white"
         android:visibility="gone"
@@ -33,7 +33,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="0.6"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="@dimen/com_marge_entre_boutons"
             android:hint="@string/commande_choix_article_filtre_libelle">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -50,7 +50,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="0.3"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="@dimen/com_marge_entre_boutons"
             android:hint="@string/commande_choix_article_filtre_id">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -73,7 +73,7 @@
             android:layout_height="match_parent"
             android:src="@drawable/ic_croix"
             android:background="@color/transparent"
-            android:layout_marginLeft="10dp"
+            android:layout_marginLeft="@dimen/com_marge_entre_boutons"
             android:onClick="effacerFiltres"/>
     </LinearLayout>
 
@@ -81,13 +81,13 @@
         android:id="@+id/layout_header_tableau"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
+        android:layout_marginTop="@dimen/com_header_marge_haut"
         android:background="@color/header_background"
         android:orientation="horizontal"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:paddingStart="5dp"
-        android:paddingEnd="5dp"
+        android:paddingTop="@dimen/com_header_padding_vertical"
+        android:paddingBottom="@dimen/com_header_padding_vertical"
+        android:paddingStart="@dimen/com_header_padding_horizontal"
+        android:paddingEnd="@dimen/com_header_padding_horizontal"
         app:layout_constraintTop_toBottomOf="@id/zone_filtres"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -107,7 +107,7 @@
                 android:text="@string/commande_choix_article_tab_libelle"
                 android:textStyle="bold"
                 android:textColor="@color/noir"
-                android:drawablePadding="5dp"/>
+                android:drawablePadding="@dimen/com_header_drawable_padding"/>
         </LinearLayout>
 
         <LinearLayout
@@ -125,7 +125,7 @@
                 android:text="@string/commande_choix_article_tab_prix_unitaire"
                 android:textStyle="bold"
                 android:textColor="@color/noir"
-                android:drawablePadding="5dp"/>
+                android:drawablePadding="@dimen/com_header_drawable_padding"/>
         </LinearLayout>
 
         <TextView
@@ -143,7 +143,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:divider="@color/gris_diviseur"
-        android:dividerHeight="1dp"
+        android:dividerHeight="@dimen/com_liste_diviseur_hauteur"
         android:listSelector="@color/transparent"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toTopOf="@id/layout_pagination"
@@ -157,7 +157,7 @@
         android:gravity="center"
         android:text=""
         android:textColor="@color/gris_texte"
-        android:textSize="16sp"
+        android:textSize="@dimen/com_taille_police_soustitre"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toTopOf="@id/layout_pagination"
@@ -169,7 +169,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="5dp"
+        android:padding="@dimen/com_pagination_padding"
         app:layout_constraintTop_toBottomOf="@id/listview_articles"
         app:layout_constraintBottom_toTopOf="@id/zone_details_prix"
         app:layout_constraintEnd_toEndOf="parent">
@@ -177,8 +177,8 @@
         <Button
             android:id="@+id/btn_page_precedente"
             style="@style/Widget.Dol.PrimaryButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/com_btn_pagination_taille"
+            android:layout_height="@dimen/com_btn_pagination_taille"
             android:text="@string/pagination_precedent"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -192,13 +192,13 @@
             android:text="1 / 1"
             android:textStyle="bold"
             android:textColor="@color/noir"
-            android:layout_marginStart="15dp"
-            android:layout_marginEnd="15dp"/>
+            android:layout_marginStart="@dimen/com_marge_entre_champs"
+            android:layout_marginEnd="@dimen/com_marge_entre_champs"/>
 
         <Button
             android:id="@+id/btn_page_suivante"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/com_btn_pagination_taille"
+            android:layout_height="@dimen/com_btn_pagination_taille"
             android:text="@string/pagination_suivant"
             style="@style/Widget.Dol.PrimaryButton"
             android:insetTop="0dp"
@@ -212,8 +212,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="5dp"
-        android:layout_marginBottom="10dp"
+        android:padding="@dimen/com_detail_article_padding"
+        android:layout_marginBottom="@dimen/com_detail_article_marge_bas"
         app:layout_constraintBottom_toTopOf="@id/layout_boutons_bas"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -223,9 +223,9 @@
             android:layout_height="wrap_content"
             android:text="@string/commande_choix_article_detail_ajout"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="@dimen/com_taille_police_soustitre"
             android:textColor="@color/noir"
-            android:layout_marginBottom="10dp"/>
+            android:layout_marginBottom="@dimen/com_detail_article_marge_bas"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -238,7 +238,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginEnd="10dp">
+                android:layout_marginEnd="@dimen/com_marge_entre_boutons">
 
                 <TextView
                     android:layout_height="wrap_content"
@@ -261,7 +261,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="10dp">
+                android:layout_marginStart="@dimen/com_marge_entre_boutons">
 
                 <TextView
                     android:layout_height="wrap_content"
@@ -291,13 +291,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginEnd="10dp">
+                android:layout_marginEnd="@dimen/com_marge_entre_boutons">
 
                 <TextView
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_prix_u"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="@dimen/com_detail_label_marge_haut"
                     android:textColor="@color/noir" />
 
                 <EditText
@@ -307,7 +307,7 @@
                     android:enabled="false"
                     android:background="@color/gris_input_desactive"
                     android:textColor="@color/gris_texte"
-                    android:padding="5dp"/>
+                    android:padding="@dimen/com_detail_article_padding"/>
             </LinearLayout>
 
             <LinearLayout
@@ -315,13 +315,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="10dp">
+                android:layout_marginStart="@dimen/com_marge_entre_boutons">
 
                 <TextView
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_total"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="@dimen/com_detail_label_marge_haut"
                     android:textColor="@color/noir"/>
 
                 <EditText
@@ -332,7 +332,7 @@
                     android:background="@color/gris_input_desactive"
                     android:textStyle="bold"
                     android:textColor="@color/noir"
-                    android:padding="5dp"/>
+                    android:padding="@dimen/com_detail_article_padding"/>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -343,7 +343,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingTop="5dp"
+        android:paddingTop="@dimen/com_detail_label_marge_haut"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -352,8 +352,8 @@
             android:id="@+id/btn_retour"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginEnd="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginEnd="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="retourEtapePrecedente"
             android:text="@string/btn_commun_retour" />
@@ -362,8 +362,8 @@
             android:id="@+id/btn_ajouter_article"
             style="@style/Widget.Dol.PrimaryButton"
             android:layout_width="0dp"
-            android:layout_height="60dp"
-            android:layout_marginStart="10dp"
+            android:layout_height="@dimen/com_btn_hauteur"
+            android:layout_marginStart="@dimen/com_marge_entre_boutons"
             android:layout_weight="1"
             android:onClick="ajouterArticleAuPanier"
             android:text="@string/commande_choix_article_btn_ajouter" />

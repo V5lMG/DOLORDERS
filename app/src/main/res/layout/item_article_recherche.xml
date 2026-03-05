@@ -4,32 +4,32 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingStart="5dp"
-    android:paddingEnd="5dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp"
+    android:paddingStart="@dimen/com_item_padding_horizontal"
+    android:paddingEnd="@dimen/com_item_padding_horizontal"
+    android:paddingTop="@dimen/com_item_padding_vertical"
+    android:paddingBottom="@dimen/com_item_padding_vertical"
     android:gravity="center_vertical"
-    android:minHeight="50dp">
+    android:minHeight="@dimen/com_item_min_hauteur">
 
     <TextView
         android:id="@+id/col_libelle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="2"
-        android:paddingEnd="5dp"
+        android:paddingEnd="@dimen/com_item_padding_horizontal"
         android:gravity="center_vertical|start"
         android:textColor="@color/noir"
-        android:textSize="14sp"/>
+        android:textSize="@dimen/com_taille_police_standard"/>
 
     <TextView
         android:id="@+id/col_prix"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:paddingEnd="5dp"
+        android:paddingEnd="@dimen/com_item_padding_horizontal"
         android:gravity="center_vertical|start"
         android:textColor="@color/noir"
-        android:textSize="14sp"/>
+        android:textSize="@dimen/com_taille_police_standard"/>
 
     <LinearLayout
         android:layout_width="0dp"
