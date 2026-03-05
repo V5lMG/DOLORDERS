@@ -27,7 +27,7 @@
             app:startIconDrawable="@android:drawable/ic_menu_search"
             app:endIconMode="clear_text"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_bottomOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/btn_creer_commande"
             android:layout_marginEnd="@dimen/com_non_synchro_marge_recherche_fin">

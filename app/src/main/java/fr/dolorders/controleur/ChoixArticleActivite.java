@@ -167,12 +167,12 @@ public class ChoixArticleActivite extends BaseActivite {
                 // Gestion de la selection et de la couleur du radio
                 if (estSelectionne) {
                     radio.setChecked(true);
-                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.commande_choix_client_vert_radio)));
+                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.vert_radio)));
                 } else {
                     radio.setChecked(false);
                     radio.setButtonTintList(ColorStateList.valueOf(Color.LTGRAY));
                 }
-                convertView.setBackgroundColor(getResources().getColor(R.color.background_screen));
+                convertView.setBackgroundColor(getResources().getColor(R.color.fond_ecran));
                 return convertView;
             }
         };

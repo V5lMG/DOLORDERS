@@ -15,11 +15,11 @@
 
         <!-- Bordure fine -->
         <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">@color/border_light</item>
+        <item name="strokeColor">@color/bordure_claire</item>
 
 
         <!-- Fond -->
-        <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="cardBackgroundColor">@color/fond_carte</item>
     </style>
 
     <!-- ========================================================= -->
@@ -38,31 +38,31 @@
         <item name="android:paddingEnd">18dp</item>
 
         <!-- Couleurs -->
-        <item name="backgroundTint">@color/card_background</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="backgroundTint">@color/fond_carte</item>
+        <item name="android:textColor">@color/texte_principal</item>
 
         <!-- Icône -->
-        <item name="iconTint">@color/primary_blue</item>
+        <item name="iconTint">@color/bleu_dolibarr</item>
         <item name="iconPadding">14dp</item>
         <item name="iconSize">26dp</item>
 
         <!-- Bordure fine -->
         <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">@color/border_light</item>
+        <item name="strokeColor">@color/bordure_claire</item>
 
         <!-- Pas d’ombre -->
         <item name="elevation">0dp</item>
 
         <!-- Ripple -->
-        <item name="rippleColor">@color/primary_ripple</item>
+        <item name="rippleColor">@color/bleu_clic</item>
     </style>
 
     <!-- ========================================================= -->
     <!--  INPUTS                                     -->
     <!-- ========================================================= -->
     <style name="Widget.Dol.InputOutlined" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/primary_blue</item>
-        <item name="hintTextColor">@color/primary_blue</item>
+        <item name="boxStrokeColor">@color/bleu_dolibarr</item>
+        <item name="hintTextColor">@color/bleu_dolibarr</item>
 
         <!-- Cohérence arrondis -->
         <item name="boxCornerRadiusTopStart">4dp</item>
@@ -72,7 +72,7 @@
     </style>
 
     <style name="Widget.Dol.InputEditText" parent="Widget.AppCompat.EditText">
-        <item name="android:textColor">@color/text_input</item>
+        <item name="android:textColor">@color/texte_saisie</item>
         <item name="android:textSize">16sp</item>
     </style>
 
@@ -86,13 +86,13 @@
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.05</item>
 
-        <item name="android:textColor">@color/white</item>
-        <item name="backgroundTint">@color/primary_blue</item>
-        <item name="rippleColor">@color/primary_ripple</item>
+        <item name="android:textColor">@color/blanc</item>
+        <item name="backgroundTint">@color/bleu_dolibarr</item>
+        <item name="rippleColor">@color/bleu_clic</item>
         <item name="cornerRadius">4dp</item>
 
         <!-- Icône si utilisée -->
-        <item name="iconTint">@color/white</item>
+        <item name="iconTint">@color/blanc</item>
         <item name="iconPadding">10dp</item>
     </style>
 

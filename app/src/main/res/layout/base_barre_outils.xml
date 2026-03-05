@@ -5,7 +5,7 @@
     android:id="@+id/app_tool_bar"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/primary_blue"
+    android:background="@color/bleu_dolibarr"
     android:minHeight="?attr/actionBarSize"
     app:contentInsetStart="0dp"
     app:contentInsetStartWithNavigation="0dp">
@@ -24,7 +24,7 @@
             android:layout_height="@dimen/header_icon_menu_size"
             android:src="@drawable/ic_menu"
             android:contentDescription="@string/desc_menu_hamburger"
-            app:tint="@color/white"
+            app:tint="@color/blanc"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="@+id/container_user_dropdown"/>
@@ -49,7 +49,7 @@
                 android:layout_height="@dimen/header_icon_user_size"
                 android:layout_marginEnd="@dimen/header_margin_small"
                 android:src="@drawable/ic_utilisateur"
-                app:tint="@color/white"
+                app:tint="@color/blanc"
                 android:contentDescription="@null"/>
 
             <TextView
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/toolbar_utilisateur_defaut"
-                android:textColor="@color/white"
+                android:textColor="@color/blanc"
                 android:textStyle="bold"
                 android:textSize="@dimen/header_text_user_size"
                 android:maxLines="1"
@@ -70,7 +70,7 @@
                 android:layout_marginStart="@dimen/header_margin_medium"
                 android:src="@drawable/ic_fleche_bas"
                 android:contentDescription="@string/desc_fleche_user"
-                app:tint="@color/white"/>
+                app:tint="@color/blanc"/>
         </LinearLayout>
 
         <ImageView
@@ -129,14 +129,14 @@
                     android:layout_width="@dimen/header_icon_page_size"
                     android:layout_height="@dimen/header_icon_page_size"
                     android:contentDescription="@string/desc_logo_page"
-                    app:tint="@color/white" />
+                    app:tint="@color/blanc" />
 
                 <TextView
                     android:id="@+id/page_titre"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/header_margin_medium"
-                    android:textColor="@color/white"
+                    android:textColor="@color/blanc"
                     android:textStyle="bold"
                     android:textAllCaps="true"
                     android:textSize="@dimen/header_text_title_size"

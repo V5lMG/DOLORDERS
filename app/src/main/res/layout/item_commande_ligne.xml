@@ -6,7 +6,7 @@
     android:orientation="horizontal"
     android:padding="@dimen/com_item_padding_vertical"
     android:gravity="center_vertical"
-    android:background="@color/background_screen">
+    android:background="@color/fond_ecran">
 
     <TextView
         android:id="@+id/txt_client"
