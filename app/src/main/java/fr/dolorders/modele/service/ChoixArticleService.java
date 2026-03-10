@@ -17,15 +17,28 @@ import fr.dolorders.modele.stockage.ArticleStockage;
 
 /**
  * Service gérant les articles, la pagination et le calcul des prix.
- * Il gère la conversion des prix (String Dolibarr -> Double Java).
+ * Il gère aussi le filtrage des données.
+ *
+ * @author Xavier Taborda Rodrigo
  */
 public class ChoixArticleService {
 
+    /** Liste contenant l'intégralité des articles importés */
     private final List<Article> toutLesArticles;
+
+    /** Liste des articles après application des filtres de recherche */
     private List<Article> articlesFiltres;
-    private final int ARTICLES_PAR_PAGE = 5;
+
+    /** Nombre d'articles affichés par page dans la liste */
+    private final int ARTICLES_PAR_PAGE = 4;
+
+    /** Instance permettant l'accès au stockage des articles en local */
     private final ArticleStockage articleStockage;
 
+    /**
+     * Constructeur qui initialise le stockage et charge les articles.
+     * @param context Contexte Android pour l'accès aux fichiers.
+     */
     public ChoixArticleService(Context context) {
         this.toutLesArticles = new ArrayList<>();
         this.articlesFiltres = new ArrayList<>();
@@ -33,17 +46,15 @@ public class ChoixArticleService {
 
         chargerArticlesImportes();
 
-        // Le tableau affiche tout par défaut
         this.articlesFiltres.addAll(toutLesArticles);
     }
 
     /**
-     * Charge les articles depuis le fichier 'articles_importe.json'.
+     * Charge les articles depuis le stockage.
      */
     private void chargerArticlesImportes() {
         toutLesArticles.clear();
         try {
-            // Appel au stockage de ton camarade
             List<Article> articlesRecuperes = articleStockage.recupererArticles();
             toutLesArticles.addAll(articlesRecuperes);
         } catch (IOException e) {
@@ -52,28 +63,27 @@ public class ChoixArticleService {
     }
 
     /**
-     * Méthode qui converti le prix.
-     * @param article L'article dont on veut le prix.
-     * @return Le prix en double (0.0 si erreur ou null).
+     * Convertit le prix HT de l'article en valeur numérique.
+     * @param article L'article concerné.
+     * @return Le prix HT en double (0.0 par défaut).
      */
     public double getPrixArticle(Article article) {
-        if (article == null || article.getPrixHT() == null) {
-            return 0.0;
+        double prix = 0.0;
+        if (article != null && article.getPrixHT() != null) {
+            try {
+                String prixClean = article.getPrixHT().replace(",", ".");
+                prix = Double.parseDouble(prixClean);
+            } catch (NumberFormatException e) {
+                prix = 0.0;
+            }
         }
-        try {
-            // Remplacement virgule par point pour sécurité
-            String prixClean = article.getPrixHT().replace(",", ".");
-            return Double.parseDouble(prixClean);
-        } catch (NumberFormatException e) {
-            return 0.0;
-        }
+        return prix;
     }
 
     /**
-     * Filtre la liste des articles selon l'ID et le Libellé.
-     * Met à jour la liste 'articlesFiltres' utilisée par la pagination.
-     * @param filtreLibelle texte contenu dans le nom (insensible à la casse)
-     * @param filtreId texte contenu dans l'ID
+     * Filtre la liste selon un libellé et/ou un identifiant.
+     * @param filtreLibelle Texte à rechercher dans le nom.
+     * @param filtreId Texte à rechercher dans l'ID.
      */
     public void filtrerArticles(String filtreLibelle, String filtreId) {
         articlesFiltres.clear();
@@ -88,7 +98,6 @@ public class ChoixArticleService {
             boolean matchId = idClean.isEmpty() ||
                     (article.getId() != null && article.getId().contains(idClean));
 
-            // Si ça correspond aux deux critères, on ajoute
             if (matchLibelle && matchId) {
                 articlesFiltres.add(article);
             }
@@ -96,8 +105,9 @@ public class ChoixArticleService {
     }
 
     /**
-     * Retourne la sous-liste d'articles pour une page donnée.
-     * (Basé sur la liste FILTRÉE).
+     * Extrait les articles correspondant à une page spécifique.
+     * @param page Index de la page demandée.
+     * @return Sous-liste d'articles.
      */
     public List<Article> getArticlesPourPage(int page) {
         List<Article> pageArticles = new ArrayList<>();
@@ -113,87 +123,69 @@ public class ChoixArticleService {
     }
 
     /**
-     * Calcule le nombre total de pages.
+     * Calcule le nombre de pages nécessaires pour afficher tous les articles filtrés.
+     * @return Nombre de pages total.
      */
     public int getNombreTotalPages() {
-        if (articlesFiltres.isEmpty()) return 1;
-        return (int) Math.ceil((double) articlesFiltres.size() / ARTICLES_PAR_PAGE);
+        int pages = 1;
+        if (!articlesFiltres.isEmpty()) {
+            pages = (int) Math.ceil((double) articlesFiltres.size() / ARTICLES_PAR_PAGE);
+        }
+        return pages;
     }
 
     /**
-     * Trie la liste filtrée actuelle.
-     * @param critere "LIBELLE" ou "PRIX"
-     * @param ascendant true pour croissant, false pour décroissant
+     * Trie la liste des articles filtrés selon un critère donné.
+     * @param critere "LIBELLE" ou "PRIX".
+     * @param ascendant True pour croissant, False pour décroissant.
      */
     public void trierArticles(String critere, boolean ascendant) {
-        Comparator<Article> comparator = null;
+        Comparator<Article> comp = null;
 
-        switch (critere) {
-            case "LIBELLE":
-                comparator = (a1, a2) -> {
-                    String L1 = a1.getLabel() == null ? "" : a1.getLabel();
-                    String L2 = a2.getLabel() == null ? "" : a2.getLabel();
-                    return L1.compareToIgnoreCase(L2);
-                };
-                break;
-            case "PRIX":
-                // Comparaison de double
-                comparator = (a1, a2) -> Double.compare(getPrixArticle(a1), getPrixArticle(a2));
-                break;
+        if (critere.equals("LIBELLE")) {
+            comp = (a1, a2) -> {
+                String l1 = a1.getLabel() == null ? "" : a1.getLabel();
+                String l2 = a2.getLabel() == null ? "" : a2.getLabel();
+                return l1.compareToIgnoreCase(l2);
+            };
+        } else if (critere.equals("PRIX")) {
+            comp = (a1, a2) -> Double.compare(getPrixArticle(a1), getPrixArticle(a2));
         }
 
-        if (comparator != null) {
+        if (comp != null) {
             if (!ascendant) {
-                comparator = Collections.reverseOrder(comparator);
+                comp = Collections.reverseOrder(comp);
             }
-            // On trie la liste qui sert de source à l'affichage
-            Collections.sort(articlesFiltres, comparator);
+            Collections.sort(articlesFiltres, comp);
         }
     }
 
     /**
-     * Calcule le prix total.
+     * Calcule le prix total d'une ligne (PU * Quantité * Remise).
+     * @param article L'article choisi.
+     * @param quantiteStr Quantité saisie en texte.
+     * @param remiseStr Pourcentage de remise en texte.
+     * @return Montant total calculé.
      */
     public double calculerTotal(Article article, String quantiteStr, String remiseStr) {
-        if (article == null) return 0.0;
-
-        try {
-            int qte = quantiteStr.isEmpty() ? 0 : Integer.parseInt(quantiteStr);
-            double prixUnitaire = getPrixArticle(article);
-
-            int remisePercent = 0;
-            if (remiseStr != null && !remiseStr.isEmpty()) {
-                remisePercent = Integer.parseInt(remiseStr);
+        double total = 0.0;
+        if (article != null) {
+            try {
+                int qte = quantiteStr.isEmpty() ? 0 : Integer.parseInt(quantiteStr);
+                double prixUnitaire = getPrixArticle(article);
+                int remisePercent = (remiseStr != null && !remiseStr.isEmpty()) ? Integer.parseInt(remiseStr) : 0;
+                double facteur = 1.0 - (remisePercent / 100.0);
+                total = prixUnitaire * qte * facteur;
+            } catch (NumberFormatException e) {
+                total = 0.0;
             }
-
-            double facteur = 1.0 - (remisePercent / 100.0);
-
-            return prixUnitaire * qte * facteur;
-
-        } catch (NumberFormatException e) {
-            return 0.0;
         }
+        return total;
     }
 
     /**
-     * Recherche un article dans la liste complète et retourne sa position (index global).
-     * @param idArticle L'ID de l'article à retrouver.
-     * @return L'index dans la liste filtrée, ou -1 si non trouvé.
-     */
-    public int trouverIndexArticle(String idArticle) {
-        if (idArticle == null) return -1;
-
-        for (int i = 0; i < articlesFiltres.size(); i++) {
-            if (articlesFiltres.get(i).getId() != null && articlesFiltres.get(i).getId().equals(idArticle)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * Indique si la base de données locale d'articles est vide.
-     * @return true si aucun article n'est chargé (ni importé, ni test).
+     * Vérifie si la base d'articles est vide.
+     * @return True si aucun article n'est disponible.
      */
     public boolean estBaseArticlesVide() {
         return toutLesArticles.isEmpty();

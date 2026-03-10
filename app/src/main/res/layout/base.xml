@@ -11,7 +11,7 @@
         android:id="@+id/base_root"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/background_screen">
+        android:background="@color/fond_ecran">
 
         <!-- HEADER commun -->
         <include
@@ -36,7 +36,7 @@
             android:id="@+id/footer_background"
             android:layout_width="0dp"
             android:layout_height="35dp"
-            android:background="@color/primary_blue"
+            android:background="@color/bleu_dolibarr"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
@@ -46,10 +46,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/page_aide"
-            android:textColor="@color/white"
+            android:textColor="@color/blanc"
             android:textSize="14sp"
 
-            android:background="@android:color/transparent"
+            android:background="@color/transparent"
             android:onClick="onClickAide"
 
             app:layout_constraintTop_toTopOf="@id/footer_background"
@@ -71,11 +71,11 @@
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/menu_principal"
 
-        android:background="@color/background_screen"
+        android:background="@color/fond_ecran"
         app:itemBackground="@drawable/bg_nav_effet_verre"
 
-        app:subheaderColor="@color/primary_blue"
-        app:itemIconTint="@color/primary_blue"
-        app:itemTextColor="@color/primary_blue"/>
+        app:subheaderColor="@color/bleu_dolibarr"
+        app:itemIconTint="@color/bleu_dolibarr"
+        app:itemTextColor="@color/bleu_dolibarr"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

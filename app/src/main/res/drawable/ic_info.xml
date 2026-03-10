@@ -6,15 +6,15 @@
 
     <path
         android:pathData="M12,12m-9,0a9,9 0,1 1,18,0a9,9 0,1 1,-18,0"
-        android:strokeColor="@color/bleu_fonce_dolibarr"
+        android:strokeColor="@color/bleu_dolibarr"
         android:strokeWidth="2"
         android:fillColor="#00000000" />
 
     <path
-        android:fillColor="@color/bleu_fonce_dolibarr"
+        android:fillColor="@color/bleu_dolibarr"
         android:pathData="M11,11h2v5h-2z" />
 
     <path
-        android:fillColor="@color/bleu_fonce_dolibarr"
+        android:fillColor="@color/bleu_dolibarr"
         android:pathData="M12,8m-1.25,0a1.25,1.25 0,1 1,2.5,0a1.25,1.25 0,1 1,-2.5,0" />
 </vector>

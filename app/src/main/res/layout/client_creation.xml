@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_screen">
+    android:background="@color/fond_ecran">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/bandeau_info"
@@ -26,7 +26,7 @@
             android:text="@string/info_placeholder"
             android:textSize="@dimen/cli_taille_texte_info"
             android:textStyle="bold"
-            android:textColor="@android:color/white"
+            android:textColor="@color/blanc"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

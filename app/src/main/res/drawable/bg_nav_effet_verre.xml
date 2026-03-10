@@ -10,7 +10,7 @@
                 <solid android:color="@android:color/transparent" />
                 <stroke
                     android:width="2dp"
-                    android:color="#FFFFFF" />
+                    android:color="@color/blanc" />
                 <corners android:radius="6dp" />
             </shape>
         </inset>
@@ -26,7 +26,7 @@
                 <solid android:color="@color/blanc" />
                 <stroke
                     android:width="2dp"
-                    android:color="@color/primary_blue" />
+                    android:color="@color/bleu_dolibarr" />
                 <corners android:radius="6dp" />
             </shape>
         </inset>

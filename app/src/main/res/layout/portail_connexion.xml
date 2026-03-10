@@ -60,7 +60,7 @@
                 android:text="@string/titre_connexion"
                 android:textSize="@dimen/con_titre_taille"
                 android:textStyle="bold"
-                android:textColor="@color/primary_blue"
+                android:textColor="@color/bleu_dolibarr"
                 android:gravity="center"
                 android:layout_marginBottom="@dimen/con_titre_marge_bas"/>
 
@@ -70,14 +70,14 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 android:background="@color/rouge"
-                android:textColor="@color/white"
+                android:textColor="@color/blanc"
                 android:textStyle="bold"
                 android:padding="@dimen/con_erreur_padding"
                 android:gravity="center_vertical"
                 android:text="@string/erreur_identifiant_ou_mdp"
                 android:layout_marginBottom="@dimen/con_champ_marge_bas"
                 app:drawableStartCompat="@android:drawable/stat_notify_error"
-                app:drawableTint="@color/white"
+                app:drawableTint="@color/blanc"
                 android:drawablePadding="@dimen/con_erreur_padding"/>
 
             <com.google.android.material.textfield.TextInputLayout

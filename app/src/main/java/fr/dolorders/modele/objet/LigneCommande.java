@@ -14,12 +14,16 @@ import java.io.Serializable;
  * @author Xavier Taborda Rodrigo
  */
 public class LigneCommande implements Serializable {
+
+    /** L'objet article associé à cette ligne */
     @SerializedName("article")
     private Article article;
 
+    /** Nombre d'articles commandés */
     @SerializedName("quantite")
     private int quantite;
 
+    /** Pourcentage de remise appliqué sur le prix unitaire */
     @SerializedName("pourcentage_remise")
     private int pourcentageRemise;
 
@@ -31,6 +35,12 @@ public class LigneCommande implements Serializable {
     @SerializedName("maj_effectue")
     private int majEffectue;
 
+    /**
+     * Constructeur pour initialiser une nouvelle ligne de commande.
+     * @param article L'article commandé.
+     * @param quantite Le nombre d'articles.
+     * @param pourcentageRemise Le taux de remise.
+     */
     public LigneCommande(Article article, int quantite, int pourcentageRemise) {
         this.article = article;
         this.quantite = quantite;
@@ -39,33 +49,47 @@ public class LigneCommande implements Serializable {
         this.majEffectue = 0;
     }
 
+    /** Retourne l'article. */
     public Article getArticle() {
         return article;
     }
+
+    /** Retourne la quantité. */
     public int getQuantite() {
         return quantite;
     }
+
+    /** Définit la quantité. */
     public void setQuantite(int quantite) {
         this.quantite = quantite;
     }
 
+    /** Retourne le pourcentage de remise. */
     public int getPourcentageRemise() {
         return pourcentageRemise;
     }
 
+    /** Définit le pourcentage de remise. */
     public void setPourcentageRemise(int pourcentageRemise){
         this.pourcentageRemise = pourcentageRemise;
     }
+
+    /** Retourne la date de saisie. */
     public String getTmsSaisie() {
         return tmsSaisie;
     }
+
+    /** Définit la date de saisie. */
     public void setTmsSaisie(String tmsSaisie) {
         this.tmsSaisie = tmsSaisie;
     }
 
+    /** Retourne le statut de synchronisation. */
     public int getMajEffectue() {
         return majEffectue;
     }
+
+    /** Définit le statut de synchronisation. */
     public void setMajEffectue(int majEffectue) {
         this.majEffectue = majEffectue;
     }
@@ -77,15 +101,16 @@ public class LigneCommande implements Serializable {
      * @return Le prix unitaire (0.0 si erreur de format).
      */
     public double getPrixUnitaire() {
-        if (article == null || article.getPrixHT() == null) {
-            return 0.0;
+        double prix = 0.0;
+        if (article != null && article.getPrixHT() != null) {
+            try {
+                String prixClean = article.getPrixHT().replace(",", ".");
+                prix = Double.parseDouble(prixClean);
+            } catch (NumberFormatException e) {
+                prix = 0.0;
+            }
         }
-        try {
-            String prixClean = article.getPrixHT().replace(",", ".");
-            return Double.parseDouble(prixClean);
-        } catch (NumberFormatException e) {
-            return 0.0;
-        }
+        return prix;
     }
 
     /**

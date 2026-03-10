@@ -20,80 +20,122 @@ import fr.dolorders.modele.objet.LigneCommande;
  */
 public class ResumeCommandeService {
 
+    /** Objet client sélectionné pour la commande actuelle */
     private static Client clientEnCours;
+
+    /** Liste des lignes (articles, quantités, remises) de la commande */
     private static List<LigneCommande> lignesCommande = new ArrayList<>();
 
+    /**
+     * Définit le client associé à la commande en cours.
+     * @param client Le client choisi par l'utilisateur.
+     */
     public void setClient(Client client) {
-        // On ne met à jour le client que s'il n'est pas null (pour éviter de l'écraser par erreur)
         if (client != null) {
             clientEnCours = client;
         }
     }
 
+    /**
+     * Retourne le client de la commande actuelle.
+     * @return L'objet Client.
+     */
     public Client getClient() {
         return clientEnCours;
     }
 
+    /**
+     * Retourne la liste complète des articles ajoutés.
+     * @return Une liste d'objets LigneCommande.
+     */
     public List<LigneCommande> getLignesCommande() {
         return lignesCommande;
     }
 
     /**
      * Vérifie si un article est déjà présent dans la commande.
-     * Se base sur l'ID de l'article.
+     * Se base sur l'ID unique de l'article.
+     * @param article L'article à rechercher.
+     * @return True si l'article est déjà dans la liste.
      */
     public boolean estArticleDejaPresent(Article article) {
-        if (article == null) return false;
-        for (LigneCommande ligne : lignesCommande) {
-            if (ligne.getArticle().getId().equals(article.getId())) {
-                return true;
+        boolean present = false;
+        if (article != null) {
+            for (LigneCommande ligne : lignesCommande) {
+                if (ligne.getArticle().getId().equals(article.getId())) {
+                    present = true;
+                }
             }
         }
-        return false;
+        return present;
     }
 
     /**
-     * Ajoute une quantité à la ligne existante (Ancienne Qte + Nouvelle Qte).
+     * Ajoute une quantité à une ligne existante (Cumul).
+     * @param article L'article concerné.
+     * @param quantiteAjout Nombre d'unités à ajouter.
+     * @param nouvelleRemise Nouveau pourcentage de remise.
+     * @param tmsSaisie Date de modification.
      */
     public void cumulerQuantite(Article article, int quantiteAjout, int nouvelleRemise, String tmsSaisie) {
-        for (LigneCommande ligne : lignesCommande) {
+        boolean trouve = false;
+        int i = 0;
+        while (i < lignesCommande.size() && !trouve) {
+            LigneCommande ligne = lignesCommande.get(i);
             if (ligne.getArticle().getId().equals(article.getId())) {
-                int nouvelleQte = ligne.getQuantite() + quantiteAjout;
-                ligne.setQuantite(nouvelleQte);
+                ligne.setQuantite(ligne.getQuantite() + quantiteAjout);
                 ligne.setPourcentageRemise(nouvelleRemise);
                 ligne.setTmsSaisie(tmsSaisie);
-                return;
+                trouve = true;
+            }
+            i++;
+        }
+    }
+
+    /**
+     * Ajoute un article ou met à jour sa quantité s'il existe déjà.
+     * @param article L'article à ajouter ou modifier.
+     * @param quantite La quantité finale souhaitée.
+     * @param remise Le pourcentage de remise.
+     * @param tmsSaisie Date de l'opération.
+     */
+    public void ajouterOuRemplacerLigne(Article article, int quantite, int remise, String tmsSaisie) {
+        if (article != null && quantite > 0) {
+            boolean misAJour = false;
+            int i = 0;
+            while (i < lignesCommande.size() && !misAJour) {
+                LigneCommande ligne = lignesCommande.get(i);
+                if (ligne.getArticle().getId().equals(article.getId())) {
+                    ligne.setQuantite(quantite);
+                    ligne.setPourcentageRemise(remise);
+                    ligne.setTmsSaisie(tmsSaisie);
+                    misAJour = true;
+                }
+                i++;
+            }
+
+            if (!misAJour) {
+                LigneCommande nouvelleLigne = new LigneCommande(article, quantite, remise);
+                nouvelleLigne.setTmsSaisie(tmsSaisie);
+                lignesCommande.add(nouvelleLigne);
             }
         }
     }
 
     /**
-     * Ajoute un article ou met à jour la quantité s'il existe déjà.
+     * Supprime une ligne de la commande en fonction de sa position.
+     * @param position Index de la ligne dans la liste.
      */
-    public void ajouterOuRemplacerLigne(Article article, int quantite, int remise, String tmsSaisie) {
-        if (article == null || quantite <= 0) return;
-
-        for (LigneCommande ligne : lignesCommande) {
-            if (ligne.getArticle().getId().equals(article.getId())) {
-                ligne.setQuantite(quantite);
-                ligne.setPourcentageRemise(remise);
-                ligne.setTmsSaisie(tmsSaisie);
-                return;
-            }
-        }
-
-        // Sinon on crée une nouvelle ligne
-        LigneCommande nouvelleLigne = new LigneCommande(article, quantite, remise);
-        nouvelleLigne.setTmsSaisie(tmsSaisie);
-        lignesCommande.add(nouvelleLigne);
-    }
-
     public void supprimerLigne(int position) {
         if (position >= 0 && position < lignesCommande.size()) {
             lignesCommande.remove(position);
         }
     }
 
+    /**
+     * Calcule le nombre total d'articles commandés.
+     * @return Somme des quantités de toutes les lignes.
+     */
     public int getNombreArticlesTotal() {
         int total = 0;
         for (LigneCommande ligne : lignesCommande) {
@@ -102,6 +144,10 @@ public class ResumeCommandeService {
         return total;
     }
 
+    /**
+     * Calcule le montant total TTC de la commande.
+     * @return Somme des prix totaux de chaque ligne.
+     */
     public double getPrixTotalCommande() {
         double total = 0;
         for (LigneCommande ligne : lignesCommande) {
