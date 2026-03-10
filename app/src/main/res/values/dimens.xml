@@ -101,4 +101,57 @@
 
     <dimen name="cli_taille_texte_liste_principal">14sp</dimen>
     <dimen name="cli_taille_texte_liste_secondaire">13sp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Commandes                                                          -->
+    <!--====================== ====================== ======================-->
+
+    <!-- Marges et Espacements globaux -->
+    <dimen name="com_padding_ecran">15dp</dimen>
+    <dimen name="com_marge_entre_boutons">10dp</dimen>
+    <dimen name="com_marge_entre_champs">15dp</dimen>
+    <dimen name="com_marge_instruction_bas">20dp</dimen>
+
+    <!-- Boutons d'action -->
+    <dimen name="com_btn_hauteur">60dp</dimen>
+    <dimen name="com_icon_btn_taille">30dp</dimen>
+    <dimen name="com_btn_pagination_taille">40dp</dimen>
+
+    <!-- Tableaux (En-têtes et Lignes) -->
+    <dimen name="com_header_padding_vertical">10dp</dimen>
+    <dimen name="com_header_padding_horizontal">5dp</dimen>
+    <dimen name="com_header_marge_haut">15dp</dimen>
+    <dimen name="com_header_marge_haut_large">30dp</dimen>
+    <dimen name="com_header_drawable_padding">5dp</dimen>
+
+    <dimen name="com_item_padding_vertical">10dp</dimen>
+    <dimen name="com_item_padding_horizontal">5dp</dimen>
+    <dimen name="com_item_min_hauteur">50dp</dimen>
+    <dimen name="com_item_min_hauteur_large">70dp</dimen>
+    <dimen name="com_liste_diviseur_hauteur">1dp</dimen>
+
+    <!-- Page recherche client -->
+    <dimen name="com_recherche_padding">20dp</dimen>
+
+    <!-- Page résumé et détails -->
+    <dimen name="com_resume_padding_liste">10dp</dimen>
+    <dimen name="com_resume_marge_verticale_separateur">10dp</dimen>
+    <dimen name="com_detail_article_padding">5dp</dimen>
+    <dimen name="com_detail_article_marge_bas">10dp</dimen>
+    <dimen name="com_detail_label_marge_haut">5dp</dimen>
+    <dimen name="com_pagination_padding">5dp</dimen>
+
+    <!-- Tailles de texte -->
+    <dimen name="com_taille_police_titre">18sp</dimen>
+    <dimen name="com_taille_police_soustitre">16sp</dimen>
+    <dimen name="com_taille_police_standard">14sp</dimen>
+    <dimen name="com_taille_police_petite">13sp</dimen>
+
+    <!-- Commandes non synchronisées -->
+    <dimen name="com_non_synchro_marge_recherche_haut">14dp</dimen>
+    <dimen name="com_non_synchro_marge_horizontale">16dp</dimen>
+    <dimen name="com_non_synchro_marge_recherche_fin">12dp</dimen>
+    <dimen name="com_non_synchro_header_marge_haut">20dp</dimen>
+    <dimen name="com_non_synchro_header_padding">12dp</dimen>
+
 </resources>

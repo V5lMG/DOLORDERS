@@ -3,14 +3,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@color/background_screen">
+    android:background="@color/fond_ecran">
 
     <!-- En-tête style Dolibarr -->
     <LinearLayout
         android:id="@+id/layout_header_dialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bleu_fonce_dolibarr"
+        android:background="@color/bleu_dolibarr"
         android:padding="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -78,7 +78,7 @@
         android:orientation="horizontal"
         android:gravity="end"
         android:padding="16dp"
-        android:background="@color/background_screen">
+        android:background="@color/fond_ecran">
 
         <TextView
             android:id="@+id/txt_code_erreur_cache"
@@ -98,7 +98,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/btn_annuler"
-            android:textColor="@color/bleu_fonce_dolibarr"
+            android:textColor="@color/bleu_dolibarr"
             android:layout_marginEnd="20dp" />
 
         <com.google.android.material.button.MaterialButton

@@ -165,6 +165,26 @@ public class ClientService {
     }
 
     /**
+     * Recherche un client par son ID dans la liste locale.
+     *
+     * @param id L'identifiant du client à rechercher.
+     * @return L'objet Client complet s'il est trouvé, sinon null.
+     */
+    public Client recupererClientParId(String id) {
+        if (id == null || id.isEmpty()){
+            return null;
+        }
+
+        List<Client> tousLesClients = recupererTousLesClientsLocaux();
+        for (Client client : tousLesClients) {
+            if (id.equals(client.getId())) {
+                return client;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Valide les règles métier sur les champs (Validation cumulative).
      */
     private String[] validerDonnees(Client client) {

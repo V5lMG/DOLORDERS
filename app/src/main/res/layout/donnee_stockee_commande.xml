@@ -5,15 +5,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_screen">
+    android:background="@color/fond_ecran">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_recherche_barre"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginTop="@dimen/com_non_synchro_marge_recherche_haut"
+        android:layout_marginStart="@dimen/com_non_synchro_marge_horizontale"
+        android:layout_marginEnd="@dimen/com_non_synchro_marge_horizontale"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -30,7 +30,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/btn_creer_commande"
-            android:layout_marginEnd="12dp">
+            android:layout_marginEnd="@dimen/com_non_synchro_marge_recherche_fin">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_recherche_client"
@@ -46,7 +46,7 @@
             android:id="@+id/btn_creer_commande"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="@dimen/com_detail_label_marge_haut"
             android:src="@drawable/ic_croix_ajout"
             android:scaleType="centerInside"
             android:background="@drawable/bg_ajout"
@@ -61,12 +61,12 @@
         android:id="@+id/layout_header_tableau"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:background="@color/header_background"
+        android:layout_marginTop="@dimen/com_non_synchro_header_marge_haut"
+        android:layout_marginStart="@dimen/com_non_synchro_marge_horizontale"
+        android:layout_marginEnd="@dimen/com_non_synchro_marge_horizontale"
+        android:background="@color/fond_entete"
         android:orientation="horizontal"
-        android:padding="12dp"
+        android:padding="@dimen/com_non_synchro_header_padding"
         app:layout_constraintTop_toBottomOf="@id/layout_recherche_barre"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -120,7 +120,7 @@
         android:id="@+id/listview_commandes"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:divider="@android:color/transparent"
+        android:divider="@color/transparent"
         android:dividerHeight="0dp"
         app:layout_constraintTop_toBottomOf="@id/layout_header_tableau"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -133,11 +133,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/queue_commande_vide"
-        android:textSize="16sp"
+        android:textSize="@dimen/com_taille_police_soustitre"
         android:textStyle="italic"
-        android:textColor="@color/text_footer"
+        android:textColor="@color/texte_pied_page"
         android:gravity="center"
-        android:drawablePadding="10dp"
+        android:drawablePadding="@dimen/com_resume_marge_verticale_separateur"
         android:visibility="gone"
         app:drawableTopCompat="@android:drawable/ic_menu_info_details"
         app:layout_constraintTop_toBottomOf="@id/layout_recherche_barre"

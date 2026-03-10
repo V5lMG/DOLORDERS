@@ -12,16 +12,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="@dimen/com_recherche_padding">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/commande_recherche_client_instruction"
-            android:textSize="18sp"
+            android:textSize="@dimen/com_taille_police_titre"
             android:textStyle="bold"
             android:textColor="@color/noir"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="@dimen/com_marge_instruction_bas"
             android:gravity="center_horizontal"/>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -29,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_id"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_id"
@@ -46,7 +46,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_nom"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_nom"
@@ -63,7 +63,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_adresse"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_adresse"
@@ -81,7 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_cp"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_cp"
@@ -100,7 +100,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_ville"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_ville"
@@ -117,7 +117,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/commande_recherche_client_label_tel"
-            android:layout_marginBottom="15dp">
+            android:layout_marginBottom="@dimen/com_marge_entre_champs">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/saisie_recherche_tel"
@@ -135,15 +135,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="10dp">
+                android:layout_marginTop="@dimen/com_marge_entre_boutons">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/bouton_filtrer_client"
                     style="@style/Widget.Dol.PrimaryButton"
                     android:layout_width="0dp"
-                    android:layout_height="60dp"
+                    android:layout_height="@dimen/com_btn_hauteur"
                     android:layout_weight="1"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginEnd="@dimen/com_marge_entre_boutons"
                     android:text="@string/commande_recherche_client_bouton_filtrer"
                     android:onClick="rechercherClients"
                     app:icon="@drawable/ic_loupe"
@@ -152,8 +152,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/bouton_effacer_filtres"
                     style="@style/Widget.Dol.PrimaryButton"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
+                    android:layout_width="@dimen/com_btn_hauteur"
+                    android:layout_height="@dimen/com_btn_hauteur"
                     android:onClick="effacerFiltres"
                     android:padding="0dp"
                     app:icon="@drawable/ic_croix"

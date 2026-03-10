@@ -1,59 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ========================================================= -->
-    <!--  Couleurs principales                                     -->
+    <!--  Couleurs Fondamentales                                   -->
     <!-- ========================================================= -->
     <color name="noir">#FF000000</color>
     <color name="blanc">#FFFFFFFF</color>
     <color name="transparent">#00000000</color>
+    <color name="rouge">#FF0000</color>
+    <color name="vert">#487432</color>
 
     <!-- ========================================================= -->
     <!--  Charte graphique Dolibarr                                -->
     <!-- ========================================================= -->
-    <color name="bleu_fonce_dolibarr">#24364C</color>
+    <color name="bleu_dolibarr">#24364C</color>
+    <color name="bleu_sombre">#1B2838</color>
+    <color name="bleu_clic">#58799C</color>
+    <color name="bleu_roi">#18334A</color>
 
     <!-- ========================================================= -->
-    <!--  Boutons                                                  -->
+    <!--  Composants UI (Boutons, Widgets)                         -->
     <!-- ========================================================= -->
-    <color name="bleu_clair_menu_hamburger">#A8C5CB</color>
-    <color name="commande_choix_client_vert_radio">#4CAF50</color>
+    <color name="fond_bouton">#B0B4B8</color>
+    <color name="bleu_menu">#A8C5CB</color>
+    <color name="vert_radio">#4CAF50</color>
+    <color name="bordure_claire">#D9DEE5</color>
 
     <!-- ========================================================= -->
-    <!--  Fonds                                                     -->
+    <!--  Fonds et Arrières-plans                                  -->
     <!-- ========================================================= -->
-    <color name="background_screen">#F5F7FA</color>
-    <color name="background_bouton">#B0B4B8</color>
+    <color name="fond_ecran">#F5F7FA</color>
+    <color name="fond_carte">#FFFFFF</color>
+    <color name="boite_bienvenue">#E9ECEF</color>
+    <color name="gris_clair">#F0F0F0</color>
 
-
     <!-- ========================================================= -->
-    <!--  Textes                                                   -->
+    <!--  Textes et Labels                                         -->
     <!-- ========================================================= -->
+    <color name="texte_principal">#212529</color>
+    <color name="texte_secondaire">#4B5563</color>
+    <color name="texte_saisie">#212529</color>
+    <color name="texte_pied_page">#ADB5BD</color>
     <color name="gris_texte">#888888</color>
 
-
     <!-- ========================================================= -->
-    <!--  Tableaux de données                                      -->
+    <!--  Tableaux et Listes                                       -->
     <!-- ========================================================= -->
+    <color name="fond_entete">#E0E0E0</color>
     <color name="gris_diviseur">#AAAAAA</color>
-    <color name="header_background">#E0E0E0</color>
     <color name="gris_fond_details">#EEEEEE</color>
     <color name="gris_input_desactive">#D3D3D3</color>
 
-
-<!--    TODO enlever-->
-    <color name="vert">#487432</color>
-    <color name="primary_blue">#24364C</color>
-    <color name="rouge">#FF0000</color>
-    <color name="primary_dark">#1B2838</color>
-    <color name="primary_ripple">#58799C</color>
-    <color name="card_background">#FFFFFF</color>
-    <color name="welcome_box">#E9ECEF</color>
-    <color name="text_primary">#212529</color>
-    <color name="text_secondary">#4B5563</color>
-    <color name="text_input">#212529</color>
-    <color name="text_footer">#ADB5BD</color>
-    <color name="white">#FFFFFF</color>
-    <color name="border_light">#D9DEE5</color>
-    <color name="gris_clair">#F0F0F0</color>
-    <color name="bleu_roi">#18334A</color>
 </resources>
