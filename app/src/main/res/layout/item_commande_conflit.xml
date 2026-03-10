@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textStyle="bold"
-            android:textColor="@color/bleu_fonce_dolibarr"
+            android:textColor="@color/bleu_dolibarr"
             android:textSize="14sp"/>
 
         <TextView
