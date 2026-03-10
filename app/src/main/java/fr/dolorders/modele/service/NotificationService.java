@@ -123,6 +123,8 @@ public class NotificationService {
     private void initialiserEtat(Runnable onFermeture) {
         this.actionFermeture = onFermeture;
         this.compteurTachesTerminees = 0;
+        this.clientsSucces = false;
+        this.articlesSucces = false;
     }
 
     private View gonflerVue() {
@@ -142,6 +144,26 @@ public class NotificationService {
 
         // Bouton
         btnTerminer = view.findViewById(R.id.btn_terminer_sync);
+
+        // Initialisation visuelle : On cache les icônes au départ
+        if (iconClients != null) {
+            iconClients.setVisibility(View.VISIBLE);
+            iconClients.setImageResource(android.R.drawable.stat_sys_download);
+            iconClients.setColorFilter(Color.GRAY);
+        }
+        if (iconArticles != null) {
+            iconArticles.setVisibility(View.VISIBLE);
+            iconArticles.setImageResource(android.R.drawable.stat_sys_download);
+            iconArticles.setColorFilter(Color.GRAY);
+        }
+        
+        if (progressBarClients != null) progressBarClients.setVisibility(View.VISIBLE);
+        if (progressBarArticles != null) progressBarArticles.setVisibility(View.VISIBLE);
+
+        if (btnTerminer != null) {
+            btnTerminer.setVisibility(View.GONE);
+            btnTerminer.setText(R.string.tel_dialog_btn_terminer);
+        }
     }
 
     private void configurerListeners() {
@@ -172,16 +194,21 @@ public class NotificationService {
     private void mettreAJourLigne(ImageView icon, TextView tv, ProgressBar pb, boolean succes, String msg) {
         if (dialog == null || !dialog.isShowing()) return;
 
-        pb.setVisibility(View.GONE);
+        if (pb != null) pb.setVisibility(View.GONE);
 
         int couleurFinale = succes ? COULEUR_SUCCES : COULEUR_ERREUR;
         int iconeFinale = succes ? android.R.drawable.btn_star_big_on : android.R.drawable.ic_delete;
 
-        icon.setImageResource(iconeFinale);
-        icon.setColorFilter(couleurFinale);
+        if (icon != null) {
+            icon.setImageResource(iconeFinale);
+            icon.setColorFilter(couleurFinale);
+            icon.setVisibility(View.VISIBLE);
+        }
 
-        tv.setText(msg);
-        tv.setTextColor(couleurFinale);
+        if (tv != null) {
+            tv.setText(msg);
+            tv.setTextColor(couleurFinale);
+        }
     }
 
     private void incrementerEtVerifierFin() {
@@ -427,7 +454,6 @@ public class NotificationService {
      * Affiche une popup de chargement.
      */
     public void afficherPopUpChargement(String titre, String message, Runnable onFermeture) {
-        // Optionnel : on pourrait mettre à jour un TextView dans le dialogue avec 'message'
         demarrerMultiSynchronisation(onFermeture);
     }
 
@@ -479,5 +505,6 @@ public class NotificationService {
     public void resetEtatsSynchronisation() {
         this.clientsSucces = false;
         this.articlesSucces = false;
+        this.compteurTachesTerminees = 0;
     }
 }

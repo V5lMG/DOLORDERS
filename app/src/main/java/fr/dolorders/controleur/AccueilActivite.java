@@ -364,8 +364,14 @@ public class AccueilActivite extends BaseActivite {
         if (bouton != null) bouton.setEnabled(false);
 
         telechargementService.synchroniserClients(
-                msg -> synchroniserFluxArticles(),
-                err -> notificationService.setClientsTermine(false, genererMessageErreurClair())
+                msg -> {
+                    notificationService.setClientsTermine(true, msg);
+                    synchroniserFluxArticles();
+                },
+                err -> {
+                    notificationService.setClientsTermine(false, genererMessageErreurClair());
+                    synchroniserFluxArticles();
+                }
         );
 
         notificationService.afficherPopUpChargement(

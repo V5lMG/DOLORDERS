@@ -11,6 +11,7 @@ import android.util.Log;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
 
@@ -90,6 +91,7 @@ public class TelechargementService {
         }
 
         String url = buildClientsUrl(apiService.nettoyerBaseUrl(baseUrl));
+        Log.d("SYNC", "Appel URL Clients : " + url);
 
         // Configuration de la requête Volley
         JsonArrayRequest request = new JsonArrayRequest(
@@ -97,10 +99,13 @@ public class TelechargementService {
             url,
             null,
             response -> {
+                Log.d("SYNC", "Réponse Clients reçue, taille : " + response.length());
                 try {
                     List<Client> clientsDolibarr = parserClientsDolibarr(response);
+                    Log.d("SYNC", "Parsing Clients terminé : " + clientsDolibarr.size());
 
                     clientStockage.sauvegarderClientsImportes(clientsDolibarr);
+                    Log.d("SYNC", "Sauvegarde Clients terminée");
 
                     if (successListener != null) {
                         successListener.onResponse("Succès : " + clientsDolibarr.size() + " clients récupérés.");
@@ -109,6 +114,9 @@ public class TelechargementService {
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
                     apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
+                    if (errorListener != null) {
+                        errorListener.onErrorResponse(new VolleyError(e));
+                    }
                 }
             },
             errorListener
@@ -139,15 +147,20 @@ public class TelechargementService {
         }
 
         String url = buildArticlesUrl(apiService.nettoyerBaseUrl(baseUrl));
+        Log.d("SYNC", "Appel URL Articles : " + url);
 
         JsonArrayRequest request = new JsonArrayRequest(
             Request.Method.GET,
             url,
             null,
             response -> {
+                Log.d("SYNC", "Réponse Articles reçue, taille : " + response.length());
                 try {
                     List<Article> articlesDolibarr = parserArticlesDolibarr(response);
+                    Log.d("SYNC", "Parsing Articles terminé : " + articlesDolibarr.size());
+
                     articleStockage.sauvegarderArticlesImportes(articlesDolibarr);
+                    Log.d("SYNC", "Sauvegarde Articles terminée");
 
                     if (successListener != null) {
                         successListener.onResponse("Succès : " + articlesDolibarr.size() + " articles récupérés.");
@@ -155,6 +168,9 @@ public class TelechargementService {
                 } catch (Exception e) {
                     Log.e("SYNC", "Erreur critique articles", e);
                     apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
+                    if (errorListener != null) {
+                        errorListener.onErrorResponse(new VolleyError(e));
+                    }
                 }
             },
             errorListener
@@ -164,7 +180,6 @@ public class TelechargementService {
                 return apiService.buildDolibarrHeaders(token);
             }
         };
-
         request.setShouldCache(false);
         getFileRequete().add(request);
     }

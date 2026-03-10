@@ -241,9 +241,32 @@ public class ClientStockage {
         JSONArray tableau = new JSONArray();
 
         for (Client client : clientsListe) {
-            tableau.put(JsonUtilitaire.ObjetToJsonObject(client));
+            // Filtrage : On n'ajoute pas les clients qui sont déjà présents dans le fichier local
+            // (basé sur l'identifiant 'id' qui correspond au 'socid' de Dolibarr)
+            if (!estDejaEnLocal(client)) {
+                tableau.put(JsonUtilitaire.ObjetToJsonObject(client));
+            }
         }
 
         preferenceService.ecrireFichier(fichierImporte, tableau.toString(4));
+    }
+
+    /**
+     * Vérifie si un client existe déjà dans le fichier local via son ID.
+     *
+     * @param client le client à vérifier
+     * @return true si l'ID est trouvé dans le fichier local
+     * @throws IOException erreur d'IO
+     * @throws JSONException erreur JSON
+     */
+    private boolean estDejaEnLocal(Client client) throws IOException, JSONException {
+        JSONArray locaux = chargerTableau(fichierLocal);
+        for (int i = 0; i < locaux.length(); i++) {
+            JSONObject obj = locaux.getJSONObject(i);
+            if (client.getId().equals(obj.optString("id", ""))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

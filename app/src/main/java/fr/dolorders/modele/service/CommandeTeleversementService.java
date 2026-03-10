@@ -69,12 +69,22 @@ public class CommandeTeleversementService {
         verifierExistenceClient(commande,
                 existe -> {
                     if (existe) {
-                        // Étape 2 : Envoyer la commande
+                        // Étape 2 : Envoyer la commande dans le module natif
                         envoyerRequeteCommande(commande,
                                 success -> {
-                                    commandeService.supprimerCommande(commande);
-                                    listener.onProgress(index + 1, liste.size());
-                                    traiterProchaineCommande(liste, index + 1, listener);
+                                    // Étape 3 : Envoyer dans DolOrders (Succès natif)
+                                    envoyerDansDolOrders(commande, true, null,
+                                            res -> {
+                                                commandeService.supprimerCommande(commande);
+                                                listener.onProgress(index + 1, liste.size());
+                                                traiterProchaineCommande(liste, index + 1, listener);
+                                            },
+                                            err -> {
+                                                // On ignore l'erreur DolOrders si le natif est passé
+                                                commandeService.supprimerCommande(commande);
+                                                listener.onProgress(index + 1, liste.size());
+                                                traiterProchaineCommande(liste, index + 1, listener);
+                                            });
                                 },
                                 error -> {
                                     String detail = apiService.messageLisibleVolley("Erreur envoi commande", error);
@@ -82,8 +92,11 @@ public class CommandeTeleversementService {
                                 }
                         );
                     } else {
-                        // Client introuvable dans Dolibarr
-                        listener.onClientInexistant(commande, () -> traiterProchaineCommande(liste, index + 1, listener));
+                        // Client introuvable dans Dolibarr -> On ajoute quand même dans DolOrders avant suppression locale
+                        envoyerDansDolOrders(commande, false, null,
+                                res -> listener.onClientInexistant(commande, () -> traiterProchaineCommande(liste, index + 1, listener)),
+                                err -> listener.onClientInexistant(commande, () -> traiterProchaineCommande(liste, index + 1, listener))
+                        );
                     }
                 },
                 error -> {
@@ -138,6 +151,49 @@ public class CommandeTeleversementService {
         StringRequest requete = new StringRequest(Request.Method.POST, url,
                 successListener,
                 errorListener) {
+            @Override
+            public byte[] getBody() { return body.toString().getBytes(); }
+            @Override
+            public String getBodyContentType() { return "application/json; charset=utf-8"; }
+            @Override
+            public Map<String, String> getHeaders() { return apiService.buildDolibarrHeaders(preferenceService.getToken()); }
+        };
+        getFileRequete().add(requete);
+    }
+
+    /**
+     * Envoie la commande dans le module DolOrders.
+     * @param misAJour True si la commande a été créée avec succès dans le module natif.
+     * @param idCommandeNatif L'ID retourné par Dolibarr si succès, sinon null.
+     */
+    private void envoyerDansDolOrders(Commande commande, boolean misAJour, String idCommandeNatif, Response.Listener<String> success, Response.ErrorListener error) {
+        String url = buildUrl(preferenceService.getUrlCourante(), "dolorders/orders");
+        
+        JSONObject body = new JSONObject();
+        try {
+            body.put("socid", commande.getIdClient());
+            body.put("nom_client", commande.getNomClient());
+            body.put("ref_commande", idCommandeNatif != null ? idCommandeNatif : "");
+            body.put("date_commande", DateUtilitaire.convertirDatePourIso8601(commande.getDateCommande()));
+            body.put("montant_ttc", commande.getTotalTTC());
+            body.put("mis_a_jour_effectue", misAJour ? "1" : "0");
+            
+            JSONArray lines = new JSONArray();
+            for (LigneCommande ligne : commande.getLignes()) {
+                JSONObject l = new JSONObject();
+                l.put("fk_product", ligne.getArticle().getId());
+                l.put("label", ligne.getArticle().getLabel());
+                l.put("qty", ligne.getQuantite());
+                l.put("price", ligne.getPrixUnitaire());
+                l.put("remise", ligne.getPourcentageRemise());
+                lines.put(l);
+            }
+            body.put("lines", lines);
+        } catch (JSONException e) {
+            Log.e("SYNC_DOLORDERS", "JSON Error", e);
+        }
+
+        StringRequest requete = new StringRequest(Request.Method.POST, url, success, error) {
             @Override
             public byte[] getBody() { return body.toString().getBytes(); }
             @Override
