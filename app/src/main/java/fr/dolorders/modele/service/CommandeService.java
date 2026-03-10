@@ -20,20 +20,26 @@ import fr.dolorders.modele.stockage.CommandeStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
- * Service gérant le cycle de vie des commandes.
+ * Service gérant la création, la modification, la suppression et la lecture
+ * des commandes dans le stockage local de l'application.
  *
  * @author Xavier Taborda Rodrigo
  */
 public class CommandeService {
+
+    /** Nom du fichier où sont stockées les commandes locales */
     private static final String FICHIER_COMMANDES = "commandes_local.json";
 
+    /** Instance pour gérer l'accès physique au fichier des commandes */
     private final CommandeStockage stockage;
+
+    /** Instance pour accéder aux préférences et aux fichiers internes */
     private final PreferenceService preferenceService;
 
     /**
      * Initialise le service et la logique de stockage associée.
      *
-     * @param context Contexte de l'application nécessaire pour l'accès aux fichiers.
+     * @param context Contexte de l'application pour l'accès aux fichiers.
      */
     public CommandeService(Context context) {
         this.stockage = new CommandeStockage(context, FICHIER_COMMANDES);
@@ -41,64 +47,69 @@ public class CommandeService {
     }
 
     /**
-     * Construit une commande complète à partir des éléments choisis par l'utilisateur
-     * et demande sa sauvegarde.
+     * Construit un objet Commande complet et demande sa sauvegarde locale.
      *
-     * @param client le client associé à la commande (ne doit pas être null).
-     * @param lignes la liste des articles commandés (ne doit pas être vide).
-     * @param totalTTC le montant total calculé de la commande.
-     * @return true si la sauvegarde a réussi, false en cas de données invalides ou d'erreur technique.
+     * @param client Le client associé à la commande.
+     * @param lignes La liste des articles commandés.
+     * @param totalTTC Le montant total calculé de la commande.
+     * @return True si la sauvegarde a réussi, false sinon.
      */
     public boolean sauvegarderNouvelleCommande(Client client, List<LigneCommande> lignes, double totalTTC) {
-        if (client == null || lignes == null || lignes.isEmpty()) {
-            return false;
+        boolean succes = false;
+
+        if (client != null && lignes != null && !lignes.isEmpty()) {
+            Commande commande = creerObjetCommande(client, lignes, totalTTC);
+            try {
+                stockage.ajouterCommandeLocal(commande);
+                succes = true;
+            } catch (IOException | JSONException e) {
+                e.printStackTrace();
+            }
         }
+        return succes;
+    }
 
+    /**
+     * Méthode privée pour construire l'objet Commande.
+     * @param client Le client.
+     * @param lignes Les lignes de la commande.
+     * @param totalTTC Le total.
+     * @return L'objet Commande prêt à être sauvegardé.
+     */
+    private Commande creerObjetCommande(Client client, List<LigneCommande> lignes, double totalTTC) {
         Commande commande = new Commande();
-        String dateActuelle = DateUtilitaire.getMaintenantDate();
-
-        commande.setIdClient(client.getId()); // socid
+        commande.setIdClient(client.getId());
         commande.setNomClient(client.getNom());
         commande.setTotalTTC(totalTTC);
-        commande.setDateCommande(dateActuelle); // Date avec heure
+        commande.setDateCommande(DateUtilitaire.getMaintenantDate());
         commande.setIdCommandeErp(null);
 
-        // Gestion de l'utilisateur (Nom Prénom)
         int idUser = preferenceService.getUtilisateurId();
-        if (idUser > 0) {
-            commande.setFkUserSaisie(String.valueOf(idUser));
-        } else {
-            commande.setFkUserSaisie("");
-        }
-
-        // Gestion des lignes
+        String fkUser = (idUser > 0) ? String.valueOf(idUser) : "";
+        commande.setFkUserSaisie(fkUser);
         commande.setLignes(lignes);
 
-        try {
-            stockage.ajouterCommandeLocal(commande);
-            return true;
-        } catch (IOException | JSONException e) {
-            e.printStackTrace();
-            return false;
-        }
+        return commande;
     }
 
     /**
-     * Récupère la liste complète des commandes locales.
+     * Récupère la liste complète des commandes depuis le stockage local.
+     * @return Une liste de commandes, ou une liste vide en cas d'erreur.
      */
     public List<Commande> recupererToutesLesCommandesLocales() {
+        List<Commande> liste;
         try {
-            return stockage.recupererToutesLesCommandes();
+            liste = stockage.recupererToutesLesCommandes();
         } catch (IOException | JSONException e) {
-            return new ArrayList<>();
+            liste = new ArrayList<>();
         }
+        return liste;
     }
 
     /**
-     * Supprime une commande du stockage local.
-     *
-     * @param commande La commande à supprimer
-     * @return true si la suppression a réussi, false sinon
+     * Demande la suppression d'une commande du stockage local.
+     * @param commande La commande à supprimer.
+     * @return True si la suppression a réussi, false sinon.
      */
     public boolean supprimerCommande(Commande commande) {
         boolean succes;
@@ -111,46 +122,57 @@ public class CommandeService {
         return succes;
     }
 
+    /**
+     * Demande la modification d'une commande dans le stockage local.
+     * @param commande La commande avec les nouvelles données.
+     * @return True si la modification a réussi, false sinon.
+     */
     public boolean modifierCommandeLocal(Commande commande) {
+        boolean succes;
         try {
-            // Il faut s'assurer d'avoir une méthode modifier dans CommandeStockage
-            // Si elle n'existe pas, on peut utiliser supprimer + ajouter (un peu brut mais fonctionnel)
-            // Ou mieux, implémenter modifierDansLocal dans CommandeStockage
             stockage.modifierCommandeLocal(commande);
-            return true;
+            succes = true;
         } catch (Exception e) {
             e.printStackTrace();
-            return false;
+            succes = false;
         }
+        return succes;
     }
 
     /**
-     * Filtre la liste des commandes selon le nom du client.
+     * Filtre une liste de commandes pour ne garder que celles correspondant au nom du client.
+     * @param source La liste complète des commandes.
+     * @param filtreNom Le nom de client à rechercher.
+     * @return Une nouvelle liste contenant les résultats filtrés.
      */
     public List<Commande> filtrerCommandesParClient(List<Commande> source, String filtreNom) {
+        List<Commande> resultats;
+
         if (filtreNom == null || filtreNom.trim().isEmpty()) {
-            return new ArrayList<>(source);
-        }
-
-        List<Commande> resultats = new ArrayList<>();
-        String filtre = filtreNom.toLowerCase().trim();
-
-        for (Commande cmd : source) {
-            if (cmd.getNomClient() != null && cmd.getNomClient().toLowerCase().contains(filtre)) {
-                resultats.add(cmd);
+            resultats = new ArrayList<>(source);
+        } else {
+            resultats = new ArrayList<>();
+            String filtre = filtreNom.toLowerCase().trim();
+            for (Commande cmd : source) {
+                if (cmd.getNomClient() != null && cmd.getNomClient().toLowerCase().contains(filtre)) {
+                    resultats.add(cmd);
+                }
             }
         }
         return resultats;
     }
 
     /**
-     * Calcule la quantité totale d'articles dans une commande (somme des quantités des lignes).
+     * Calcule la quantité totale d'articles pour une commande donnée.
+     * @param commande La commande concernée.
+     * @return Le nombre total d'articles.
      */
     public int calculerQuantiteTotale(Commande commande) {
-        if (commande == null || commande.getLignes() == null) return 0;
         int total = 0;
-        for (LigneCommande ligne : commande.getLignes()) {
-            total += ligne.getQuantite();
+        if (commande != null && commande.getLignes() != null) {
+            for (LigneCommande ligne : commande.getLignes()) {
+                total += ligne.getQuantite();
+            }
         }
         return total;
     }

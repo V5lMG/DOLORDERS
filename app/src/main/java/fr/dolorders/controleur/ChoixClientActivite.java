@@ -23,40 +23,66 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.dolorders.R;
+import fr.dolorders.modele.objet.FiltreRechercheClient;
 import fr.dolorders.modele.service.ChoixClientService;
 import fr.dolorders.modele.objet.Client;
 
 /**
  * Activité permettant d'afficher une liste de clients (résultat de recherche)
  * et d'en sélectionner un unique pour la commande.
+ *
  * @author Xavier Taborda Rodrigo
  */
-
 public class ChoixClientActivite extends BaseActivite {
 
+    /** Clé utilisée pour transmettre le client sélectionné dans l'Intent */
     public static final String EXTRA_CLIENT_SELECTIONNE = "client_selectionne";
 
+    /** Liste affichant les clients */
     private ListView listView;
+
+    /** Adaptateur gérant la liaison entre les données et la liste */
     private ArrayAdapter<Client> adapter;
+
+    /** Le client actuellement sélectionné par l'utilisateur */
     private Client clientSelectionne;
 
-    // Le Modèle
+    /** Service gérant la logique métier liée aux clients */
     private ChoixClientService service;
 
-    // Logique de tri
+    /** Liste des clients affichés dans la page courante */
     private List<Client> clientsAffiches;
-    private String colonneTriActuelle = "NOM"; // Par défaut
-    private boolean triAscendant = true;       // Par défaut
-    private TextView headerNom,
-                     headerAdresse,
-                     headerVille,
-                     emptyViewClients;
 
-    // Pagination
+    /** Identifiant de la colonne utilisée pour le tri */
+    private String colonneTriActuelle = "NOM";
+
+    /** Indicateur du sens du tri (croissant ou décroissant) */
+    private boolean triAscendant = true;
+
+    /** En-tête cliquable pour le tri par nom */
+    private TextView headerNom;
+
+    /** En-tête cliquable pour le tri par adresse */
+    private TextView headerAdresse;
+
+    /** En-tête cliquable pour le tri par ville */
+    private TextView headerVille;
+
+    /** Vue affichée lorsque la liste de clients est vide */
+    private TextView emptyViewClients;
+
+    /** Index de la page de résultats en cours */
     private int pageActuelle = 0;
+
+    /** Widget texte affichant l'état de la pagination */
     private TextView txtPagination;
-    private Button btnPrecedent,
-                   btnSuivant;
+
+    /** Bouton pour revenir à la page précédente */
+    private Button btnPrecedent;
+
+    /** Bouton pour passer à la page suivante */
+    private Button btnSuivant;
+
     @Override
     protected int getLayoutContenu() {
         return R.layout.commande_choix_client;
@@ -67,194 +93,215 @@ public class ChoixClientActivite extends BaseActivite {
         super.onCreate(savedInstanceState);
         configurerEntete(R.string.commande_choix_client_titre, R.drawable.ic_caddie,true);
 
+        initialiserVues();
+        service = new ChoixClientService(this);
+
+        configurerDonneesInitiales();
+        configurerAdapter();
+        configurerEcouteurs();
+
+        miseAJourPagination();
+        verifierResultatsVides();
+    }
+
+    /**
+     * Relie les attributs aux composants graphiques du layout.
+     */
+    private void initialiserVues() {
         headerNom = findViewById(R.id.header_nom);
         headerAdresse = findViewById(R.id.header_adresse);
         headerVille = findViewById(R.id.header_ville);
         emptyViewClients = findViewById(R.id.aucun_client);
         listView = findViewById(R.id.listview_clients);
-
-        // Pagination
         txtPagination = findViewById(R.id.txt_pagination);
         btnPrecedent = findViewById(R.id.btn_page_precedente);
         btnSuivant = findViewById(R.id.btn_page_suivante);
 
         clientsAffiches = new ArrayList<>();
         clientSelectionne = null;
-
         listView.setEmptyView(emptyViewClients);
+    }
 
-        // Initialisation du Service
-        service = new ChoixClientService(this);
-
-        // Récupération des filtres depuis l'Intent
+    /**
+     * Récupère les critères de recherche et lance le filtrage initial.
+     */
+    private void configurerDonneesInitiales() {
         Intent intent = getIntent();
-        String fId = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ID);
-        String fNom = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_NOM);
-        String fAdresse = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ADRESSE);
-        String fCp = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_CP);
-        String fVille = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE);
-        String fTel = intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL);
+        
+        FiltreRechercheClient filtres = new FiltreRechercheClient(
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ID),
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_NOM),
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_ADRESSE),
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_CP),
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_VILLE),
+                intent.getStringExtra(RechercheClientActivite.EXTRA_FILTRE_TEL)
+        );
 
-        service.chargerEtFiltrerClients(fId, fNom, fAdresse, fCp, fVille, fTel);
+        service.chargerEtFiltrerClients(filtres);
 
-        if (service.estBaseClientsVide()) {
-            emptyViewClients.setText(R.string.liste_vide_client_base_vide);
-        } else {
-            emptyViewClients.setText(R.string.liste_vide_client_recherche);
-        }
+        int resIdMessage = service.estBaseClientsVide() ? R.string.liste_vide_client_base_vide : R.string.liste_vide_client_recherche;
+        emptyViewClients.setText(resIdMessage);
 
-        // Tri par défaut
         service.trierClients("NOM", true);
         mettreAJourIconesTri();
+    }
 
-        // Configuration de l'Adapter
-        // L'Adapter fait le lien entre les données (List<Client>) et l'affichage (ListView).
-        // La méthode getView() est appelée pour chaque ligne à afficher à l'écran.
+    /**
+     * Configure l'adaptateur pour la liste des clients.
+     */
+    private void configurerAdapter() {
         adapter = new ArrayAdapter<Client>(this, R.layout.item_client_recherche, clientsAffiches) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-                // Si la case du tableau n'existe pas encore, on la crée
-                if (convertView == null) {
-                    convertView = getLayoutInflater().inflate(R.layout.item_client_recherche, parent, false);
+                View vue = convertView;
+                if (vue == null) {
+                    vue = getLayoutInflater().inflate(R.layout.item_client_recherche, parent, false);
                 }
 
                 Client client = getItem(position);
+                remplirItemVue(vue, client);
 
-                // Liaison des champs
-                TextView txtNom = convertView.findViewById(R.id.col_nom);
-                TextView txtAdresse = convertView.findViewById(R.id.col_adresse);
-                TextView txtVille = convertView.findViewById(R.id.col_ville);
-                RadioButton radio = convertView.findViewById(R.id.radio_selection);
-
-                // Remplissage avec les données
-                if (client != null) {
-                    txtNom.setText(client.getNom());
-                    txtAdresse.setText(client.getAdresse());
-                    txtVille.setText(client.getVille());
-                }
-
-                boolean estSelectionne = false;
-                if (client != null && clientSelectionne != null) {
-                    if (client.getId().equals(clientSelectionne.getId())) {
-                        estSelectionne = true;
-                    }
-                }
-
-                // Gestion de la selection et de la couleur du bouton radio
-                if (estSelectionne) {
-                    radio.setChecked(true);
-                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.vert_radio)));
-                } else {
-                    radio.setChecked(false);
-                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.noir)));
-                }
-                convertView.setBackgroundColor(getResources().getColor(R.color.fond_ecran));
-
-                return convertView;
+                return vue;
             }
         };
-
         listView.setAdapter(adapter);
+    }
 
-        miseAJourPagination();
+    /**
+     * Remplit les champs d'un item de la liste avec les données du client.
+     * @param vue Vue de l'item.
+     * @param client Objet client à afficher.
+     */
+    private void remplirItemVue(View vue, Client client) {
+        TextView txtNom = vue.findViewById(R.id.col_nom);
+        TextView txtAdresse = vue.findViewById(R.id.col_adresse);
+        TextView txtVille = vue.findViewById(R.id.col_ville);
+        RadioButton radio = vue.findViewById(R.id.radio_selection);
 
-        if (service.getNombreTotalPages() == 1 && clientsAffiches.isEmpty()) {
-            Toast.makeText(this, "Aucun client ne correspond à votre recherche.", Toast.LENGTH_LONG).show();
+        if (client != null) {
+            txtNom.setText(client.getNom());
+            txtAdresse.setText(client.getAdresse());
+            txtVille.setText(client.getVille());
+
+            boolean estSelectionne = clientSelectionne != null && client.getId().equals(clientSelectionne.getId());
+            radio.setChecked(estSelectionne);
+            int couleurRadio = estSelectionne ? getResources().getColor(R.color.vert_radio) : getResources().getColor(R.color.noir);
+            radio.setButtonTintList(ColorStateList.valueOf(couleurRadio));
         }
+        vue.setBackgroundColor(getResources().getColor(R.color.fond_ecran));
+    }
 
+    /**
+     * Configure le clic sur les éléments de la liste.
+     */
+    private void configurerEcouteurs() {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             clientSelectionne = adapter.getItem(position);
             adapter.notifyDataSetChanged();
         });
     }
 
-    // --- Méthodes liées aux clics XML ---
+    /**
+     * Affiche un message si aucun client ne correspond à la recherche.
+     */
+    private void verifierResultatsVides() {
+        if (service.getNombreTotalPages() == 1 && clientsAffiches.isEmpty()) {
+            Toast.makeText(this, "Aucun client ne correspond à votre recherche.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /**
+     * Déclenche le tri par nom.
+     * @param v Vue cliquée.
+     */
     public void trierParNom(View v) {
         appliquerTri("NOM");
     }
 
+    /**
+     * Déclenche le tri par adresse.
+     * @param v Vue cliquée.
+     */
     public void trierParAdresse(View v) {
         appliquerTri("ADRESSE");
     }
 
+    /**
+     * Déclenche le tri par ville.
+     * @param v Vue cliquée.
+     */
     public void trierParVille(View v) {
         appliquerTri("VILLE");
     }
 
     /**
-     * Logique centrale du tri :
-     * - Si on clique sur la même colonne : on inverse l'ordre.
-     * - Si on change de colonne : on met par défaut en Ascendant.
+     * Applique la logique de tri sur une colonne donnée.
+     * @param nouvelleColonne Nom de la colonne cible.
      */
     private void appliquerTri(String nouvelleColonne) {
         if (colonneTriActuelle.equals(nouvelleColonne)) {
-            triAscendant = !triAscendant; // Inverse
+            triAscendant = !triAscendant;
         } else {
             colonneTriActuelle = nouvelleColonne;
-            triAscendant = true; // Reset à A-Z
+            triAscendant = true;
         }
 
-        // Appel au modèle
         service.trierClients(colonneTriActuelle, triAscendant);
-
         pageActuelle = 0;
         miseAJourPagination();
         mettreAJourIconesTri();
     }
 
     /**
-     * Affiche la petite flèche sur la bonne colonne et l'efface sur les autres.
+     * Met à jour les flèches de tri sur les en-têtes de colonnes.
      */
     private void mettreAJourIconesTri() {
-        // Reset (0 = aucune icône)
         headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
 
-        // Choix de l'icône (Haut ou Bas)
         int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
 
-        // Application sur la colonne active
-        switch (colonneTriActuelle) {
-            case "NOM":
-                headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-                break;
-            case "ADRESSE":
-                headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-                break;
-            case "VILLE":
-                headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-                break;
+        if (colonneTriActuelle.equals("NOM")) {
+            headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+        } else if (colonneTriActuelle.equals("ADRESSE")) {
+            headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
+        } else if (colonneTriActuelle.equals("VILLE")) {
+            headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
         }
     }
 
     /**
-     * Gère l'affichage de la pagination :
-     * 1. Récupère les clients de la page courante.
-     * 2. Met à jour l'adapter.
-     * 3. Met à jour les boutons.
+     * Rafraîchit la liste avec les clients de la page courante.
      */
     private void miseAJourPagination() {
         List<Client> nouvellePage = service.getClientsPourPage(pageActuelle);
-
         clientsAffiches.clear();
         clientsAffiches.addAll(nouvellePage);
-
         adapter.notifyDataSetChanged();
 
         int totalPages = service.getNombreTotalPages();
         txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
 
-        btnPrecedent.setEnabled(pageActuelle > 0);
-        btnPrecedent.setAlpha(pageActuelle > 0 ? 1.0f : 0.5f);
-
-        boolean aPageSuivante = (pageActuelle + 1) < totalPages;
-        btnSuivant.setEnabled(aPageSuivante);
-        btnSuivant.setAlpha(aPageSuivante ? 1.0f : 0.5f);
+        configurerBoutonPagination(btnPrecedent, pageActuelle > 0);
+        configurerBoutonPagination(btnSuivant, (pageActuelle + 1) < totalPages);
     }
 
-    // --- Méthodes Pagination XML ---
+    /**
+     * Active ou grise un bouton de pagination.
+     * @param btn Le bouton à modifier.
+     * @param actif True pour activer, false pour griser.
+     */
+    private void configurerBoutonPagination(Button btn, boolean actif) {
+        btn.setEnabled(actif);
+        btn.setAlpha(actif ? 1.0f : 0.5f);
+    }
+
+    /**
+     * Action pour aller à la page précédente.
+     * @param v Vue cliquée.
+     */
     public void pagePrecedente(View v) {
         if (pageActuelle > 0) {
             pageActuelle--;
@@ -262,29 +309,33 @@ public class ChoixClientActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Action pour aller à la page suivante.
+     * @param v Vue cliquée.
+     */
     public void pageSuivante(View v) {
-        int totalPages = service.getNombreTotalPages();
-        if (pageActuelle < totalPages - 1) {
+        if (pageActuelle < service.getNombreTotalPages() - 1) {
             pageActuelle++;
             miseAJourPagination();
         }
     }
+
     /**
-     * Retourne à l'écran de recherche.
+     * Revient à l'activité de recherche.
+     * @param v Vue cliquée.
      */
     public void retourEtapePrecedente(View v) {
         finish();
     }
 
     /**
-     * Valide la sélection et passe à l'étape suivante (Choix des articles).
-     * Vérifie qu'un client a bien été coché.
+     * Valide le choix du client et passe à la sélection d'article.
+     * @param v Vue cliquée.
      */
     public void validerClientSelectionne(View v) {
         if (clientSelectionne == null) {
             Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
         } else {
-            // On utilise directement l'objet stocké
             Intent intent = new Intent(this, ChoixArticleActivite.class);
             intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientSelectionne);
             startActivity(intent);

@@ -41,54 +41,91 @@ import fr.dolorders.utilitaire.DateUtilitaire;
  * Activité permettant de sélectionner un article à ajouter dans la commande.
  * Gère une liste paginée d'articles et le calcul du prix total en fonction de la quantité et du
  * prix unitaire.
+ *
  * @author Xavier Taborda Rodrigo
  */
 public class ChoixArticleActivite extends BaseActivite {
 
-    // Client sélectionné à l'étape précédente
+    /** Client sélectionné pour la commande en cours */
     private Client clientCommande;
 
-    // Liste et Pagination
+    /** Widget liste affichant les articles disponibles */
     private ListView listView;
+
+    /** Adaptateur pour la gestion des articles dans la liste */
     private ArrayAdapter<Article> adapter;
+
+    /** Article actuellement sélectionné par l'utilisateur */
     private Article articleSelectionne;
 
-    // Le Modèle
+    /** Service gérant la logique métier liée aux articles */
     private ChoixArticleService service;
 
-    private TextView txtTitrePage,
-                     txtTitreEntete;
+    /** Widget texte affichant le titre de la page */
+    private TextView txtTitrePage;
+
+    /** Widget texte affichant le titre dans la zone d'entête */
+    private TextView txtTitreEntete;
+
+    /** Widget texte affichant les messages d'erreur critiques */
     private TextView bandeauErreur;
 
-    // Logique du tri
+    /** Identifiant de la colonne sur laquelle porte le tri actuel */
     private String colonneTriActuelle = "LIBELLE";
+
+    /** Sens du tri actuel (croissant par défaut) */
     private boolean triAscendant = true;
-    private TextView headerLibelle,
-                     headerPrix;
 
-    // Pagination du ListView contenant les articles
+    /** En-tête de colonne cliquable pour le tri par libellé */
+    private TextView headerLibelle;
+
+    /** En-tête de colonne cliquable pour le tri par prix */
+    private TextView headerPrix;
+
+    /** Liste des articles affichés dans la page courante */
     private List<Article> articlesAffiches = new ArrayList<>();
+
+    /** Numéro de la page actuellement consultée */
     private int pageActuelle = 0;
+
+    /** Widget texte affichant les informations de pagination */
     private TextView txtPagination;
-    private Button btnPrecedent,
-                   btnSuivant;
 
-    // Champs de la zone détail de l'article
-    private EditText inputQuantite,
-                     inputRemise,
-                     inputPrixUnitaire,
-                     inputPrixTotal;
+    /** Bouton de navigation vers la page précédente */
+    private Button btnPrecedent;
 
-    // Filtres
+    /** Bouton de navigation vers la page suivante */
+    private Button btnSuivant;
+
+    /** Champ de saisie pour la quantité souhaitée */
+    private EditText inputQuantite;
+
+    /** Champ de saisie pour le pourcentage de remise */
+    private EditText inputRemise;
+
+    /** Champ d'affichage du prix unitaire de l'article */
+    private EditText inputPrixUnitaire;
+
+    /** Champ d'affichage du prix total de la ligne */
+    private EditText inputPrixTotal;
+
+    /** Champ de saisie pour le filtrage par libellé */
     private TextInputEditText inputRechercheArticle;
+
+    /** Champ de saisie pour le filtrage par ID */
     private TextInputEditText inputRechercheId;
 
+    /** Bouton d'action pour valider l'ajout au panier */
     private MaterialButton btnAjouter;
 
+    /** Widget affiché lorsque la recherche ne donne aucun résultat */
     private TextView emptyViewArticles;
 
+    /** Objet commande si l'activité est ouverte depuis la modification
+     *  d'une commande existante */
     private Commande commandeEnCoursEdition = null;
 
+    /** Indicateur du mode modification d'une ligne de commande */
     private boolean isModeModificationLigne = false;
 
     @Override
@@ -104,15 +141,27 @@ public class ChoixArticleActivite extends BaseActivite {
         service = new ChoixArticleService(this);
         articleSelectionne = null;
 
-        // Récupération du client transmis
         Intent intent = getIntent();
         if (intent != null && intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
             clientCommande = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
         }
 
-        txtTitreEntete = findViewById(R.id.page_titre);
+        initialiserVues();
+        configurerAdapter();
+        configurerEcouteurs();
+        gererModeModification(intent);
 
-        if (txtTitreEntete != null) {
+        if (intent.hasExtra("commande_source")) {
+            commandeEnCoursEdition = (Commande) intent.getSerializableExtra("commande_source");
+        }
+    }
+
+    /**
+     * Initialise les composants graphiques et les libellés.
+     */
+    private void initialiserVues() {
+        txtTitreEntete = findViewById(R.id.page_titre);
+        if (txtTitreEntete != null && clientCommande != null) {
             String titreComplet = getString(R.string.commande_choix_article_titre, clientCommande.getNom());
             txtTitreEntete.setText(titreComplet);
         }
@@ -135,51 +184,52 @@ public class ChoixArticleActivite extends BaseActivite {
         inputRemise = findViewById(R.id.input_remise);
 
         listView.setEmptyView(emptyViewArticles);
+    }
 
-        // Configuration de l'adapter qui est lié à la liste 'articlesAffiches' (changeant à chaque page)
+    /**
+     * Configure l'adaptateur de la ListView d'articles.
+     */
+    private void configurerAdapter() {
         adapter = new ArrayAdapter<Article>(this, R.layout.item_article_recherche, articlesAffiches) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-                if (convertView == null) {
-                    convertView = getLayoutInflater().inflate(R.layout.item_article_recherche, parent, false);
-                }
-
-                Article article = getItem(position);
-
-                TextView txtLibelle = convertView.findViewById(R.id.col_libelle);
-                TextView txtPrix = convertView.findViewById(R.id.col_prix);
-                RadioButton radio = convertView.findViewById(R.id.radio_selection);
-
-                if (article != null) {
-                    txtLibelle.setText(article.getLabel());
-                    double prixDouble = service.getPrixArticle(article);
-                    txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
-                }
-
-                boolean estSelectionne = false;
-                if (article != null && articleSelectionne != null) {
-                    if (article.getId().equals(articleSelectionne.getId())) {
-                        estSelectionne = true;
-                    }
-                }
-
-                // Gestion de la selection et de la couleur du radio
-                if (estSelectionne) {
-                    radio.setChecked(true);
-                    radio.setButtonTintList(ColorStateList.valueOf(getResources().getColor(R.color.vert_radio)));
-                } else {
-                    radio.setChecked(false);
-                    radio.setButtonTintList(ColorStateList.valueOf(Color.LTGRAY));
-                }
-                convertView.setBackgroundColor(getResources().getColor(R.color.fond_ecran));
-                return convertView;
+                View vue = convertView != null ? convertView : getLayoutInflater().inflate(R.layout.item_article_recherche, parent, false);
+                mettreAJourItemVue(vue, getItem(position));
+                return vue;
             }
         };
         miseAJourMessageVide();
         listView.setAdapter(adapter);
+    }
 
-        // Gestion du clic sur une ligne qui met à jour les lignes de prix
+    /**
+     * Met à jour graphiquement une ligne de la liste d'articles.
+     * @param vue Vue de la ligne.
+     * @param article Objet article concerné.
+     */
+    private void mettreAJourItemVue(View vue, Article article) {
+        TextView txtLibelle = vue.findViewById(R.id.col_libelle);
+        TextView txtPrix = vue.findViewById(R.id.col_prix);
+        RadioButton radio = vue.findViewById(R.id.radio_selection);
+
+        if (article != null) {
+            txtLibelle.setText(article.getLabel());
+            double prixDouble = service.getPrixArticle(article);
+            txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+
+            boolean estSelectionne = articleSelectionne != null && article.getId().equals(articleSelectionne.getId());
+            radio.setChecked(estSelectionne);
+            int couleurRadio = estSelectionne ? getResources().getColor(R.color.vert_radio) : Color.LTGRAY;
+            radio.setButtonTintList(ColorStateList.valueOf(couleurRadio));
+        }
+        vue.setBackgroundColor(getResources().getColor(R.color.fond_ecran));
+    }
+
+    /**
+     * Définit les écouteurs d'événements pour les composants.
+     */
+    private void configurerEcouteurs() {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             articleSelectionne = adapter.getItem(position);
             cacherErreur();
@@ -192,93 +242,112 @@ public class ChoixArticleActivite extends BaseActivite {
             }
         });
 
-        // Changement de quantité de l'article (Recalcul du total)
-        // Utilisation d'un TextWatcher pour recalculer le total en temps réel
-        inputQuantite.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+        inputQuantite.addTextChangedListener(creerTextWatcher());
+        inputRemise.addTextChangedListener(creerRemiseWatcher());
+    }
+
+    /**
+     * Crée un TextWatcher pour la quantité.
+     * @return Objet TextWatcher.
+     */
+    private TextWatcher creerTextWatcher() {
+        return new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 cacherErreur();
                 calculerTotal();
             }
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
+            @Override public void afterTextChanged(Editable s) {}
+        };
+    }
 
-        inputRemise.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                try {
-                    String val = s.toString();
-                    if(!val.isEmpty()) {
-                        int r = Integer.parseInt(val);
-                        if (r > 100) {
-                            inputRemise.setError("Max 100%");
-                        }
-                    }
-                } catch(Exception e) {}
+    /**
+     * Crée un TextWatcher pour la remise avec validation.
+     * @return Objet TextWatcher.
+     */
+    private TextWatcher creerRemiseWatcher() {
+        return new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                verifierValiditeRemise(s.toString());
                 cacherErreur();
                 calculerTotal();
             }
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
+            @Override public void afterTextChanged(Editable s) {}
+        };
+    }
 
-        // Modification d'un article ajouté à une commande
-        // L'article souhaitant être modifié doit être sélectionné par défaut lors du retour sur cette page
+    /**
+     * Vérifie si la remise est dans les limites autorisées.
+     * @param val Valeur de la remise.
+     */
+    private void verifierValiditeRemise(String val) {
+        if (!val.isEmpty()) {
+            try {
+                if (Integer.parseInt(val) > 100) {
+                    inputRemise.setError("Max 100%");
+                }
+            } catch (Exception e) {}
+        }
+    }
+
+    /**
+     * Analyse l'Intent pour activer le mode modification si nécessaire.
+     * @param intent Intent de l'activité.
+     */
+    private void gererModeModification(Intent intent) {
         if (intent.hasExtra("article_a_modifier")) {
             isModeModificationLigne = true;
-
             Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
-            int qteInitiale = intent.getIntExtra("quantite_initiale", 1);
-            int remiseInitiale = intent.getIntExtra("remise_initiale", 0);
-
-            btnAjouter.setText(R.string.commande_choix_article_btn_modifier);
-
-            articleSelectionne = articleAModifier;
-
-            inputQuantite.setText(String.valueOf(qteInitiale));
-            inputRemise.setText(String.valueOf(remiseInitiale));
-            double prixDouble = service.getPrixArticle(articleAModifier);
-            inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
-            calculerTotal();
-
-            articlesAffiches.clear();
-            articlesAffiches.add(articleAModifier);
-            adapter.notifyDataSetChanged();
-
-            // On cache la pagination pour empêcher de changer de page
-            txtPagination.setVisibility(View.GONE);
-            btnPrecedent.setVisibility(View.GONE);
-            btnSuivant.setVisibility(View.GONE);
-
-            // On grise les barres de recherche pour bloquer le changement d'article
-            inputRechercheArticle.setEnabled(false);
-            inputRechercheId.setEnabled(false);
+            configurerVueModification(articleAModifier, intent.getIntExtra("quantite_initiale", 1),
+                    intent.getIntExtra("remise_initiale", 0));
         } else {
-            // Tri des articles
             service.trierArticles("LIBELLE", true);
             mettreAJourIconesTri();
             miseAJourPagination();
         }
-
-        if (intent.hasExtra("commande_source")) {
-            commandeEnCoursEdition = (Commande) intent.getSerializableExtra("commande_source");
-        }
     }
 
-    // Méthodes pour le bandeau d'erreur
+    /**
+     * Prépare les champs pour la modification d'un article existant.
+     * @param article L'article.
+     * @param qte Sa quantité.
+     * @param remise Sa remise.
+     */
+    private void configurerVueModification(Article article, int qte, int remise) {
+        btnAjouter.setText(R.string.commande_choix_article_btn_modifier);
+        articleSelectionne = article;
+        inputQuantite.setText(String.valueOf(qte));
+        inputRemise.setText(String.valueOf(remise));
+        double prixDouble = service.getPrixArticle(article);
+        inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+        calculerTotal();
+
+        articlesAffiches.clear();
+        articlesAffiches.add(article);
+        adapter.notifyDataSetChanged();
+
+        txtPagination.setVisibility(View.GONE);
+        btnPrecedent.setVisibility(View.GONE);
+        btnSuivant.setVisibility(View.GONE);
+        inputRechercheArticle.setEnabled(false);
+        inputRechercheId.setEnabled(false);
+    }
+
+    /**
+     * Affiche un bandeau d'erreur rouge.
+     * @param message Message d'erreur.
+     */
     private void afficherErreurGlobal(String message) {
         bandeauErreur.setBackgroundResource(R.drawable.bg_bandeau_erreur);
         bandeauErreur.setText(message);
-
         txtTitrePage.setVisibility(View.GONE);
         bandeauErreur.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Cache le bandeau d'erreur.
+     */
     private void cacherErreur() {
         if (bandeauErreur.getVisibility() == View.VISIBLE) {
             bandeauErreur.setVisibility(View.GONE);
@@ -286,20 +355,30 @@ public class ChoixArticleActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Action de tri par libellé.
+     * @param v Vue cliquée.
+     */
     public void trierParLibelle(View v) {
-        // Si on est mode modification on empêche le tri de s'exécuter
-        if (isModeModificationLigne) return;
-
-        appliquerTri("LIBELLE");
+        if (!isModeModificationLigne) {
+            appliquerTri("LIBELLE");
+        }
     }
 
+    /**
+     * Action de tri par prix.
+     * @param v Vue cliquée.
+     */
     public void trierParPrix(View v) {
-        // Si on est mode modification on empêche le tri de s'exécuter
-        if (isModeModificationLigne) return;
-
-        appliquerTri("PRIX");
+        if (!isModeModificationLigne) {
+            appliquerTri("PRIX");
+        }
     }
 
+    /**
+     * Logique centrale pour appliquer un tri.
+     * @param nouvelleColonne Colonne cible.
+     */
     private void appliquerTri(String nouvelleColonne) {
         if (colonneTriActuelle.equals(nouvelleColonne)) {
             triAscendant = !triAscendant;
@@ -307,19 +386,19 @@ public class ChoixArticleActivite extends BaseActivite {
             colonneTriActuelle = nouvelleColonne;
             triAscendant = true;
         }
-
         service.trierArticles(colonneTriActuelle, triAscendant);
         pageActuelle = 0;
         miseAJourPagination();
         mettreAJourIconesTri();
     }
 
+    /**
+     * Met à jour les flèches de tri sur les en-têtes.
+     */
     private void mettreAJourIconesTri() {
         headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         headerPrix.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
-
         int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
-
         if ("LIBELLE".equals(colonneTriActuelle)) {
             headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
         } else if ("PRIX".equals(colonneTriActuelle)) {
@@ -328,105 +407,87 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     /**
-     * Méthode appelée par le bouton Loupe (défini dans le XML par onClick).
-     * 1. Lit les champs
-     * 2. Demande au modèle de filtrer
-     * 3. Revient page 0 et rafraîchit
+     * Action de lancement de la recherche filtrée.
+     * @param v Vue cliquée.
      */
     public void rechercherArticles(View v) {
-        // Si on est en mode modification,
-        // on empêche la recherche de s'exécuter.
-        if (isModeModificationLigne) {
-            return;
+        if (!isModeModificationLigne) {
+            traiterRecherche();
         }
+    }
 
-        String libelle = "";
-        if (inputRechercheArticle.getText() != null) {
-            libelle = inputRechercheArticle.getText().toString();
-        }
+    /**
+     * Exécute le filtrage et rafraîchit la pagination.
+     */
+    private void traiterRecherche() {
+        String libelle = inputRechercheArticle.getText() != null ? inputRechercheArticle.getText().toString() : "";
+        String id = inputRechercheId.getText() != null ? inputRechercheId.getText().toString() : "";
 
-        String id = "";
-        if (inputRechercheId.getText() != null) {
-            id = inputRechercheId.getText().toString();
-        }
-
-        // Le service met à jour sa liste interne "articlesFiltres"
         service.filtrerArticles(libelle, id);
-
-        // Après avoir filtré, on réapplique le tri actuel
         service.trierArticles(colonneTriActuelle, triAscendant);
 
         articleSelectionne = null;
         inputPrixUnitaire.setText("");
         inputPrixTotal.setText("");
-
-
         pageActuelle = 0;
         miseAJourMessageVide();
         miseAJourPagination();
 
-        // Feedback si aucun résultat
         if (service.getNombreTotalPages() == 1 && articlesAffiches.isEmpty()) {
             Toast.makeText(this, "Aucun article trouvé", Toast.LENGTH_SHORT).show();
         }
     }
 
     /**
-     * Définit le texte du message vide selon l'état des données.
+     * Définit le texte du message quand la liste est vide.
      */
     private void miseAJourMessageVide() {
-        if (service.estBaseArticlesVide()) {
-            emptyViewArticles.setText(R.string.liste_vide_article_base_vide);
-        } else {
-            emptyViewArticles.setText(R.string.liste_vide_article_recherche);
-        }
+        int resId = service.estBaseArticlesVide() ? R.string.liste_vide_article_base_vide : R.string.liste_vide_article_recherche;
+        emptyViewArticles.setText(resId);
     }
 
     /**
-     * Méthode appelée par le bouton Croix (défini dans le XML par onClick).
-     * Vide les champs de recherche et réinitialise la liste complète.
+     * Action de réinitialisation des filtres.
+     * @param v Vue cliquée.
      */
     public void effacerFiltres(View v) {
-        // Si on est en mode modification, on empêche l'effacement.
-        if (isModeModificationLigne) {
-            return;
+        if (!isModeModificationLigne) {
+            inputRechercheArticle.setText("");
+            inputRechercheId.setText("");
+            rechercherArticles(v);
         }
-
-        inputRechercheArticle.setText("");
-        inputRechercheId.setText("");
-
-        // Relance la recherche avec des champs vides -> affiche tout
-        rechercherArticles(v);
     }
 
     /**
-     * Gère l'affichage de la pagination :
-     * 1. Calcule les articles à afficher pour la page actuelle.
-     * 2. Met à jour la liste de l'adapter.
-     * 3. Met à jour les boutons (Actif/Inactif) et le numéro de page.
+     * Met à jour la liste des articles et les boutons pour la pagination.
      */
     private void miseAJourPagination() {
-        // Le Contrôleur demande au Modèle la liste pour la page courante
         List<Article> nouvellePage = service.getArticlesPourPage(pageActuelle);
         articlesAffiches.clear();
         articlesAffiches.addAll(nouvellePage);
-
         adapter.notifyDataSetChanged();
 
-        // Mise à jour des textes et boutons
         int totalPages = service.getNombreTotalPages();
         txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
 
-        // Griser les boutons si nécessaire
-        btnPrecedent.setEnabled(pageActuelle > 0);
-        btnPrecedent.setAlpha(pageActuelle > 0 ? 1.0f : 0.5f);
-
-        boolean aPageSuivante = (pageActuelle + 1) < totalPages;
-        btnSuivant.setEnabled(aPageSuivante);
-        btnSuivant.setAlpha(aPageSuivante ? 1.0f : 0.5f);
+        configurerBoutonPagination(btnPrecedent, pageActuelle > 0);
+        configurerBoutonPagination(btnSuivant, (pageActuelle + 1) < totalPages);
     }
 
-    // --- Méthodes liées aux boutons XML servant à naviguer dans les pages ---
+    /**
+     * Grise ou active un bouton de pagination.
+     * @param btn Bouton à modifier.
+     * @param actif État souhaité.
+     */
+    private void configurerBoutonPagination(Button btn, boolean actif) {
+        btn.setEnabled(actif);
+        btn.setAlpha(actif ? 1.0f : 0.5f);
+    }
+
+    /**
+     * Action pour reculer d'une page.
+     * @param v Vue cliquée.
+     */
     public void pagePrecedente(View v) {
         if (pageActuelle > 0) {
             pageActuelle--;
@@ -434,64 +495,83 @@ public class ChoixArticleActivite extends BaseActivite {
         }
     }
 
+    /**
+     * Action pour avancer d'une page.
+     * @param v Vue cliquée.
+     */
     public void pageSuivante(View v) {
-        int totalPages = service.getNombreTotalPages();
-        if (pageActuelle < totalPages - 1) {
+        if (pageActuelle < service.getNombreTotalPages() - 1) {
             pageActuelle++;
             miseAJourPagination();
         }
     }
 
     /**
-     * Calcule le prix total (Prix Unitaire * Quantité) et met à jour le champ.
+     * Recalcule et affiche le montant total de la ligne.
      */
     private void calculerTotal() {
-        if (articleSelectionne == null){
-            return;
+        String totalTxt = "0.00 €";
+        if (articleSelectionne != null) {
+            try {
+                double total = service.calculerTotal(articleSelectionne, inputQuantite.getText().toString(), inputRemise.getText().toString());
+                totalTxt = String.format(Locale.FRANCE, "%.2f €", total);
+            } catch (Exception e) {}
         }
-        try {
-            double total = service.calculerTotal(articleSelectionne, inputQuantite.getText().toString(), inputRemise.getText().toString());
-            inputPrixTotal.setText(String.format(Locale.FRANCE, "%.2f €", total));
-        } catch (Exception e) {
-            inputPrixTotal.setText("0.00 €");
-        }
+        inputPrixTotal.setText(totalTxt);
     }
 
-    public void retourEtapePrecedente(View v) {
-        finish();
-    }
-
+    /**
+     * Action finale pour ajouter l'article au panier.
+     * @param v Vue cliquée.
+     */
     public void ajouterArticleAuPanier(View v) {
+        if (validerSaisie()) {
+            lancerResumeCommande();
+        }
+    }
+
+    /**
+     * Vérifie la validité des champs saisis.
+     * @return True si les données sont valides.
+     */
+    private boolean validerSaisie() {
+        boolean valide = true;
         if (articleSelectionne == null) {
             Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String qteStr = inputQuantite.getText().toString();
-        // Vérifier champ vide
-        if (qteStr.isEmpty()) {
-            afficherErreurGlobal(getString(R.string.erreur_quantite_vide));
-            return;
-        }
-
-        int qte = qteStr.isEmpty() ? 1 : Integer.parseInt(qteStr);
-        if (qte <= 0) {
-            afficherErreurGlobal(getString(R.string.erreur_quantite_nulle));
-            return;
-        }
-
-        String remiseStr = inputRemise.getText().toString();
-        int remise = 0;
-        if (!remiseStr.isEmpty()) {
-            try {
-                remise = Integer.parseInt(remiseStr);
-            } catch (NumberFormatException e) {
-                afficherErreurGlobal("Format de remise invalide");
-                return;
+            valide = false;
+        } else {
+            String qteStr = inputQuantite.getText().toString();
+            if (qteStr.isEmpty()) {
+                afficherErreurGlobal(getString(R.string.erreur_quantite_vide));
+                valide = false;
+            } else if (Integer.parseInt(qteStr) <= 0) {
+                afficherErreurGlobal(getString(R.string.erreur_quantite_nulle));
+                valide = false;
             }
         }
+        return valide;
+    }
+
+    /**
+     * Prépare et démarre l'activité du résumé de commande.
+     */
+    private void lancerResumeCommande() {
+        int qte = Integer.parseInt(inputQuantite.getText().toString());
+        String remiseStr = inputRemise.getText().toString();
+        int remise = remiseStr.isEmpty() ? 0 : Integer.parseInt(remiseStr);
 
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
+        remplirIntentResume(intent, qte, remise);
+        startActivity(intent);
+    }
+
+    /**
+     * Remplit l'intent avec les données nécessaires au résumé.
+     * @param intent Intent cible.
+     * @param qte Quantité.
+     * @param remise Remise.
+     */
+    private void remplirIntentResume(Intent intent, int qte, int remise) {
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, clientCommande);
         intent.putExtra(ResumeCommandeActivite.EXTRA_ARTICLE_AJOUTE, articleSelectionne);
         intent.putExtra(ResumeCommandeActivite.EXTRA_QUANTITE_AJOUTEE, qte);
@@ -501,14 +581,18 @@ public class ChoixArticleActivite extends BaseActivite {
         if (getIntent().hasExtra("est_modification")) {
             intent.putExtra("retour_modification", true);
         }
-
         if (commandeEnCoursEdition != null) {
             intent.putExtra("commande_source", commandeEnCoursEdition);
             intent.putExtra("edition_commande_existante", true);
-            // On nettoie la pile
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         }
+    }
 
-        startActivity(intent);
+    /**
+     * Action pour revenir en arrière.
+     * @param v Vue cliquée.
+     */
+    public void retourEtapePrecedente(View v) {
+        finish();
     }
 }
