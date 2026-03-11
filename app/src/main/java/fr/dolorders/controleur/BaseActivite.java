@@ -22,6 +22,8 @@ import androidx.drawerlayout.widget.DrawerLayout;
 
 import com.google.android.material.navigation.NavigationView;
 
+import java.util.Locale;
+
 import fr.dolorders.R;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.service.CommandeService;
@@ -253,7 +255,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Lie les vues du header bas.
+     * Lie les vues du bas de header.
      */
     private void binderVuesBasHeader() {
         containerHeaderBas      = findViewById(R.id.header_bas);
@@ -310,15 +312,13 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Met à jour les éléments visuels du menu latéral (badges et icônes).
-     * Cette méthode gère l'interface utilisateur directement.
+     * Met à jour les éléments visuels du menu latéral (badges).
      */
     public void actualiserMenu() {
         if (widgetMenu == null) return;
 
         int nbClients = clientService.recupererTousLesClientsLocaux().size();
         int nbCommandes = commandeService.recupererToutesLesCommandesLocales().size();
-        boolean estConnecte = reseauService.estConnecte();
 
         actualiserBadgeItem(R.id.nav_clients, nbClients);
         actualiserBadgeItem(R.id.nav_commandes, nbCommandes);
@@ -332,7 +332,7 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
         if (item != null && item.getActionView() != null) {
             TextView badge = item.getActionView().findViewById(R.id.badge_text);
             if (badge != null) {
-                badge.setText(String.valueOf(nombre));
+                badge.setText(String.format(Locale.getDefault(), "%d", nombre));
             }
         }
     }

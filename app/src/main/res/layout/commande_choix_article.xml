@@ -68,13 +68,6 @@
         <ImageButton
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:src="@drawable/ic_loupe"
-            android:background="@color/transparent"
-            android:onClick="rechercherArticles"/>
-
-        <ImageButton
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
             android:src="@drawable/ic_croix"
             android:background="@color/transparent"
             android:layout_marginStart="@dimen/com_marge_entre_boutons"

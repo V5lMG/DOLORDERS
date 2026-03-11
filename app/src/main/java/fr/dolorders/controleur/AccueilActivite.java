@@ -4,8 +4,6 @@
  */
 package fr.dolorders.controleur;
 
-import static fr.dolorders.utilitaire.DateUtilitaire.formaterDatePourAffichage;
-
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -363,6 +361,8 @@ public class AccueilActivite extends BaseActivite {
     public void lancerMultiSynchronisation(View bouton) {
         if (bouton != null) bouton.setEnabled(false);
 
+        notificationService.resetEtatsSynchronisation();
+
         telechargementService.synchroniserClients(
                 msg -> {
                     notificationService.setClientsTermine(true, msg);
@@ -379,6 +379,14 @@ public class AccueilActivite extends BaseActivite {
                 getString(R.string.tel_dialog_loading_clients),
                 () -> {
                     if (bouton != null) bouton.setEnabled(true);
+
+                    if (notificationService.isClientsSucces() && notificationService.isArticlesSucces()) {
+                        String dateActuelle = DateUtilitaire.getMaintenantDate();
+                        String dateFormater = DateUtilitaire.formaterDatePourAffichage(dateActuelle);
+                        sessionStockage.enregistrerDateSynchronisation(dateFormater);
+                        Toast.makeText(this, R.string.msg_synchro_reussie, Toast.LENGTH_SHORT).show();
+                    }
+
                     appliquerElementEnAttente();
                     appliquerDerniereSynchro();
                 }
@@ -492,7 +500,8 @@ public class AccueilActivite extends BaseActivite {
                     boolean estClientInexistant = message.contains("Code 404")
                             || message.contains("Code 500")
                             || message.toLowerCase().contains("socid")
-                            || message.toLowerCase().contains("not found");
+                            || message.toLowerCase().contains("not found")
+                            || message.toLowerCase().contains("internal server error");
 
                     if (!reseauService.estConnecte()) {
                         titre = getString(R.string.dialog_erreur_connexion_titre);

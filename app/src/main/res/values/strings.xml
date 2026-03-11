@@ -368,4 +368,8 @@
     <string name="sync_erreur_clients_prefix">L\'envoi des clients a échoué. Détail : %s</string>
     <string name="sync_erreur_commandes_prefix">L\'envoi des commandes a été interrompu. Détail : %s</string>
 
+    <!-- Spécifique Erreur Module DolOrders -->
+    <string name="sync_err_dolorders_titre">Erreur Module DolOrders</string>
+    <string name="sync_err_dolorders_msg">La commande pour <b>%1$s</b> a bien été créée dans Dolibarr.\n\nCependant, elle n\'a pas pu être enregistrée dans le module spécifique <b>DolOrders</b> (Erreur %2$s).\n\nElle ne sera visible que dans l\'onglet natif des commandes.</string>
+
 </resources>

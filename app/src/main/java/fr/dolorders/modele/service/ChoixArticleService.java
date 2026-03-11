@@ -88,15 +88,30 @@ public class ChoixArticleService {
     public void filtrerArticles(String filtreLibelle, String filtreId) {
         articlesFiltres.clear();
 
-        String libelleClean = (filtreLibelle == null) ? "" : filtreLibelle.trim().toLowerCase();
+        String libelleLower = (filtreLibelle == null) ? "" : filtreLibelle.trim().toLowerCase();
+        String[] termesRecherche = libelleLower.split("\\s+");
         String idClean = (filtreId == null) ? "" : filtreId.trim();
 
         for (Article article : toutLesArticles) {
-            boolean matchLibelle = libelleClean.isEmpty() ||
-                    (article.getLabel() != null && article.getLabel().toLowerCase().contains(libelleClean));
-
             boolean matchId = idClean.isEmpty() ||
                     (article.getId() != null && article.getId().contains(idClean));
+
+            boolean matchLibelle = false;
+            if (libelleLower.isEmpty()) {
+                matchLibelle = true;
+            } else if (article.getLabel() != null) {
+                String labelArticleLower = article.getLabel().toLowerCase();
+                boolean tousTermesPresents = true;
+                for (String terme : termesRecherche) {
+                    if (!labelArticleLower.contains(terme)) {
+                        tousTermesPresents = false;
+                        break;
+                    }
+                }
+                if (tousTermesPresents) {
+                    matchLibelle = true;
+                }
+            }
 
             if (matchLibelle && matchId) {
                 articlesFiltres.add(article);

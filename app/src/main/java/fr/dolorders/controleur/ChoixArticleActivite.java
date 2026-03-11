@@ -244,6 +244,24 @@ public class ChoixArticleActivite extends BaseActivite {
 
         inputQuantite.addTextChangedListener(creerTextWatcher());
         inputRemise.addTextChangedListener(creerRemiseWatcher());
+
+        TextWatcher rechercheWatcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (!isModeModificationLigne) {
+                    traiterRecherche();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        };
+
+        inputRechercheArticle.addTextChangedListener(rechercheWatcher);
+        inputRechercheId.addTextChangedListener(rechercheWatcher);
     }
 
     /**
@@ -407,16 +425,6 @@ public class ChoixArticleActivite extends BaseActivite {
     }
 
     /**
-     * Action de lancement de la recherche filtrée.
-     * @param v Vue cliquée.
-     */
-    public void rechercherArticles(View v) {
-        if (!isModeModificationLigne) {
-            traiterRecherche();
-        }
-    }
-
-    /**
      * Exécute le filtrage et rafraîchit la pagination.
      */
     private void traiterRecherche() {
@@ -432,10 +440,6 @@ public class ChoixArticleActivite extends BaseActivite {
         pageActuelle = 0;
         miseAJourMessageVide();
         miseAJourPagination();
-
-        if (service.getNombreTotalPages() == 1 && articlesAffiches.isEmpty()) {
-            Toast.makeText(this, "Aucun article trouvé", Toast.LENGTH_SHORT).show();
-        }
     }
 
     /**
@@ -454,7 +458,6 @@ public class ChoixArticleActivite extends BaseActivite {
         if (!isModeModificationLigne) {
             inputRechercheArticle.setText("");
             inputRechercheId.setText("");
-            rechercherArticles(v);
         }
     }
 
