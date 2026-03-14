@@ -119,7 +119,7 @@ public class CommandeActivite extends BaseActivite {
      * Configure l'adaptateur pour afficher les lignes du tableau.
      */
     private void configurerAdapter() {
-        adapter = new ArrayAdapter<Commande>(
+        adapter = new ArrayAdapter<>(
                 this,
                 R.layout.item_commande_ligne,
                 listeCommandesAffichees

@@ -110,8 +110,8 @@
     <string name="erreur_mail_obligatoire">L’adresse e-mail est obligatoire</string>
     <string name="erreur_mail_sans_arobase">L’adresse e-mail doit contenir un @</string>
     <string name="erreur_mail_arobase_position">L’arobase (@) est mal placée dans l’adresse e-mail</string>
-    <string name="erreur_mail_domaine_invalide">Le domaine de l’e-mail est invalide (ex : exemple@domaine.fr)</string>
-    <string name="erreur_mail_format">Format d’e-mail invalide (ex : exemple@domaine.fr)</string>
+    <string name="erreur_mail_domaine_invalide">Le domaine de l’e-mail est invalide (ex : email@domaine.fr)</string>
+    <string name="erreur_mail_format">Format d’e-mail invalide (ex : email@domaine.fr)</string>
     <string name="erreur_formulaire">Veuillez corriger les erreurs du formulaire</string>
     <string name="erreur_sauvegarde">Erreur lors de l\'enregistrement du client</string>
     <string name="erreur_client_deja_existant">Ce client existe déjà</string>
@@ -475,5 +475,7 @@
     <string name="desc_btn_visualiser">Visualiser</string>
     <string name="desc_btn_supprimer">Supprimer</string>
     <string name="desc_btn_modifier_ligne">Modifier la ligne</string>
+    <string name="bouton_d_ajout_d_un_client">Bouton d\'ajout d\'un client</string>
+    <string name="_nombre_d_element_en_attente">0</string>
 
 </resources>

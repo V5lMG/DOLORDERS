@@ -346,7 +346,6 @@ public class NotificationService {
      *
      * @param titre Titre de la popup
      * @param message Message a afficher
-     * @param estErreur True pour adapter le style en erreur
      * @param auClic Action sur le bouton de validation
      */
     public void afficherPopUpGeneral(String titre, String message, Runnable auClic) {

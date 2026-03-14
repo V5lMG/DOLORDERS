@@ -21,7 +21,7 @@
             android:gravity="center"
             android:minWidth="@dimen/badge_min_largeur"
             android:paddingHorizontal="@dimen/badge_padding_horizontal"
-            android:text="0"
+            android:text="@string/_nombre_d_element_en_attente"
             android:textColor="@color/blanc"
             android:textSize="@dimen/badge_taille_texte"
             android:textStyle="bold" />

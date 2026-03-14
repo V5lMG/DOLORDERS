@@ -31,10 +31,6 @@ public class LigneCommande implements Serializable {
     @SerializedName("tms_saisie")
     private String tmsSaisie;
 
-    /** Statut de synchronisation avec Dolibarr de la ligne (0 = Non, 1 = Oui). */
-    @SerializedName("maj_effectue")
-    private int majEffectue;
-
     /**
      * Constructeur pour initialiser une nouvelle ligne de commande.
      * @param article L'article commandé.
@@ -46,7 +42,6 @@ public class LigneCommande implements Serializable {
         this.quantite = quantite;
         this.pourcentageRemise = pourcentageRemise;
         this.tmsSaisie = "";
-        this.majEffectue = 0;
     }
 
     /** Retourne l'article. */

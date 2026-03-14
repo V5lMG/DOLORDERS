@@ -206,7 +206,7 @@ public class ChoixClientService {
 
         boolean match = true;
 
-        if (!estVide(f.getId())) {
+        if (estRenseigne(f.getId())) {
             String idClient = client.getId().toLowerCase();
             String idFiltre = f.getId().toLowerCase();
             if (!idClient.contains(idFiltre)) {
@@ -214,7 +214,7 @@ public class ChoixClientService {
             }
         }
 
-        if (match && !estVide(f.getNom())) {
+        if (match && estRenseigne(f.getNom())) {
             String nomClient = client.getNom().toLowerCase();
             String nomFiltre = f.getNom().toLowerCase();
             if (!nomClient.contains(nomFiltre)) {
@@ -222,7 +222,7 @@ public class ChoixClientService {
             }
         }
 
-        if (match && !estVide(f.getAdresse())) {
+        if (match && estRenseigne(f.getAdresse())) {
             String adrClient = client.getAdresse().toLowerCase();
             String adrFiltre = f.getAdresse().toLowerCase();
             if (!adrClient.contains(adrFiltre)) {
@@ -230,13 +230,13 @@ public class ChoixClientService {
             }
         }
 
-        if (match && !estVide(f.getCodePostal())) {
+        if (match && estRenseigne(f.getCodePostal())) {
             if (!client.getCodePostal().contains(f.getCodePostal())) {
                 match = false;
             }
         }
 
-        if (match && !estVide(f.getVille())) {
+        if (match && estRenseigne(f.getVille())) {
             String villeClient = client.getVille().toLowerCase();
             String villeFiltre = f.getVille().toLowerCase();
             if (!villeClient.contains(villeFiltre)) {
@@ -244,7 +244,7 @@ public class ChoixClientService {
             }
         }
 
-        if (match && !estVide(f.getTelephone())) {
+        if (match && estRenseigne(f.getTelephone())) {
             if (!client.getTelephone().contains(f.getTelephone())) {
                 match = false;
             }
@@ -254,12 +254,12 @@ public class ChoixClientService {
     }
 
     /**
-     * Verifie si une chaine de caracteres est vide ou nulle.
+     * Verifie si une chaine de caracteres contient du texte valide.
      *
      * @param s La chaine a tester
-     * @return True si la chaine est vide
+     * @return True si la chaine n'est ni nulle ni vide
      */
-    private boolean estVide(String s) {
-        return s == null || s.trim().isEmpty();
+    private boolean estRenseigne(String s) {
+        return s != null && !s.trim().isEmpty();
     }
 }

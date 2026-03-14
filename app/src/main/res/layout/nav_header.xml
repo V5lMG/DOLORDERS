@@ -10,6 +10,7 @@
 
     <ImageView
         android:id="@+id/img_logo_header_nav"
+        android:contentDescription="@string/desc_logo"
         android:layout_width="@dimen/nav_header_taille_logo"
         android:layout_height="@dimen/nav_header_taille_logo"
         android:scaleType="fitCenter"

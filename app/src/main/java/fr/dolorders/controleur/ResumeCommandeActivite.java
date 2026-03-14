@@ -17,6 +17,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -219,7 +220,7 @@ public class ResumeCommandeActivite extends BaseActivite {
      * Configure l'adaptateur pour la liste des articles de la commande.
      */
     private void configurerAdapter() {
-        adapter = new ArrayAdapter<LigneCommande>(
+        adapter = new ArrayAdapter<>(
                 this,
                 R.layout.item_ligne_commande,
                 resumeService.getLignesCommande()
@@ -477,10 +478,10 @@ public class ResumeCommandeActivite extends BaseActivite {
         );
         btnGauche.setText(lblGauche);
 
-        int coulGrisDiv = getResources().getColor(R.color.gris_diviseur);
+        int coulGrisDiv = ContextCompat.getColor(this, R.color.gris_diviseur);
         btnGauche.setBackgroundColor(coulGrisDiv);
 
-        int coulNoir = getResources().getColor(R.color.noir);
+        int coulNoir = ContextCompat.getColor(this, R.color.noir);
         btnGauche.setTextColor(coulNoir);
         btnGauche.setOnClickListener(v -> finish());
 
@@ -502,7 +503,7 @@ public class ResumeCommandeActivite extends BaseActivite {
         );
         btnGauche.setText(lblGauche);
 
-        int coulGrisTexte = getResources().getColor(R.color.gris_texte);
+        int coulGrisTexte = ContextCompat.getColor(this, R.color.gris_texte);
         btnGauche.setBackgroundColor(coulGrisTexte);
         btnGauche.setOnClickListener(v -> finish());
 

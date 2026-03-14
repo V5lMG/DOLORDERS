@@ -44,6 +44,7 @@
 
         <ImageButton
             android:id="@+id/btn_ajouter_client"
+            android:contentDescription="@string/bouton_d_ajout_d_un_client"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/cli_donnee_stockee_marge_haut_bouton"

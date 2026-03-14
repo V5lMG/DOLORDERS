@@ -10,6 +10,8 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 
+import androidx.annotation.NonNull;
+
 /**
  * Fournit des utilitaires liés à l'état réseau.
  * Centralise la détection de connectivité
@@ -184,7 +186,7 @@ public final class EtatReseau {
         return new ConnectivityManager.NetworkCallback() {
 
             @Override
-            public void onAvailable(Network network) {
+            public void onAvailable(@NonNull Network network) {
                 notifierSelonCapacites(
                         listener,
                         cm.getNetworkCapabilities(network));
@@ -192,14 +194,14 @@ public final class EtatReseau {
 
             @Override
             public void onCapabilitiesChanged(
-                    Network network,
-                    NetworkCapabilities caps) {
+                    @NonNull Network network,
+                    @NonNull NetworkCapabilities caps) {
 
                 notifierSelonCapacites(listener, caps);
             }
 
             @Override
-            public void onLost(Network network) {
+            public void onLost(@NonNull Network network) {
                 listener.onDeconnecte();
             }
         };
