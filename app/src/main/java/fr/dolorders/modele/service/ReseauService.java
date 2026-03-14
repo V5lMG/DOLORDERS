@@ -5,10 +5,15 @@
 package fr.dolorders.modele.service;
 
 import android.app.Activity;
+import android.content.Context;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.util.Log;
 import android.widget.ImageView;
 
-import fr.dolorders.modele.reseau.EtatReseau;
+import fr.dolorders.R;
 
 /**
  * Service de surveillance de l'état réseau.
@@ -22,133 +27,93 @@ public class ReseauService {
      * Callback pour les changements de connectivité.
      */
     public interface RappelReseau {
-
-        /**
-         * Appelé lors d'une reconnexion réseau.
-         */
         void onConnecte();
-
-        /**
-         * Appelé lors d'une perte de connexion réseau.
-         */
         void onDeconnecte();
     }
 
-    /** Callback Android utilisé par la surveillance réseau. */
-    private ConnectivityManager.NetworkCallback callback;
-
-    /** Indique si l'app est connectée au réseau. */
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
     private boolean connecte;
 
-    /**
-     * Retourne l'état réseau courant.
-     *
-     * @return true si connecté
-     */
     public boolean estConnecte() {
         return connecte;
     }
 
-    /**
-     * Démarre la surveillance réseau et met à jour l'icône.
-     *
-     * @param activite activité hôte
-     * @param iconeWifi icône wifi à mettre à jour
-     * @param rappel callback optionnel
-     */
     public void demarrerSurveillance(Activity activite, ImageView iconeWifi, RappelReseau rappel) {
+        if (connectivityManager == null) {
+            connectivityManager = (ConnectivityManager) activite.getSystemService(Context.CONNECTIVITY_SERVICE);
+        }
 
-        connecte = EtatReseau.estConnecte(activite);
+        // Forcer une vérification initiale de l'état
+        connecte = verifierConnexionInstantanee();
         appliquerEtatReseau(iconeWifi, connecte);
 
-        callback = EtatReseau.demarrerSurveillance(
-            activite,
-            new EtatReseau.ReseauListener() {
+        // Arrêter toute surveillance précédente pour éviter les fuites
+        if (networkCallback != null) {
+            arreterSurveillance(activite);
+        }
 
-                @Override
-                public void onConnecte() {
-                    gererChangementEtat(
-                            activite,
-                            iconeWifi,
-                            rappel,
-                            true
-                    );
-                }
-
-                @Override
-                public void onDeconnecte() {
-                    gererChangementEtat(
-                            activite,
-                            iconeWifi,
-                            rappel,
-                            false
-                    );
-                }
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                gererChangementEtat(activite, iconeWifi, rappel, true);
             }
-        );
+
+            @Override
+            public void onLost(Network network) {
+                gererChangementEtat(activite, iconeWifi, rappel, false);
+            }
+        };
+
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+        connectivityManager.registerNetworkCallback(request, networkCallback);
     }
 
-    /**
-     * Arrête la surveillance réseau.
-     *
-     * @param activite activité hôte
-     */
     public void arreterSurveillance(Activity activite) {
-        EtatReseau.arreterSurveillance(activite, callback);
-        callback = null;
+        if (connectivityManager != null && networkCallback != null) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Exception e) {
+                Log.e("ReseauService", "Erreur lors de l'arrêt de la surveillance", e);
+            }
+            networkCallback = null;
+        }
     }
 
-    /**
-     * Applique l'état réseau sur l'icône.
-     *
-     * @param iconeWifi icône wifi
-     * @param estConnecte true si connecté
-     */
+    private boolean verifierConnexionInstantanee() {
+        if (connectivityManager == null) return false;
+        Network network = connectivityManager.getActiveNetwork();
+        if (network == null) return false;
+        NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
+        return capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
     private void appliquerEtatReseau(ImageView iconeWifi, boolean estConnecte) {
         if (iconeWifi != null) {
             if (estConnecte) {
-                iconeWifi.setImageResource(
-                        fr.dolorders.R.drawable.ic_wifi_on
-                );
+                iconeWifi.setImageResource(R.drawable.ic_wifi_on);
             } else {
-                iconeWifi.setImageResource(
-                        fr.dolorders.R.drawable.ic_wifi_off
-                );
+                iconeWifi.setImageResource(R.drawable.ic_wifi_off);
             }
         }
     }
 
-    /**
-     * Gère un changement d'état réseau sur le thread UI.
-     *
-     * @param activite activité hôte
-     * @param iconeWifi icône wifi
-     * @param rappel callback optionnel
-     * @param estConnecte nouvel état réseau
-     */
-    private void gererChangementEtat(Activity activite, ImageView iconeWifi,
-                                     RappelReseau rappel, boolean estConnecte) {
-        activite.runOnUiThread(() -> {
-            connecte = estConnecte;
-            appliquerEtatReseau(iconeWifi, estConnecte);
+    private void gererChangementEtat(Activity activite, ImageView iconeWifi, RappelReseau rappel, boolean estConnecte) {
+        if (this.connecte != estConnecte) {
+            activite.runOnUiThread(() -> {
+                this.connecte = estConnecte;
+                appliquerEtatReseau(iconeWifi, estConnecte);
 
-            notifierRappel(rappel, estConnecte);
-        });
-    }
-
-    /**
-     * Notifie le callback selon l'état réseau.
-     *
-     * @param rappel callback optionnel
-     * @param estConnecte true si connecté
-     */
-    private void notifierRappel(RappelReseau rappel, boolean estConnecte) {
-        if (rappel != null) {
-            if (estConnecte) {
-                rappel.onConnecte();
-            } else {
-                rappel.onDeconnecte();
-            }
+                if (rappel != null) {
+                    if (estConnecte) {
+                        rappel.onConnecte();
+                    } else {
+                        rappel.onDeconnecte();
+                    }
+                }
+            });
         }
     }
 }

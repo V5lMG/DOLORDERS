@@ -30,7 +30,7 @@ public class ResumeCommandeService {
      * Réinitialise la commande en cours (client et articles).
      * Doit être appelé avant de démarrer une nouvelle saisie.
      */
-    public void reinitialiserCommande() {
+    public static void reinitialiserCommande() {
         clientEnCours = null;
         lignesCommande.clear();
     }

@@ -143,7 +143,7 @@ public class ChoixClientActivite extends BaseActivite {
         int resIdMessage = service.estBaseClientsVide() ? R.string.liste_vide_client_base_vide : R.string.liste_vide_client_recherche;
         emptyViewClients.setText(resIdMessage);
 
-        service.trierClients("NOM", true);
+        service.trierClients(getString(R.string.choix_client_colonne_nom), true);
         mettreAJourIconesTri();
     }
 
@@ -208,7 +208,7 @@ public class ChoixClientActivite extends BaseActivite {
      */
     private void verifierResultatsVides() {
         if (service.getNombreTotalPages() == 1 && clientsAffiches.isEmpty()) {
-            Toast.makeText(this, "Aucun client ne correspond à votre recherche.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.choix_client_toast_aucun_resultat), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -217,7 +217,7 @@ public class ChoixClientActivite extends BaseActivite {
      * @param v Vue cliquée.
      */
     public void trierParNom(View v) {
-        appliquerTri("NOM");
+        appliquerTri(getString(R.string.choix_client_colonne_nom));
     }
 
     /**
@@ -225,7 +225,7 @@ public class ChoixClientActivite extends BaseActivite {
      * @param v Vue cliquée.
      */
     public void trierParAdresse(View v) {
-        appliquerTri("ADRESSE");
+        appliquerTri(getString(R.string.choix_client_colonne_adresse));
     }
 
     /**
@@ -233,7 +233,7 @@ public class ChoixClientActivite extends BaseActivite {
      * @param v Vue cliquée.
      */
     public void trierParVille(View v) {
-        appliquerTri("VILLE");
+        appliquerTri(getString(R.string.choix_client_colonne_ville));
     }
 
     /**
@@ -264,11 +264,11 @@ public class ChoixClientActivite extends BaseActivite {
 
         int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
 
-        if (colonneTriActuelle.equals("NOM")) {
+        if (colonneTriActuelle.equals(getString(R.string.choix_client_colonne_nom))) {
             headerNom.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-        } else if (colonneTriActuelle.equals("ADRESSE")) {
+        } else if (colonneTriActuelle.equals(getString(R.string.choix_client_colonne_adresse))) {
             headerAdresse.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-        } else if (colonneTriActuelle.equals("VILLE")) {
+        } else if (colonneTriActuelle.equals(getString(R.string.choix_client_colonne_ville))) {
             headerVille.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
         }
     }
@@ -283,7 +283,7 @@ public class ChoixClientActivite extends BaseActivite {
         adapter.notifyDataSetChanged();
 
         int totalPages = service.getNombreTotalPages();
-        txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
+        txtPagination.setText(String.format(getString(R.string.generique_pagination), (pageActuelle + 1), totalPages));
 
         configurerBoutonPagination(btnPrecedent, pageActuelle > 0);
         configurerBoutonPagination(btnSuivant, (pageActuelle + 1) < totalPages);
@@ -335,9 +335,9 @@ public class ChoixClientActivite extends BaseActivite {
      */
     public void validerClientSelectionne(View v) {
         if (clientSelectionne == null) {
-            Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.choix_client_erreur_selection), Toast.LENGTH_SHORT).show();
         } else {
-            new ResumeCommandeService().reinitialiserCommande();
+            ResumeCommandeService.reinitialiserCommande();
             Intent intent = new Intent(this, ChoixArticleActivite.class);
             intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientSelectionne);
             startActivity(intent);

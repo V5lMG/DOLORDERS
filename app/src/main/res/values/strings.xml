@@ -372,4 +372,95 @@
     <string name="sync_err_dolorders_titre">Erreur Module DolOrders</string>
     <string name="sync_err_dolorders_msg">La commande pour <b>%1$s</b> a bien été créée dans Dolibarr.\n\nCependant, elle n\'a pas pu être enregistrée dans le module spécifique <b>DolOrders</b> (Erreur %2$s).\n\nElle ne sera visible que dans l\'onglet natif des commandes.</string>
 
+    <!--====================== ====================== ======================-->
+    <!--====================== NotificationService    ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="notification_compris">Compris</string>
+    <string name="notification_article_deja_present">Article déjà présent</string>
+    <string name="notification_article_deja_present_detail">Cet article est déjà dans le panier. Voulez-vous cumuler les quantités ou remplacer la ligne existante ?</string>
+    <string name="notification_cumuler">Cumuler</string>
+    <string name="notification_remplacer">Remplacer</string>
+    <string name="notification_annuler">Annuler</string>
+    <string name="notification_televersement_dolibarr">Téléversement Dolibarr</string>
+    <string name="notification_televersement_initialisation">Initialisation de l\'envoi…</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== AccueilActivite        ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="acc_client_inexistant_detail">Ce client n\'existe pas ou plus sur le serveur.</string>
+    <string name="acc_erreur_synchro_intro">Quelques clients n\'ont pas pu être synchronisés :\n</string>
+    <string name="acc_erreur_synchro_commandes_intro">Les commandes suivantes ont échoué et seront supprimées de votre appareil :</string>
+    <string name="acc_toast_commandes_erreur_supprimees">Les commandes en erreur ont été supprimées.</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== ChoixArticleActivite   ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="choix_article_colonne_libelle">LIBELLE</string>
+    <string name="choix_article_colonne_prix">PRIX</string>
+    <string name="choix_article_extra_client">client_selectionne</string>
+    <string name="choix_article_extra_commande_source">commande_source</string>
+    <string name="choix_article_extra_article_modifier">article_a_modifier</string>
+    <string name="choix_article_extra_qte_initiale">quantite_initiale</string>
+    <string name="choix_article_extra_remise_initiale">remise_initiale</string>
+    <string name="choix_article_prix_format">%.2f €</string>
+    <string name="choix_article_recherche_libelle_hint">Libellé</string>
+    <string name="choix_article_recherche_id_hint">ID</string>
+    <string name="choix_article_total_format">%.2f €</string>
+    <string name="choix_article_extra_est_modification">est_modification</string>
+    <string name="choix_article_extra_retour_modification">retour_modification</string>
+    <string name="choix_article_extra_edition_commande">edition_commande_existante</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== ChoixClientActivite    ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="choix_client_colonne_nom">NOM</string>
+    <string name="choix_client_colonne_adresse">ADRESSE</string>
+    <string name="choix_client_colonne_ville">VILLE</string>
+    <string name="choix_client_toast_aucun_resultat">Aucun client ne correspond à votre recherche.</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== ClientActivite         ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="client_extra_nouveau">nouveau_client</string>
+    <string name="client_extra_modifier">client_a_modifier</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== CommandeActivite       ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="commande_dialog_supprimer_titre">Confirmation</string>
+    <string name="commande_dialog_supprimer_message">Voulez-vous vraiment supprimer la commande de %s ?</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== ConnexionActivite      ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="connexion_extra_user_data">USER_DATA</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== CreerClientActivite    ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="creer_client_extra_client_modifier">client_a_modifier</string>
+
+    <!--====================== ====================== ======================-->
+    <!--====================== ResumeCommandeActivite ======================-->
+    <!--====================== ====================== ======================-->
+    <string name="resume_commande_extra_article_ajoute">article_ajoute</string>
+    <string name="resume_commande_extra_quantite_ajoutee">quantite_ajoutee</string>
+    <string name="resume_commande_extra_remise_ajoutee">remise_ajoutee</string>
+    <string name="resume_commande_extra_tms_saisie">tms_saisie</string>
+    <string name="resume_commande_extra_commande_existante">commande_existante</string>
+    <string name="resume_commande_extra_mode_visualisation">mode_visualisation</string>
+    <string name="resume_commande_extra_commande_source">commande_source</string>
+    <string name="resume_commande_extra_retour_modification">retour_modification</string>
+    <string name="resume_commande_extra_edition_commande_existante">edition_commande_existante</string>
+    <string name="resume_commande_details_prix_remise">PU: %.2f€ - Remise: %d%% - Total: %.2f€</string>
+    <string name="resume_commande_details_prix">PU: %.2f€ - Total: %.2f€</string>
+    <string name="resume_commande_toast_article_mis_a_jour">Article mis à jour.</string>
+    <string name="resume_commande_toast_article_ajoute">Article ajouté à la commande.</string>
+    <string name="resume_commande_toast_sauvegarde_auto_echec">Erreur technique : Sauvegarde auto échouée</string>
+    <string name="resume_commande_dialog_supprimer_article_titre">Suppression</string>
+    <string name="resume_commande_dialog_supprimer_article_message">Supprimer l\'article \"%s\" ?</string>
+    <string name="resume_commande_toast_quantites_mises_a_jour">Quantités mises à jour.</string>
+    <string name="resume_commande_btn_retour_commandes">Retour aux commandes</string>
+    <string name="resume_commande_btn_modifier_commande">Modifier la commande</string>
+
 </resources>

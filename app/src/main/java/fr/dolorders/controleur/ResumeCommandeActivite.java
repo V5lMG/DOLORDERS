@@ -218,7 +218,7 @@ public class ResumeCommandeActivite extends BaseActivite {
             ImageView btnEdit = vue.findViewById(R.id.btn_modifier_ligne);
             ImageView btnDelete = vue.findViewById(R.id.btn_supprimer_ligne);
 
-            txtTitre.setText(String.format(Locale.FRANCE, "%dx %s", ligne.getQuantite(), art.getLabel()));
+            txtTitre.setText(String.format(Locale.FRANCE, getString(R.string.resume_commande_ligne_titre), ligne.getQuantite(), art.getLabel()));
             txtSousTitre.setText(formaterDetailsPrix(ligne));
 
             int visibiliteBoutons = (isModeVisualisation && !isModeModification) ? View.GONE : View.VISIBLE;
@@ -238,10 +238,10 @@ public class ResumeCommandeActivite extends BaseActivite {
     private String formaterDetailsPrix(LigneCommande ligne) {
         String details;
         if (ligne.getPourcentageRemise() > 0) {
-            details = String.format(Locale.FRANCE, "PU: %.2f€ - Remise: %d%% - Total: %.2f€",
+            details = String.format(Locale.FRANCE, getString(R.string.resume_commande_details_prix_remise),
                     ligne.getPrixUnitaire(), ligne.getPourcentageRemise(), ligne.getPrixTotalLigne());
         } else {
-            details = String.format(Locale.FRANCE, "PU: %.2f€ - Total: %.2f€",
+            details = String.format(Locale.FRANCE, getString(R.string.resume_commande_details_prix),
                     ligne.getPrixUnitaire(), ligne.getPrixTotalLigne());
         }
         return details;
@@ -255,13 +255,13 @@ public class ResumeCommandeActivite extends BaseActivite {
     private void lancerModificationLigne(LigneCommande ligne, Article art) {
         Intent intentEdit = new Intent(this, ChoixArticleActivite.class);
         intentEdit.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
-        intentEdit.putExtra("article_a_modifier", art);
-        intentEdit.putExtra("quantite_initiale", ligne.getQuantite());
-        intentEdit.putExtra("remise_initiale", ligne.getPourcentageRemise());
-        intentEdit.putExtra("est_modification", true);
+        intentEdit.putExtra(getString(R.string.choix_article_extra_article_modifier), art);
+        intentEdit.putExtra(getString(R.string.choix_article_extra_qte_initiale), ligne.getQuantite());
+        intentEdit.putExtra(getString(R.string.choix_article_extra_remise_initiale), ligne.getPourcentageRemise());
+        intentEdit.putExtra(getString(R.string.choix_article_extra_est_modification), true);
         if (isModeModification && commandeExistante != null) {
-            intentEdit.putExtra("edition_commande_existante", true);
-            intentEdit.putExtra("commande_source", commandeExistante);
+            intentEdit.putExtra(getString(R.string.resume_commande_extra_edition_commande_existante), true);
+            intentEdit.putExtra(getString(R.string.resume_commande_extra_commande_source), commandeExistante);
         }
         startActivity(intentEdit);
     }
@@ -281,8 +281,8 @@ public class ResumeCommandeActivite extends BaseActivite {
      * @param intent Intent contenant les données.
      */
     private void traiterAjoutArticle(Intent intent) {
-        if (intent.hasExtra("commande_source")) {
-            commandeExistante = (Commande) intent.getSerializableExtra("commande_source");
+        if (intent.hasExtra(getString(R.string.resume_commande_extra_commande_source))) {
+            commandeExistante = (Commande) intent.getSerializableExtra(getString(R.string.resume_commande_extra_commande_source));
             isModeModification = true;
         }
 
@@ -292,9 +292,9 @@ public class ResumeCommandeActivite extends BaseActivite {
         String tms = intent.getStringExtra(EXTRA_TMS_SAISIE);
         if (tms == null) tms = DateUtilitaire.getMaintenantDate();
 
-        appliquerLogiqueAjout(article, qte, remise, tms, intent.getBooleanExtra("retour_modification", false));
+        appliquerLogiqueAjout(article, qte, remise, tms, intent.getBooleanExtra(getString(R.string.resume_commande_extra_retour_modification), false));
 
-        if (intent.getBooleanExtra("edition_commande_existante", false)) {
+        if (intent.getBooleanExtra(getString(R.string.resume_commande_extra_edition_commande_existante), false)) {
             activerModeModification();
         }
     }
@@ -310,12 +310,12 @@ public class ResumeCommandeActivite extends BaseActivite {
     private void appliquerLogiqueAjout(Article article, int qte, int remise, String tms, boolean estRetourModif) {
         if (estRetourModif) {
             resumeService.ajouterOuRemplacerLigne(article, qte, remise, tms);
-            notifierModification("Article mis à jour.");
+            notifierModification(getString(R.string.resume_commande_toast_article_mis_a_jour));
         } else if (resumeService.estArticleDejaPresent(article)) {
             afficherBoiteDialogueCumul(article, qte, remise, tms);
         } else {
             resumeService.ajouterOuRemplacerLigne(article, qte, remise, tms);
-            notifierModification("Article ajouté à la commande.");
+            notifierModification(getString(R.string.resume_commande_toast_article_ajoute));
         }
     }
 
@@ -327,7 +327,7 @@ public class ResumeCommandeActivite extends BaseActivite {
         rafraichirInterface();
         if (isModeModification) {
             sauvegarderModificationsImmediates();
-            Toast.makeText(this, message + " Vous pouvez revenir sur la liste.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         } else {
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
         }
@@ -354,13 +354,13 @@ public class ResumeCommandeActivite extends BaseActivite {
      */
     private void configurerBoutonsModeVisualisation() {
         btnGauche.setVisibility(View.VISIBLE);
-        btnGauche.setText("Retour aux commandes");
+        btnGauche.setText(getString(R.string.resume_commande_btn_retour_commandes));
         btnGauche.setBackgroundColor(getResources().getColor(R.color.gris_diviseur));
         btnGauche.setTextColor(getResources().getColor(R.color.noir));
         btnGauche.setOnClickListener(v -> finish());
 
         btnDroite.setVisibility(View.VISIBLE);
-        btnDroite.setText("Modifier la commande");
+        btnDroite.setText(getString(R.string.resume_commande_btn_modifier_commande));
         btnDroite.setOnClickListener(v -> activerModeModification());
     }
 
@@ -369,12 +369,12 @@ public class ResumeCommandeActivite extends BaseActivite {
      */
     private void configurerBoutonsModeModification() {
         btnGauche.setVisibility(View.VISIBLE);
-        btnGauche.setText("Retour aux commandes");
+        btnGauche.setText(getString(R.string.resume_commande_btn_retour_commandes));
         btnGauche.setBackgroundColor(getResources().getColor(R.color.gris_texte));
         btnGauche.setOnClickListener(v -> finish());
 
         btnDroite.setVisibility(View.VISIBLE);
-        btnDroite.setText("Ajouter un autre article");
+        btnDroite.setText(getString(R.string.commande_resume_btn_ajouter_autre_article));
         btnDroite.setOnClickListener(this::ajouterAutreArticle);
     }
 
@@ -408,7 +408,7 @@ public class ResumeCommandeActivite extends BaseActivite {
             commandeExistante.setLignes(resumeService.getLignesCommande());
             commandeExistante.setTotalTTC(resumeService.getPrixTotalCommande());
             if (!commandeService.modifierCommandeLocal(commandeExistante)) {
-                Toast.makeText(this, "Erreur technique : Sauvegarde auto échouée", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.resume_commande_toast_sauvegarde_auto_echec), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -420,13 +420,13 @@ public class ResumeCommandeActivite extends BaseActivite {
      */
     private void confirmerSuppressionLigne(int position, Article article) {
         new AlertDialog.Builder(this)
-                .setTitle("Suppression")
-                .setMessage("Supprimer l'article \"" + article.getLabel() + "\" ?")
-                .setPositiveButton("Supprimer", (dialog, which) -> {
+                .setTitle(getString(R.string.resume_commande_dialog_supprimer_article_titre))
+                .setMessage(getString(R.string.resume_commande_dialog_supprimer_article_message, article.getLabel()))
+                .setPositiveButton(getString(R.string.btn_supprimer), (dialog, which) -> {
                     resumeService.supprimerLigne(position);
                     traiterSuppressionLigne();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(getString(R.string.btn_annuler), null)
                 .show();
     }
 
@@ -438,7 +438,7 @@ public class ResumeCommandeActivite extends BaseActivite {
         if (isModeModification) {
             sauvegarderModificationsImmediates();
         }
-        Toast.makeText(this, "Article supprimé.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.resume_commande_toast_ligne_suppr), Toast.LENGTH_SHORT).show();
     }
 
     /**
@@ -453,11 +453,11 @@ public class ResumeCommandeActivite extends BaseActivite {
         notificationService.afficherPopupFusionArticle(
                 () -> { // Action Cumuler
                     resumeService.cumulerQuantite(article, qte, remise, tms);
-                    finaliserActionDialogue("Quantités mises à jour.");
+                    finaliserActionDialogue(getString(R.string.resume_commande_toast_quantites_mises_a_jour));
                 },
                 () -> { // Action Remplacer
                     resumeService.ajouterOuRemplacerLigne(article, qte, remise, tms);
-                    finaliserActionDialogue("Article mis à jour.");
+                    finaliserActionDialogue(getString(R.string.resume_commande_toast_article_mis_a_jour));
                 },
                 null // Action Annuler
         );
@@ -501,7 +501,7 @@ public class ResumeCommandeActivite extends BaseActivite {
      */
     private void mettreAJourTotaux() {
         lblTotalArticles.setText(getString(R.string.commande_resume_nb_articles, resumeService.getNombreArticlesTotal()));
-        String prixFormate = String.format(Locale.FRANCE, "%.2f €", resumeService.getPrixTotalCommande());
+        String prixFormate = String.format(Locale.FRANCE, getString(R.string.generique_devise_euro), resumeService.getPrixTotalCommande());
         lblTotalPrix.setText(getString(R.string.commande_resume_total_commande, prixFormate));
     }
 
@@ -513,8 +513,8 @@ public class ResumeCommandeActivite extends BaseActivite {
         Intent intent = new Intent(this, ChoixArticleActivite.class);
         intent.putExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE, resumeService.getClient());
         if (isModeModification && commandeExistante != null) {
-            intent.putExtra("edition_commande_existante", true);
-            intent.putExtra("commande_source", commandeExistante);
+            intent.putExtra(getString(R.string.resume_commande_extra_edition_commande_existante), true);
+            intent.putExtra(getString(R.string.resume_commande_extra_commande_source), commandeExistante);
         }
         startActivity(intent);
     }
@@ -529,7 +529,7 @@ public class ResumeCommandeActivite extends BaseActivite {
             Toast.makeText(this, R.string.commande_resume_aucun_article_ajoute, Toast.LENGTH_LONG).show();
             valide = false;
         } else if (resumeService.getClient() == null) {
-            Toast.makeText(this, "Erreur : Aucun client sélectionné", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.resume_commande_erreur_aucun_client), Toast.LENGTH_LONG).show();
             valide = false;
         }
 
@@ -549,13 +549,14 @@ public class ResumeCommandeActivite extends BaseActivite {
         );
 
         if (succes) {
-            Toast.makeText(this, "Commande créée !", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.resume_commande_toast_cree), Toast.LENGTH_LONG).show();
+            ResumeCommandeService.reinitialiserCommande();
             Intent intent = new Intent(this, AccueilActivite.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
             finish();
         } else {
-            Toast.makeText(this, "Erreur lors de la sauvegarde JSON", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.resume_commande_erreur_sauvegarde), Toast.LENGTH_LONG).show();
         }
     }
 }

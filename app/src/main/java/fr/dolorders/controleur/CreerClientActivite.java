@@ -85,9 +85,9 @@ public class CreerClientActivite extends BaseActivite {
 
         int titreResId = R.string.menu_clients_ajout;
 
-        if (getIntent().hasExtra("client_a_modifier")) {
+        if (getIntent().hasExtra(getString(R.string.creer_client_extra_client_modifier))) {
             modeModification = true;
-            clientEnCours = (Client) getIntent().getSerializableExtra("client_a_modifier");
+            clientEnCours = (Client) getIntent().getSerializableExtra(getString(R.string.creer_client_extra_client_modifier));
             remplirFormulaire(clientEnCours);
 
             titreResId = R.string.menu_clients_modif;
@@ -169,7 +169,7 @@ public class CreerClientActivite extends BaseActivite {
 
             if (!modeModification) {
                 Intent resultIntent = new Intent();
-                resultIntent.putExtra("nouveau_client", client);
+                resultIntent.putExtra(getString(R.string.client_extra_nouveau), client);
                 setResult(RESULT_OK, resultIntent);
             }
 

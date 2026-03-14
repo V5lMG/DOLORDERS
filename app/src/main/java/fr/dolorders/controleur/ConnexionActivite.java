@@ -280,7 +280,7 @@ public class ConnexionActivite extends AppCompatActivity {
         Intent intent = new Intent(this, AccueilActivite.class);
 
         if (utilisateur != null) {
-            intent.putExtra("USER_DATA", utilisateur);
+            intent.putExtra(getString(R.string.connexion_extra_user_data), utilisateur);
         }
 
         startActivity(intent);

@@ -134,7 +134,7 @@ public class CommandeActivite extends BaseActivite {
 
             txtClient.setText(cmd.getNomClient());
             txtQte.setText(String.valueOf(service.calculerQuantiteTotale(cmd)));
-            txtTotal.setText(String.format(Locale.FRANCE, "%.2f €", cmd.getTotalTTC()));
+            txtTotal.setText(String.format(Locale.FRANCE, getString(R.string.generique_devise_euro), cmd.getTotalTTC()));
             txtDate.setText(DateUtilitaire.formaterDatePourAffichageDateSeule(cmd.getDateCommande()));
 
             btnVisualiser.setOnClickListener(v -> onClickVisualiser(cmd));
@@ -222,10 +222,10 @@ public class CommandeActivite extends BaseActivite {
      */
     private void onClickSupprimer(Commande cmd) {
         new AlertDialog.Builder(this)
-                .setTitle("Confirmation")
-                .setMessage("Voulez-vous vraiment supprimer la commande de " + cmd.getNomClient() + " ?")
-                .setPositiveButton("Supprimer", (dialog, which) -> executerSuppression(cmd))
-                .setNegativeButton("Annuler", null)
+                .setTitle(getString(R.string.commande_dialog_supprimer_titre))
+                .setMessage(getString(R.string.commande_dialog_supprimer_message, cmd.getNomClient()))
+                .setPositiveButton(getString(R.string.btn_supprimer), (dialog, which) -> executerSuppression(cmd))
+                .setNegativeButton(getString(R.string.btn_annuler), null)
                 .show();
     }
 
@@ -237,7 +237,7 @@ public class CommandeActivite extends BaseActivite {
         if (service.supprimerCommande(cmd)) {
             traiterSuccesSuppression(cmd);
         } else {
-            Toast.makeText(this, "Erreur lors de la suppression", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.commande_liste_err_suppr), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -250,6 +250,6 @@ public class CommandeActivite extends BaseActivite {
         adapter.remove(cmd);
         adapter.notifyDataSetChanged();
         actualiserInterface();
-        Toast.makeText(this, "Commande supprimée", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.commande_liste_toast_suppr), Toast.LENGTH_SHORT).show();
     }
 }

@@ -116,8 +116,42 @@ public class NotificationService {
                 .setTitle(titre)
                 .setMessage(message)
                 .setIcon(R.drawable.ic_attention)
-                .setPositiveButton("Compris", (d, i) -> d.dismiss())
+                .setPositiveButton(R.string.notification_compris, (d, i) -> d.dismiss())
                 .show();
+    }
+
+    public void afficherPopupErreurInternet() {
+        fermerDialogueSiOuvert();
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
+
+        View layoutHeader = dialogView.findViewById(R.id.layout_header_dialog);
+        layoutHeader.setVisibility(View.VISIBLE);
+
+        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        Button btnAnnuler = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnAction = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+
+        txtTitre.setText(context.getString(R.string.tel_msg_erreur_internet_titre));
+        txtIntro.setText(context.getString(R.string.tel_msg_erreur_internet));
+
+        // Cacher les éléments inutiles
+        dialogView.findViewById(R.id.txt_question_conflit).setVisibility(View.GONE);
+        dialogView.findViewById(R.id.container_commandes).setVisibility(View.GONE);
+        btnAnnuler.setVisibility(View.GONE);
+
+        btnAction.setText(R.string.btn_commun_retour);
+        btnAction.setOnClickListener(v -> dialog.dismiss());
+
+
+        dialog = new AlertDialog.Builder(context)
+                .setView(dialogView)
+                .setCancelable(true)
+                .create();
+
+        dialog.show();
     }
 
     private void initialiserEtat(Runnable onFermeture) {
@@ -306,28 +340,28 @@ public class NotificationService {
         Button btnCumuler = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
         Button btnAnnuler = dialogView.findViewById(R.id.btn_neutre_conflit);
 
-        txtTitre.setText("Article déjà présent");
-        txtIntro.setText("Cet article est déjà dans le panier. Voulez-vous cumuler les quantités ou remplacer la ligne existante ?");
+        txtTitre.setText(R.string.notification_article_deja_present);
+        txtIntro.setText(R.string.notification_article_deja_present_detail);
 
         // Cacher les éléments inutiles
         dialogView.findViewById(R.id.txt_question_conflit).setVisibility(View.GONE);
         dialogView.findViewById(R.id.container_commandes).setVisibility(View.GONE);
 
         // Configurer les boutons
-        btnCumuler.setText("Cumuler");
+        btnCumuler.setText(R.string.notification_cumuler);
         btnCumuler.setOnClickListener(v -> {
             dialog.dismiss();
             if (actionCumuler != null) actionCumuler.run();
         });
 
-        btnRemplacer.setText("Remplacer");
+        btnRemplacer.setText(R.string.notification_remplacer);
         btnRemplacer.setOnClickListener(v -> {
             dialog.dismiss();
             if (actionRemplacer != null) actionRemplacer.run();
         });
 
         btnAnnuler.setVisibility(View.VISIBLE);
-        btnAnnuler.setText("Annuler");
+        btnAnnuler.setText(R.string.notification_annuler);
         btnAnnuler.setOnClickListener(v -> {
             dialog.dismiss();
             if (actionAnnuler != null) actionAnnuler.run();
@@ -523,8 +557,8 @@ public class NotificationService {
 
         // Construction du dialogue via Builder
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle("Téléversement Dolibarr")
-               .setMessage("Initialisation de l'envoi...")
+        builder.setTitle(R.string.notification_televersement_dolibarr)
+               .setMessage(R.string.notification_televersement_initialisation)
                .setView(progressBar)
                .setCancelable(false);
 

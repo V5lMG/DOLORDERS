@@ -286,7 +286,7 @@ public class ClientActivite extends BaseActivite {
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
                     result -> {
                         if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                            Client nouveauClient = (Client) result.getData().getSerializableExtra("nouveau_client");
+                            Client nouveauClient = (Client) result.getData().getSerializableExtra(getString(R.string.client_extra_nouveau));
                             if (nouveauClient != null) {
                                 proposerCreationCommande(nouveauClient);
                             }
@@ -305,7 +305,7 @@ public class ClientActivite extends BaseActivite {
                 getString(R.string.dialog_nouveau_client_msg, client.getNom()),
                 () -> {
                     Intent intent = new Intent(this, ChoixArticleActivite.class);
-                    intent.putExtra("client_selectionne", client);
+                    intent.putExtra(getString(R.string.choix_article_extra_client), client);
                     startActivity(intent);
                 }
         );
@@ -319,7 +319,7 @@ public class ClientActivite extends BaseActivite {
     public void onClickEditerClient(View vue) {
         Client client = (Client) vue.getTag();
         Intent intent = new Intent(this, CreerClientActivite.class);
-        intent.putExtra("client_a_modifier", client);
+        intent.putExtra(getString(R.string.client_extra_modifier), client);
         startActivity(intent);
     }
 

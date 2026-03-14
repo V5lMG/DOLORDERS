@@ -142,8 +142,8 @@ public class ChoixArticleActivite extends BaseActivite {
         articleSelectionne = null;
 
         Intent intent = getIntent();
-        if (intent != null && intent.hasExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE)) {
-            clientCommande = (Client) intent.getSerializableExtra(ChoixClientActivite.EXTRA_CLIENT_SELECTIONNE);
+        if (intent != null && intent.hasExtra(getString(R.string.choix_article_extra_client))) {
+            clientCommande = (Client) intent.getSerializableExtra(getString(R.string.choix_article_extra_client));
         }
 
         initialiserVues();
@@ -151,8 +151,8 @@ public class ChoixArticleActivite extends BaseActivite {
         configurerEcouteurs();
         gererModeModification(intent);
 
-        if (intent.hasExtra("commande_source")) {
-            commandeEnCoursEdition = (Commande) intent.getSerializableExtra("commande_source");
+        if (intent.hasExtra(getString(R.string.choix_article_extra_commande_source))) {
+            commandeEnCoursEdition = (Commande) intent.getSerializableExtra(getString(R.string.choix_article_extra_commande_source));
         }
     }
 
@@ -216,7 +216,7 @@ public class ChoixArticleActivite extends BaseActivite {
         if (article != null) {
             txtLibelle.setText(article.getLabel());
             double prixDouble = service.getPrixArticle(article);
-            txtPrix.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+            txtPrix.setText(String.format(Locale.FRANCE, getString(R.string.choix_article_prix_format), prixDouble));
 
             boolean estSelectionne = articleSelectionne != null && article.getId().equals(articleSelectionne.getId());
             radio.setChecked(estSelectionne);
@@ -237,7 +237,7 @@ public class ChoixArticleActivite extends BaseActivite {
 
             if (articleSelectionne != null) {
                 double prixDouble = service.getPrixArticle(articleSelectionne);
-                inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+                inputPrixUnitaire.setText(String.format(Locale.FRANCE, getString(R.string.choix_article_prix_format), prixDouble));
                 calculerTotal();
             }
         });
@@ -303,7 +303,7 @@ public class ChoixArticleActivite extends BaseActivite {
         if (!val.isEmpty()) {
             try {
                 if (Integer.parseInt(val) > 100) {
-                    inputRemise.setError("Max 100%");
+                    inputRemise.setError(getString(R.string.choix_article_erreur_remise_max));
                 }
             } catch (Exception e) {}
         }
@@ -314,13 +314,13 @@ public class ChoixArticleActivite extends BaseActivite {
      * @param intent Intent de l'activité.
      */
     private void gererModeModification(Intent intent) {
-        if (intent.hasExtra("article_a_modifier")) {
+        if (intent.hasExtra(getString(R.string.choix_article_extra_article_modifier))) {
             isModeModificationLigne = true;
-            Article articleAModifier = (Article) intent.getSerializableExtra("article_a_modifier");
-            configurerVueModification(articleAModifier, intent.getIntExtra("quantite_initiale", 1),
-                    intent.getIntExtra("remise_initiale", 0));
+            Article articleAModifier = (Article) intent.getSerializableExtra(getString(R.string.choix_article_extra_article_modifier));
+            configurerVueModification(articleAModifier, intent.getIntExtra(getString(R.string.choix_article_extra_qte_initiale), 1),
+                    intent.getIntExtra(getString(R.string.choix_article_extra_remise_initiale), 0));
         } else {
-            service.trierArticles("LIBELLE", true);
+            service.trierArticles(getString(R.string.choix_article_colonne_libelle), true);
             mettreAJourIconesTri();
             miseAJourPagination();
         }
@@ -338,7 +338,7 @@ public class ChoixArticleActivite extends BaseActivite {
         inputQuantite.setText(String.valueOf(qte));
         inputRemise.setText(String.valueOf(remise));
         double prixDouble = service.getPrixArticle(article);
-        inputPrixUnitaire.setText(String.format(Locale.FRANCE, "%.2f €", prixDouble));
+        inputPrixUnitaire.setText(String.format(Locale.FRANCE, getString(R.string.choix_article_prix_format), prixDouble));
         calculerTotal();
 
         articlesAffiches.clear();
@@ -379,7 +379,7 @@ public class ChoixArticleActivite extends BaseActivite {
      */
     public void trierParLibelle(View v) {
         if (!isModeModificationLigne) {
-            appliquerTri("LIBELLE");
+            appliquerTri(getString(R.string.choix_article_colonne_libelle));
         }
     }
 
@@ -389,7 +389,7 @@ public class ChoixArticleActivite extends BaseActivite {
      */
     public void trierParPrix(View v) {
         if (!isModeModificationLigne) {
-            appliquerTri("PRIX");
+            appliquerTri(getString(R.string.choix_article_colonne_prix));
         }
     }
 
@@ -417,9 +417,9 @@ public class ChoixArticleActivite extends BaseActivite {
         headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         headerPrix.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
         int icone = triAscendant ? R.drawable.ic_fleche_haut : R.drawable.ic_fleche_bas;
-        if ("LIBELLE".equals(colonneTriActuelle)) {
+        if (getString(R.string.choix_article_colonne_libelle).equals(colonneTriActuelle)) {
             headerLibelle.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
-        } else if ("PRIX".equals(colonneTriActuelle)) {
+        } else if (getString(R.string.choix_article_colonne_prix).equals(colonneTriActuelle)) {
             headerPrix.setCompoundDrawablesWithIntrinsicBounds(0, 0, icone, 0);
         }
     }
@@ -471,7 +471,7 @@ public class ChoixArticleActivite extends BaseActivite {
         adapter.notifyDataSetChanged();
 
         int totalPages = service.getNombreTotalPages();
-        txtPagination.setText(String.format("Page %d / %d", (pageActuelle + 1), totalPages));
+        txtPagination.setText(String.format(getString(R.string.choix_article_pagination), (pageActuelle + 1), totalPages));
 
         configurerBoutonPagination(btnPrecedent, pageActuelle > 0);
         configurerBoutonPagination(btnSuivant, (pageActuelle + 1) < totalPages);
@@ -517,7 +517,7 @@ public class ChoixArticleActivite extends BaseActivite {
         if (articleSelectionne != null) {
             try {
                 double total = service.calculerTotal(articleSelectionne, inputQuantite.getText().toString(), inputRemise.getText().toString());
-                totalTxt = String.format(Locale.FRANCE, "%.2f €", total);
+                totalTxt = String.format(Locale.FRANCE, getString(R.string.choix_article_total_format), total);
             } catch (Exception e) {}
         }
         inputPrixTotal.setText(totalTxt);
@@ -540,7 +540,7 @@ public class ChoixArticleActivite extends BaseActivite {
     private boolean validerSaisie() {
         boolean valide = true;
         if (articleSelectionne == null) {
-            Toast.makeText(this, "Veuillez sélectionner un article", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.choix_article_erreur_select_article), Toast.LENGTH_SHORT).show();
             valide = false;
         } else {
             String qteStr = inputQuantite.getText().toString();
@@ -581,12 +581,12 @@ public class ChoixArticleActivite extends BaseActivite {
         intent.putExtra(ResumeCommandeActivite.EXTRA_REMISE_AJOUTEE, remise);
         intent.putExtra(ResumeCommandeActivite.EXTRA_TMS_SAISIE, DateUtilitaire.getMaintenantDate());
 
-        if (getIntent().hasExtra("est_modification")) {
-            intent.putExtra("retour_modification", true);
+        if (getIntent().hasExtra(getString(R.string.choix_article_extra_est_modification))) {
+            intent.putExtra(getString(R.string.choix_article_extra_retour_modification), true);
         }
         if (commandeEnCoursEdition != null) {
-            intent.putExtra("commande_source", commandeEnCoursEdition);
-            intent.putExtra("edition_commande_existante", true);
+            intent.putExtra(getString(R.string.choix_article_extra_commande_source), commandeEnCoursEdition);
+            intent.putExtra(getString(R.string.choix_article_extra_edition_commande), true);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         }
     }
