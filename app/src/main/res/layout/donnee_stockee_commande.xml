@@ -48,6 +48,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/com_detail_label_marge_haut"
             android:src="@drawable/ic_croix_ajout"
+            android:contentDescription="@string/desc_btn_creer_commande"
             android:scaleType="centerInside"
             android:background="@drawable/bg_ajout"
             android:onClick="onClickCreerCommande"

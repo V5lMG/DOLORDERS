@@ -20,6 +20,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +35,6 @@ import fr.dolorders.modele.service.NotificationService;
 
 /**
  * Activite de gestion et d'affichage de la liste des clients locaux.
- * Respecte les standards de developpement Android du cours.
  *
  * @author Valentin Munier-Génie
  */
@@ -75,10 +76,10 @@ public class ClientActivite extends BaseActivite {
     /** Service metier pour la gestion des clients. */
     private ClientService clientService;
 
-    /** Service métier pour la gestion des commandes. */
+    /** Service metier pour la gestion des commandes. */
     private CommandeService commandeService;
 
-    /** Service de notification pour les popups stylisées. */
+    /** Service de notification pour les popups stylisees. */
     private NotificationService notificationService;
 
     /** Champ de recherche pour conserver la saisie. */
@@ -86,7 +87,8 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Retourne l'identifiant de la ressource layout de l'activite.
-     * @return ID du layout XML.
+     *
+     * @return ID du layout XML
      */
     @Override
     protected int getLayoutContenu() {
@@ -95,7 +97,8 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Initialise l'activite, les services et la configuration de base.
-     * @param savedInstanceState Etat sauvegarde de l'instance.
+     *
+     * @param savedInstanceState Etat sauvegarde de l'instance
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -118,29 +121,34 @@ public class ClientActivite extends BaseActivite {
     private void configurerFiltrage() {
         editRecherche.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence sequence, int start, int count, int after) {
-                // Pas d'action ici
+            public void beforeTextChanged(
+                    CharSequence seq, int start, int count, int after) {
+                // Pas d'action necessaire
             }
 
             @Override
-            public void onTextChanged(CharSequence sequence, int start, int before, int count) {
-                adapter.getFilter().filter(sequence);
+            public void onTextChanged(
+                    CharSequence seq, int start, int before, int count) {
+                adapter.getFilter().filter(seq);
             }
 
             @Override
-            public void afterTextChanged(Editable sequence) {
-                // Pas d'action ici
+            public void afterTextChanged(Editable seq) {
+                // Pas d'action necessaire
             }
         });
 
-        // Gestion explicite de la validation pour fermer le clavier et enlever le focus
         editRecherche.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+            boolean isHandled = false;
+            boolean isDone = (actionId == EditorInfo.IME_ACTION_DONE);
+            boolean isUnspec = (actionId == EditorInfo.IME_ACTION_UNSPECIFIED);
+
+            if (isDone || isUnspec) {
                 masquerClavier();
                 v.clearFocus();
-                return true;
+                isHandled = true;
             }
-            return false;
+            return isHandled;
         });
     }
 
@@ -165,17 +173,19 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Initialise l'adaptateur pour la liste.
-     * Utilise une structure de controle explicite pour le recyclage des vues.
      */
     private void configurerAdapter() {
-        this.adapter = new ArrayAdapter<Client>(this, R.layout.item_client_ligne, listeClients) {
+        this.adapter = new ArrayAdapter<>(
+                this,
+                R.layout.item_client_ligne,
+                listeClients
+        ) {
+            @NonNull
             @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
                 View row = initialiserVueLigne(convertView, parent);
-
                 final Client client = getItem(position);
                 remplirLigneClient(row, client);
-
                 return row;
             }
         };
@@ -184,6 +194,7 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Gere le recyclage de la vue ou l'inflation du layout XML.
+     *
      * @param convertView Vue potentiellement recyclable
      * @param parent Parent pour l'inflation
      * @return La vue de la ligne prete a etre remplie
@@ -192,7 +203,11 @@ public class ClientActivite extends BaseActivite {
         View row = convertView;
 
         if (row == null) {
-            row = getLayoutInflater().inflate(R.layout.item_client_ligne, parent, false);
+            row = getLayoutInflater().inflate(
+                    R.layout.item_client_ligne,
+                    parent,
+                    false
+            );
         }
 
         return row;
@@ -200,12 +215,12 @@ public class ClientActivite extends BaseActivite {
 
     /**
      * Met a jour le contenu graphique d'une ligne.
+     *
      * @param vue Vue de la ligne
      * @param client Instance du client
      */
     private void remplirLigneClient(View vue, Client client) {
         if (client != null) {
-
             txtCrea   = vue.findViewById(R.id.txt_date_creation);
             txtNom    = vue.findViewById(R.id.txt_nom_client);
             txtVille  = vue.findViewById(R.id.txt_ville_client);
@@ -227,7 +242,7 @@ public class ClientActivite extends BaseActivite {
     /**
      * Applique la date ou les tirets si vide.
      *
-     * @param txt  Le TextView cible
+     * @param txt Le TextView cible
      * @param date La chaine de caracteres de la date
      */
     private void configurerDateModif(TextView txt, String date) {
@@ -242,13 +257,14 @@ public class ClientActivite extends BaseActivite {
      * Synchronise la liste avec le stockage interne.
      */
     private void rafraichirDonnees() {
-        List<Client> nouveauxClients = clientService.recupererTousLesClientsLocaux();
+        List<Client> nouveauxClients = clientService
+                .recupererTousLesClientsLocaux();
+
         if (nouveauxClients != null) {
             this.listeClients = nouveauxClients;
             this.adapter.clear();
             this.adapter.addAll(listeClients);
 
-            // Réactiver le filtre
             String recherche = editRecherche.getText().toString();
             if (!recherche.isEmpty()) {
                 this.adapter.getFilter().filter(recherche);
@@ -275,7 +291,9 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Déclenché par android:onClick sur le bouton d'ajout (Icône Plus).
+     * Declenche par le bouton d'ajout (Icone Plus).
+     *
+     * @param vue La vue ayant declenche l'action
      */
     public void onClickAjouterClient(View vue) {
         Intent intent = new Intent(this, CreerClientActivite.class);
@@ -283,38 +301,57 @@ public class ClientActivite extends BaseActivite {
     }
 
     private final ActivityResultLauncher<Intent> lanceurCreationClient =
-            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
                     result -> {
-                        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                            Client nouveauClient = (Client) result.getData().getSerializableExtra(getString(R.string.client_extra_nouveau));
-                            if (nouveauClient != null) {
-                                proposerCreationCommande(nouveauClient);
+                        boolean estOk = result.getResultCode()
+                                == android.app.Activity.RESULT_OK;
+
+                        if (estOk && result.getData() != null) {
+                            String extra = getString(
+                                    R.string.client_extra_nouveau
+                            );
+                            Client nvClient = (Client) result.getData()
+                                    .getSerializableExtra(extra);
+
+                            if (nvClient != null) {
+                                proposerCreationCommande(nvClient);
                             }
                         }
-                    });
+                    }
+            );
 
     /**
-     * Affiche une popup pour proposer de créer une commande suite à l'ajout.
-     * @param client Le client fraîchement créé.
+     * Affiche une popup pour proposer de creer une commande suite a l'ajout.
+     *
+     * @param client Le client fraichement cree
      */
     private void proposerCreationCommande(Client client) {
         rafraichirDonnees();
 
+        String msg = getString(
+                R.string.dialog_nouveau_client_msg,
+                client.getNom()
+        );
+
         notificationService.afficherPopUpClientCree(
                 getString(R.string.dialog_nouveau_client_titre),
-                getString(R.string.dialog_nouveau_client_msg, client.getNom()),
+                msg,
                 () -> {
                     Intent intent = new Intent(this, ChoixArticleActivite.class);
-                    intent.putExtra(getString(R.string.choix_article_extra_client), client);
+                    String extraClient = getString(
+                            R.string.choix_article_extra_client
+                    );
+                    intent.putExtra(extraClient, client);
                     startActivity(intent);
                 }
         );
     }
 
-
-
     /**
-     * Declenche par android:onClick sur le bouton edit d'une ligne.
+     * Declenche par le bouton edit d'une ligne.
+     *
+     * @param vue La vue ayant declenche l'action
      */
     public void onClickEditerClient(View vue) {
         Client client = (Client) vue.getTag();
@@ -324,35 +361,50 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Declenche par android:onClick sur le bouton delete d'une ligne.
-     * Recupere le client via le tag de la vue et verifie les commandes liees.
+     * Declenche par le bouton delete d'une ligne.
      *
-     * @param vue Vue declenchante (ImageButton)
+     * @param vue La vue ayant declenche l'action
      */
     public void onClickSupprimerClient(View vue) {
         final Client client = (Client) vue.getTag();
-        List<Commande> commandesLiees = commandeService.recupererCommandesParClient(client.getId());
+        List<Commande> commandes = commandeService
+                .recupererCommandesParClient(client.getId());
 
-        if (!commandesLiees.isEmpty()) {
-            afficherPopupConflitCommande(client, commandesLiees);
+        if (!commandes.isEmpty()) {
+            afficherPopupConflitCommande(client, commandes);
         } else {
+            String msg = getString(
+                    R.string.dialog_supprimer_client_msg,
+                    client.getNom()
+            );
+
             notificationService.afficherPopUpGeneral(
                     getString(R.string.dialog_confirmation_titre),
-                    getString(R.string.dialog_supprimer_client_msg, client.getNom()),
-                    false,
+                    msg,
                     () -> executerSuppression(client)
             );
         }
     }
 
     /**
-     * Affiche un message d'avertissement stylisé si le client possède des commandes locales.
-     * Mutualise la logique via NotificationService.
+     * Affiche un message d'avertissement si le client possede des commandes.
+     *
+     * @param client Le client concerne
+     * @param commandes La liste des commandes liees
      */
-    private void afficherPopupConflitCommande(Client client, List<Commande> commandes) {
+    private void afficherPopupConflitCommande(
+            Client client,
+            List<Commande> commandes) {
+
+        String intro = getString(
+                R.string.dialog_conflit_intro,
+                client.getNom(),
+                commandes.size()
+        );
+
         notificationService.afficherPopUpListeCommandes(
                 getString(R.string.dialog_conflit_titre),
-                getString(R.string.dialog_conflit_intro, client.getNom(), commandes.size()),
+                intro,
                 getString(R.string.dialog_conflit_question),
                 getString(R.string.btn_tout_supprimer),
                 commandes,
@@ -367,7 +419,7 @@ public class ClientActivite extends BaseActivite {
     }
 
     /**
-     * Realise la suppression effective dans le stockage et met a jour l'interface.
+     * Realise la suppression dans le stockage et met a jour l'interface.
      *
      * @param client Instance du client a supprimer
      */
@@ -378,7 +430,8 @@ public class ClientActivite extends BaseActivite {
 
             actualiserInterface();
 
-            Toast.makeText(this, getString(R.string.toast_client_supprime), Toast.LENGTH_SHORT).show();
+            String msg = getString(R.string.toast_client_supprime);
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
         }
     }
 }

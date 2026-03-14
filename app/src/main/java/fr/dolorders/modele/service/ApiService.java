@@ -12,45 +12,40 @@ import com.android.volley.VolleyError;
 
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 import fr.dolorders.R;
 
 /**
- * Fournit des utilitaires communs
- * aux services appelant l'API.
- * Centralise la préparation des
- * en-têtes et des messages d'erreur.
+ * Fournit des utilitaires communs aux services appelant l'API.
+ * Centralise la preparation des en-tetes et des messages d'erreur.
  *
  * @author Valentin Munier-Génie
  * @author Erwan Thierry
  */
 public class ApiService {
 
-    /**
-     * Contexte applicatif.
-     */
+    /** Contexte applicatif. */
     protected final Context appContext;
 
     /**
      * Initialise le service API.
      *
-     * @param context contexte Android
+     * @param context Contexte Android
      */
     public ApiService(Context context) {
         this.appContext = context;
     }
 
     /**
-     * Nettoie l'URL de base.
-     * Supprime le "/" final si présent.
+     * Nettoie l'URL de base en supprimant le "/" final si present.
      *
      * @param baseUrl URL brute
-     * @return URL nettoyée ou chaîne vide
+     * @return URL nettoyee ou chaine vide
      */
     protected String nettoyerBaseUrl(String baseUrl) {
-
         String urlNettoyee = "";
 
         if (baseUrl != null) {
@@ -65,121 +60,136 @@ public class ApiService {
     }
 
     /**
-     * Construit les en-têtes Dolibarr.
-     * Ajoute DOLAPIKEY et le type JSON.
+     * Construit les en-tetes Dolibarr (DOLAPIKEY et type JSON).
      *
-     * @param token token d'API
-     * @return map d'en-têtes HTTP
+     * @param token Token d'API
+     * @return Map d'en-tetes HTTP
      */
     public Map<String, String> buildDolibarrHeaders(String token) {
-
         Map<String, String> headers = new HashMap<>();
-
         headers.put("Accept", "application/json");
         headers.put("DOLAPIKEY", token);
-
         return headers;
     }
 
     /**
-     * Retourne un message lisible
-     * à partir d'une erreur Volley.
+     * Retourne un message lisible a partir d'une erreur Volley.
      *
-     * Centralise la logique de
-     * traitement des erreurs HTTP
-     * et réseau.
-     *
-     * @param prefix message par défaut
-     * @param error erreur Volley
-     * @return message utilisateur
+     * @param prefix Message par defaut
+     * @param error Erreur Volley
+     * @return Message utilisateur traduit et formaté
      */
     public String messageLisibleVolley(String prefix, VolleyError error) {
+        String resultat = prefix;
 
-        if (error == null) {
-            return prefix;
+        if (error != null) {
+            if (error.networkResponse == null) {
+                resultat = messageErreurReseau();
+            } else {
+                int code = error.networkResponse.statusCode;
+
+                if (code == 401) {
+                    resultat = "401 Unauthorized : Votre clé API est "
+                            + "introuvable ou incorrecte. Assurez-vous d'avoir "
+                            + "bien passé la clé dans l'en-tête (header) "
+                            + "HTTP DOLAPIKEY.";
+                } else if (code == 403) {
+                    resultat = "403 Forbidden : Votre clé API est correcte, "
+                            + "mais l'utilisateur lié à cette clé n'a pas les "
+                            + "droits suffisants dans Dolibarr pour créer un "
+                            + "tiers. Vous devez vérifier les permissions du "
+                            + "module \"Tiers\" pour cet utilisateur précis.";
+                } else if (code == 500) {
+                    resultat = "Code 500 Internal Server Error.";
+                } else {
+                    String msgExtrait = extraireMessageJson(error);
+                    if (msgExtrait != null && !msgExtrait.isEmpty()) {
+                        resultat = msgExtrait;
+                    } else {
+                        resultat = messageSelonCodeHttp(prefix, code);
+                    }
+                }
+            }
         }
 
-        if (error.networkResponse == null) {
-            return messageErreurReseau();
-        }
+        return resultat;
+    }
 
-        int statusCode = error.networkResponse.statusCode;
+    /**
+     * Tente d'extraire le message d'erreur envoye par le serveur Dolibarr.
+     *
+     * @param error Erreur Volley contenant la reponse reseau
+     * @return Le message extrait ou null si le decodage echoue
+     */
+    private String extraireMessageJson(VolleyError error) {
+        String messageExtrait = null;
 
-        // Gestion spécifique des erreurs demandées (Authentification, Permissions, Serveur)
-        if (statusCode == 401) {
-            return "401 Unauthorized : Votre clé API est introuvable ou incorrecte. Assurez-vous d'avoir bien passé la clé dans l'en-tête (header) HTTP DOLAPIKEY.";
-        }
-        if (statusCode == 403) {
-            return "403 Forbidden : Votre clé API est correcte, mais l'utilisateur lié à cette clé n'a pas les droits suffisants dans Dolibarr pour créer un tiers. Vous devez vérifier les permissions du module \"Tiers\" pour cet utilisateur précis.";
-        }
-        if (statusCode == 500) {
-            return "Code 500 Internal Server Error.";
-        }
-
-        // Tentative d'extraction du message d'erreur envoyé par le serveur (JSON Dolibarr)
         try {
-            String responseBody = new String(error.networkResponse.data, "UTF-8");
-            JSONObject json = new JSONObject(responseBody);
-            
-            // Dolibarr v19+ structure : {"error": {"code": 404, "message": "..."}}
+            String body = new String(error.networkResponse.data, StandardCharsets.UTF_8);
+            JSONObject json = new JSONObject(body);
+
             if (json.has("error")) {
                 JSONObject errorObj = json.getJSONObject("error");
                 String msg = errorObj.optString("message", "");
                 int internalCode = errorObj.optInt("code", 0);
-                
+
                 if (!msg.isEmpty()) {
-                    return msg + (internalCode != 0 ? " (Code " + internalCode + ")" : "");
+                    messageExtrait = msg + (internalCode != 0
+                            ? " (Code " + internalCode + ")" : "");
                 }
             } else if (json.has("message")) {
-                return json.getString("message");
+                messageExtrait = json.getString("message");
             }
         } catch (Exception e) {
-            Log.e("API_SERVICE", "Erreur lors du décodage du message serveur");
+            Log.e("API_SERVICE", "Erreur decodage message serveur");
         }
 
-        return messageSelonCodeHttp(prefix, statusCode);
+        return messageExtrait;
     }
 
     /**
-     * Génère un message utilisateur
-     * selon un code HTTP.
+     * Genere un message utilisateur generique selon un code HTTP.
      *
-     * @param prefix message par défaut
-     * @param code code HTTP
-     * @return message adapté
+     * @param prefix Message par defaut
+     * @param code Code HTTP de la reponse
+     * @return Message adapte a l'erreur
      */
-    private String messageSelonCodeHttp(
-            String prefix, int code) {
+    private String messageSelonCodeHttp(String prefix, int code) {
+        String resultat;
 
         if (code == 404) {
-            return "La ressource demandée n'existe plus sur le serveur (404).";
+            resultat = "La ressource demandée n'existe plus sur le "
+                    + "serveur (404).";
+        } else if (code >= 500) {
+            resultat = "Erreur technique du serveur Dolibarr (Code "
+                    + code + ").";
+        } else {
+            resultat = prefix + " (Erreur HTTP " + code + ")";
         }
 
-        if (code >= 500) {
-            return "Erreur technique du serveur Dolibarr (Code " + code + ").";
-        }
-
-        return prefix + " (Erreur HTTP " + code + ")";
+        return resultat;
     }
 
     /**
-     * Fournit le message associé
-     * à une erreur réseau.
+     * Fournit le message associe a une erreur reseau (hors requete HTTP).
      *
-     * @return message réseau
+     * @return Message resolu via les ressources ou par defaut
      */
     private String messageErreurReseau() {
+        String resultat = "Impossible de joindre le serveur. "
+                + "Vérifiez votre connexion.";
+
         if (appContext != null) {
-            return appContext.getString(R.string.tel_msg_erreur_connexion);
+            resultat = appContext.getString(R.string.tel_msg_erreur_connexion);
         }
-        return "Impossible de joindre le serveur. Vérifiez votre connexion.";
+
+        return resultat;
     }
 
     /**
-     * Affiche un message via Toast
-     * à partir d'une ressource.
+     * Affiche un message via Toast a partir d'une ressource string.
      *
-     * @param messageRes id de chaîne
+     * @param messageRes Identifiant de la chaine de caracteres
      */
     public void afficherToast(int messageRes) {
         if (appContext != null && messageRes != 0) {

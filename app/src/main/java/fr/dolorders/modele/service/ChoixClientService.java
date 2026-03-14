@@ -21,37 +21,40 @@ import fr.dolorders.modele.objet.FiltreRechercheClient;
 import fr.dolorders.utilitaire.JsonUtilitaire;
 
 /**
- * Service gérant la récupération, le filtrage et le tri des clients.
- * Permet de manipuler les données clients stockées localement en JSON.
+ * Service gerant la recuperation, le filtrage et le tri des clients.
+ * Manipule les donnees clients stockees localement en JSON.
  *
- * @author Xavier Taborda Rodrigo
+ * @author Rodrigo Xavier Taborda
  */
 public class ChoixClientService {
 
-    /** Nom du fichier JSON contenant les clients créés localement */
-    private static final String NOM_FICHIER_CLIENTS_LOCAL = "clients_local.json";
+    /** Nom du fichier JSON contenant les clients crees localement. */
+    private static final String NOM_FICHIER_CLIENTS_LOCAL =
+            "clients_local.json";
 
-    /** Nom du fichier JSON contenant les clients importés de Dolibarr */
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
+    /** Nom du fichier JSON contenant les clients importes de Dolibarr. */
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE =
+            "clients_importe.json";
 
-    /** Nombre maximum de clients affichés par page dans la liste */
+    /** Nombre maximum de clients affiches par page dans la liste. */
     private final int CLIENTS_PAR_PAGE = 7;
 
-    /** Liste des clients correspondant aux critères de recherche actuels */
-    private List<Client> clientsFiltres;
+    /** Liste des clients correspondant aux criteres de recherche actuels. */
+    private final List<Client> clientsFiltres;
 
-    /** Objet utilisé pour transformer le JSON en objets Java */
+    /** Objet utilise pour transformer le JSON en objets Java. */
     private final Gson gson;
 
-    /** Service permettant de lire et écrire dans les fichiers du téléphone */
+    /** Service permettant de lire et ecrire dans les fichiers du telephone. */
     private final PreferenceService preferenceService;
 
-    /** Indicateur vrai si aucun client n'existe dans les fichiers sources */
+    /** Indicateur vrai si aucun client n'existe dans les fichiers sources. */
     private boolean baseClientsVide = true;
 
     /**
      * Constructeur initialisant les services et la liste de travail.
-     * @param context Contexte Android pour l'accès au stockage.
+     *
+     * @param context Contexte Android pour l'acces au stockage
      */
     public ChoixClientService(Context context) {
         this.gson = new Gson();
@@ -60,8 +63,9 @@ public class ChoixClientService {
     }
 
     /**
-     * Charge les clients depuis les fichiers JSON et applique les filtres de recherche.
-     * @param filtres Objet contenant les critères de saisie de l'utilisateur.
+     * Charge les clients depuis les fichiers et applique les filtres.
+     *
+     * @param filtres Criteres de recherche saisis par l'utilisateur
      */
     public void chargerEtFiltrerClients(FiltreRechercheClient filtres) {
         clientsFiltres.clear();
@@ -72,9 +76,10 @@ public class ChoixClientService {
     }
 
     /**
-     * Extrait une portion de la liste filtrée pour gérer l'affichage par page.
-     * @param page Numéro de la page demandée.
-     * @return Sous-liste de clients pour la page spécifiée.
+     * Extrait une portion de la liste filtree pour gerer l'affichage.
+     *
+     * @param page Numero de la page demandee
+     * @return Sous-liste de clients pour la page specifiee
      */
     public List<Client> getClientsPourPage(int page) {
         List<Client> pageClients = new ArrayList<>();
@@ -90,30 +95,41 @@ public class ChoixClientService {
     }
 
     /**
-     * Calcule le nombre de pages totales nécessaires pour la pagination.
-     * @return Nombre de pages (minimum 1).
+     * Calcule le nombre de pages totales necessaires pour la pagination.
+     *
+     * @return Nombre de pages (minimum 1)
      */
     public int getNombreTotalPages() {
         int pages = 1;
-        if (!clientsFiltres.isEmpty()){
-            pages = (int) Math.ceil((double) clientsFiltres.size() / CLIENTS_PAR_PAGE);
+        if (!clientsFiltres.isEmpty()) {
+            double total = clientsFiltres.size();
+            pages = (int) Math.ceil(total / CLIENTS_PAR_PAGE);
         }
         return pages;
     }
 
     /**
-     * Lit un fichier JSON et ajoute les clients valides à la liste de résultats.
-     * @param nomFichier Nom du fichier JSON à traiter.
-     * @param listeResultat Liste cible pour les clients trouvés.
-     * @param filtres Critères de recherche à appliquer.
+     * Lit un fichier JSON et ajoute les clients valides a la liste.
+     *
+     * @param nomFichier Nom du fichier JSON a traiter
+     * @param listeResultat Liste cible pour les clients trouves
+     * @param filtres Criteres de recherche a appliquer
      */
-    private void traiterFichier(String nomFichier, List<Client> listeResultat, FiltreRechercheClient filtres) {
+    private void traiterFichier(
+            String nomFichier,
+            List<Client> listeResultat,
+            FiltreRechercheClient filtres) {
+
         try {
             String jsonContenu = preferenceService.lireFichier(nomFichier);
-            if (jsonContenu != null && !jsonContenu.isEmpty() && !jsonContenu.equals("[]")) {
+            boolean estValide = jsonContenu != null
+                    && !jsonContenu.isEmpty()
+                    && !jsonContenu.equals("[]");
+
+            if (estValide) {
                 baseClientsVide = false;
-                JSONArray jsonArray = JsonUtilitaire.ObjetToJsonArray(jsonContenu);
-                parcourirEtFiltrerJson(jsonArray, listeResultat, filtres);
+                JSONArray array = JsonUtilitaire.ObjetToJsonArray(jsonContenu);
+                parcourirEtFiltrerJson(array, listeResultat, filtres);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -121,13 +137,18 @@ public class ChoixClientService {
     }
 
     /**
-     * Transforme chaque élément d'un tableau JSON en objet Client et le filtre.
-     * @param array Tableau JSON source.
-     * @param liste Liste cible.
-     * @param filtres Critères de recherche.
-     * @throws Exception En cas d'erreur de parsing JSON.
+     * Transforme le JSON en objets Client et applique le filtre.
+     *
+     * @param array Tableau JSON source
+     * @param liste Liste cible
+     * @param filtres Criteres de recherche
+     * @throws Exception En cas d'erreur de parsing JSON
      */
-    private void parcourirEtFiltrerJson(JSONArray array, List<Client> liste, FiltreRechercheClient filtres) throws Exception {
+    private void parcourirEtFiltrerJson(
+            JSONArray array,
+            List<Client> liste,
+            FiltreRechercheClient filtres) throws Exception {
+
         for (int i = 0; i < array.length(); i++) {
             JSONObject obj = array.getJSONObject(i);
             Client client = gson.fromJson(obj.toString(), Client.class);
@@ -138,58 +159,105 @@ public class ChoixClientService {
     }
 
     /**
-     * Indique si la base de données locale est totalement vide.
-     * @return True si aucun client n'a été chargé depuis les fichiers.
+     * Indique si la base de donnees locale est totalement vide.
+     *
+     * @return True si aucun client n'a ete charge depuis les fichiers
      */
     public boolean estBaseClientsVide() {
         return baseClientsVide;
     }
 
     /**
-     * Trie la liste des clients filtrés selon un critère et un sens donnés.
-     * @param critere Nom de la colonne (NOM, ADRESSE, VILLE).
-     * @param ascendant True pour un tri A-Z, False pour Z-A.
+     * Trie la liste des clients filtres selon un critere et un sens.
+     *
+     * @param critere Nom de la colonne (NOM, ADRESSE, VILLE)
+     * @param ascendant True pour un tri A-Z, False pour Z-A
      */
     public void trierClients(String critere, boolean ascendant) {
         Comparator<Client> comp = null;
 
-        if (critere.equals("NOM")) {
+        if ("NOM".equals(critere)) {
             comp = (c1, c2) -> c1.getNom().compareToIgnoreCase(c2.getNom());
-        } else if (critere.equals("ADRESSE")) {
-            comp = (c1, c2) -> c1.getAdresse().compareToIgnoreCase(c2.getAdresse());
-        } else if (critere.equals("VILLE")) {
-            comp = (c1, c2) -> c1.getVille().compareToIgnoreCase(c2.getVille());
+        } else if ("ADRESSE".equals(critere)) {
+            comp = (c1, c2) -> c1.getAdresse()
+                    .compareToIgnoreCase(c2.getAdresse());
+        } else if ("VILLE".equals(critere)) {
+            comp = (c1, c2) -> c1.getVille()
+                    .compareToIgnoreCase(c2.getVille());
         }
 
         if (comp != null) {
             if (!ascendant) {
                 comp = Collections.reverseOrder(comp);
             }
-            Collections.sort(clientsFiltres, comp);
+            clientsFiltres.sort(comp);
         }
     }
 
     /**
-     * Vérifie si un client remplit tous les critères de recherche saisis.
-     * @param client Le client à tester.
-     * @param f L'objet contenant les filtres.
-     * @return True si le client correspond à la recherche.
+     * Verifie si un client remplit tous les criteres de recherche saisis.
+     *
+     * @param client Le client a tester
+     * @param f L'objet contenant les filtres
+     * @return True si le client correspond a la recherche
      */
-    private boolean correspondAuxFiltres(Client client, FiltreRechercheClient f) {
+    private boolean correspondAuxFiltres(
+            Client client, FiltreRechercheClient f) {
+
         boolean match = true;
-        if (!estVide(f.getId()) && !client.getId().toLowerCase().contains(f.getId().toLowerCase())) match = false;
-        if (match && !estVide(f.getNom()) && !client.getNom().toLowerCase().contains(f.getNom().toLowerCase())) match = false;
-        if (match && !estVide(f.getAdresse()) && !client.getAdresse().toLowerCase().contains(f.getAdresse().toLowerCase())) match = false;
-        if (match && !estVide(f.getCodePostal()) && !client.getCodePostal().contains(f.getCodePostal())) match = false;
-        if (match && !estVide(f.getVille()) && !client.getVille().toLowerCase().contains(f.getVille().toLowerCase())) match = false;
-        if (match && !estVide(f.getTelephone()) && !client.getTelephone().contains(f.getTelephone())) match = false;
+
+        if (!estVide(f.getId())) {
+            String idClient = client.getId().toLowerCase();
+            String idFiltre = f.getId().toLowerCase();
+            if (!idClient.contains(idFiltre)) {
+                match = false;
+            }
+        }
+
+        if (match && !estVide(f.getNom())) {
+            String nomClient = client.getNom().toLowerCase();
+            String nomFiltre = f.getNom().toLowerCase();
+            if (!nomClient.contains(nomFiltre)) {
+                match = false;
+            }
+        }
+
+        if (match && !estVide(f.getAdresse())) {
+            String adrClient = client.getAdresse().toLowerCase();
+            String adrFiltre = f.getAdresse().toLowerCase();
+            if (!adrClient.contains(adrFiltre)) {
+                match = false;
+            }
+        }
+
+        if (match && !estVide(f.getCodePostal())) {
+            if (!client.getCodePostal().contains(f.getCodePostal())) {
+                match = false;
+            }
+        }
+
+        if (match && !estVide(f.getVille())) {
+            String villeClient = client.getVille().toLowerCase();
+            String villeFiltre = f.getVille().toLowerCase();
+            if (!villeClient.contains(villeFiltre)) {
+                match = false;
+            }
+        }
+
+        if (match && !estVide(f.getTelephone())) {
+            if (!client.getTelephone().contains(f.getTelephone())) {
+                match = false;
+            }
+        }
+
         return match;
     }
 
     /**
-     * Vérifie si une chaîne de caractères est vide ou nulle.
-     * @param s La chaîne à tester.
-     * @return True si la chaîne est vide.
+     * Verifie si une chaine de caracteres est vide ou nulle.
+     *
+     * @param s La chaine a tester
+     * @return True si la chaine est vide
      */
     private boolean estVide(String s) {
         return s == null || s.trim().isEmpty();

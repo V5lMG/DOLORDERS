@@ -17,74 +17,64 @@ import java.io.OutputStream;
 
 /**
  * Classe utilitaire pour la gestion du manuel d'utilisation au format PDF.
- * Cette classe permet de copier le fichier PDF depuis les ressources (assets)
- * vers le cache de l'application, puis de l'ouvrir via une application tierce
- * (lecteur PDF) en tentant de cibler une page spécifique.
+ * Permet de copier le manuel vers le cache pour l'ouvrir via un lecteur.
  *
  * @author Erwan Thierry
  */
 public final class AideUtilitaire {
 
-    /** Nom du fichier PDF stocké dans le dossier assets/ */
+    /** Nom du fichier PDF stocke dans le dossier assets/ */
     private static final String NOM_FICHIER = "manuel.pdf";
 
     /**
      * Ouvre le manuel d'utilisation via une application externe.
-     * <p>
-     * Cette méthode effectue les actions suivantes :
-     * 1. Copie le fichier des assets vers le cache (pour qu'il soit accessible).
-     * 2. Génère une URI sécurisée via {@link FileProvider}.
-     * 3. Lance un Intent pour ouvrir le PDF avec un lecteur installé.
-     * <p>
-     * Note : L'ouverture à la page précise dépend de l'application tierce utilisée.
-     * (Fonctionne avec Adobe Acrobat, mais souvent ignoré par Google Drive Viewer).
      *
-     * @param context    Le contexte de l'application (l'Activité appelante).
+     * @param context Le contexte de l'application.
      */
     public static void ouvrirManuel(Context context) {
         File pdfFile = copierVersCache(context);
 
         if (pdfFile == null) {
-            Toast.makeText(context, "Erreur lors de la copie du manuel", Toast.LENGTH_SHORT).show();
-            return;
-        }
+            Toast.makeText(context, "Erreur de copie", Toast.LENGTH_SHORT).show();
+        } else {
+            String authority = context.getPackageName() + ".provider";
+            Uri uri = FileProvider.getUriForFile(context, authority, pdfFile);
 
-        // Création de l'URI sécurisée pour partager le fichier avec une autre application
-        Uri uri = FileProvider.getUriForFile(
-                context,
-                context.getPackageName() + ".provider",
-                pdfFile
-        );
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/pdf");
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
-        // Préparer l'ouverture externe
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, "application/pdf");
-        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-        try {
-            context.startActivity(Intent.createChooser(intent, "Consulter le manuel"));
-        } catch (Exception e) {
-            Toast.makeText(context, "Aucune application PDF trouvée", Toast.LENGTH_SHORT).show();
+            lancerActiviteOuverte(context, intent);
         }
     }
 
     /**
-     * Copie le fichier PDF depuis les "assets" vers le dossier de cache de l'application.
-     * <p>
-     * Cette étape est indispensable car les applications tiers ne peuvent pas
-     * lire directement les fichiers compressés dans l'APK (assets).
-     * Le fichier est écrasé à chaque appel pour garantir que l'utilisateur
-     * consulte toujours la dernière version du manuel.
+     * Tente de lancer l'intent d'ouverture du manuel.
      *
-     * @param context Le contexte nécessaire pour accéder aux assets et au cache.
-     * @return L'objet {@link File} pointant vers le fichier copié, ou null en cas d'erreur.
+     * @param context Le contexte applicatif.
+     * @param intent L'intent prepare.
+     */
+    private static void lancerActiviteOuverte(Context context, Intent intent) {
+        try {
+            String titre = "Consulter le manuel";
+            context.startActivity(Intent.createChooser(intent, titre));
+        } catch (Exception e) {
+            Toast.makeText(context, "Aucun lecteur PDF", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Copie le fichier PDF depuis les assets vers le dossier de cache.
+     *
+     * @param context Le contexte applicatif.
+     * @return L'objet File copie, ou null en cas d'erreur.
      */
     private static File copierVersCache(Context context) {
-        File file = new File(context.getCacheDir(), NOM_FICHIER);
+        File destination = new File(context.getCacheDir(), NOM_FICHIER);
+        File resultat = destination;
 
-        // Utilisation du try-with-resources pour fermer automatiquement les flux
         try (InputStream input = context.getAssets().open(NOM_FICHIER);
-             OutputStream output = new FileOutputStream(file)) {
+             OutputStream output = new FileOutputStream(destination)) {
 
             byte[] buffer = new byte[4096];
             int read;
@@ -94,9 +84,10 @@ public final class AideUtilitaire {
             output.flush();
 
         } catch (Exception e) {
-            Log.e("AideUtilitaire", "Erreur lors d'une copie vers le cache", e);
-            return null;
+            Log.e("AideUtilitaire", "Erreur copie cache", e);
+            resultat = null;
         }
-        return file;
+
+        return resultat;
     }
 }

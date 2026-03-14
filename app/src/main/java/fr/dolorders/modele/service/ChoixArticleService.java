@@ -16,28 +16,29 @@ import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.stockage.ArticleStockage;
 
 /**
- * Service gérant les articles, la pagination et le calcul des prix.
- * Il gère aussi le filtrage des données.
+ * Service gerant les articles, la pagination et le calcul des prix.
+ * Il gere aussi le filtrage des donnees.
  *
- * @author Xavier Taborda Rodrigo
+ * @author Rodrigo Xavier Taborda
  */
 public class ChoixArticleService {
 
-    /** Liste contenant l'intégralité des articles importés */
+    /** Liste contenant l'integralite des articles importes. */
     private final List<Article> toutLesArticles;
 
-    /** Liste des articles après application des filtres de recherche */
-    private List<Article> articlesFiltres;
+    /** Liste des articles apres application des filtres de recherche. */
+    private final List<Article> articlesFiltres;
 
-    /** Nombre d'articles affichés par page dans la liste */
+    /** Nombre d'articles affiches par page dans la liste. */
     private final int ARTICLES_PAR_PAGE = 4;
 
-    /** Instance permettant l'accès au stockage des articles en local */
+    /** Instance permettant l'acces au stockage des articles en local. */
     private final ArticleStockage articleStockage;
 
     /**
      * Constructeur qui initialise le stockage et charge les articles.
-     * @param context Contexte Android pour l'accès aux fichiers.
+     *
+     * @param context Contexte Android pour l'acces aux fichiers
      */
     public ChoixArticleService(Context context) {
         this.toutLesArticles = new ArrayList<>();
@@ -45,7 +46,6 @@ public class ChoixArticleService {
         this.articleStockage = new ArticleStockage(context);
 
         chargerArticlesImportes();
-
         this.articlesFiltres.addAll(toutLesArticles);
     }
 
@@ -55,7 +55,8 @@ public class ChoixArticleService {
     private void chargerArticlesImportes() {
         toutLesArticles.clear();
         try {
-            List<Article> articlesRecuperes = articleStockage.recupererArticles();
+            List<Article> articlesRecuperes = articleStockage
+                    .recupererArticles();
             toutLesArticles.addAll(articlesRecuperes);
         } catch (IOException e) {
             e.printStackTrace();
@@ -63,9 +64,10 @@ public class ChoixArticleService {
     }
 
     /**
-     * Convertit le prix HT de l'article en valeur numérique.
-     * @param article L'article concerné.
-     * @return Le prix HT en double (0.0 par défaut).
+     * Convertit le prix HT de l'article en valeur numerique.
+     *
+     * @param article L'article concerne
+     * @return Le prix HT en double (0.0 par defaut)
      */
     public double getPrixArticle(Article article) {
         double prix = 0.0;
@@ -81,37 +83,27 @@ public class ChoixArticleService {
     }
 
     /**
-     * Filtre la liste selon un libellé et/ou un identifiant.
-     * @param filtreLibelle Texte à rechercher dans le nom.
-     * @param filtreId Texte à rechercher dans l'ID.
+     * Filtre la liste selon un libelle et/ou un identifiant.
+     *
+     * @param filtreLibelle Texte a rechercher dans le nom
+     * @param filtreId Texte a rechercher dans l'ID
      */
     public void filtrerArticles(String filtreLibelle, String filtreId) {
         articlesFiltres.clear();
 
-        String libelleLower = (filtreLibelle == null) ? "" : filtreLibelle.trim().toLowerCase();
-        String[] termesRecherche = libelleLower.split("\\s+");
+        String libLow = (filtreLibelle == null)
+                ? "" : filtreLibelle.trim().toLowerCase();
+        String[] termesRecherche = libLow.split("\\s+");
         String idClean = (filtreId == null) ? "" : filtreId.trim();
 
         for (Article article : toutLesArticles) {
-            boolean matchId = idClean.isEmpty() ||
-                    (article.getId() != null && article.getId().contains(idClean));
+            boolean matchId = idClean.isEmpty()
+                    || (article.getId() != null
+                    && article.getId().contains(idClean));
 
-            boolean matchLibelle = false;
-            if (libelleLower.isEmpty()) {
-                matchLibelle = true;
-            } else if (article.getLabel() != null) {
-                String labelArticleLower = article.getLabel().toLowerCase();
-                boolean tousTermesPresents = true;
-                for (String terme : termesRecherche) {
-                    if (!labelArticleLower.contains(terme)) {
-                        tousTermesPresents = false;
-                        break;
-                    }
-                }
-                if (tousTermesPresents) {
-                    matchLibelle = true;
-                }
-            }
+            boolean matchLibelle = verifierLibelle(
+                    article, libLow, termesRecherche
+            );
 
             if (matchLibelle && matchId) {
                 articlesFiltres.add(article);
@@ -120,9 +112,40 @@ public class ChoixArticleService {
     }
 
     /**
-     * Extrait les articles correspondant à une page spécifique.
-     * @param page Index de la page demandée.
-     * @return Sous-liste d'articles.
+     * Verifie si le libelle de l'article correspond aux termes recherches.
+     *
+     * @param article L'article a verifier
+     * @param libLow La chaine de recherche complete en minuscules
+     * @param termes Tableau des mots cles recherches
+     * @return Vrai si le libelle correspond
+     */
+    private boolean verifierLibelle(
+            Article article, String libLow, String[] termes) {
+        boolean match = false;
+
+        if (libLow.isEmpty()) {
+            match = true;
+        } else if (article.getLabel() != null) {
+            String labelBas = article.getLabel().toLowerCase();
+            boolean tousPresents = true;
+            int i = 0;
+
+            while (i < termes.length && tousPresents) {
+                if (!labelBas.contains(termes[i])) {
+                    tousPresents = false;
+                }
+                i++;
+            }
+            match = tousPresents;
+        }
+        return match;
+    }
+
+    /**
+     * Extrait les articles correspondant a une page specifique.
+     *
+     * @param page Index de la page demandee
+     * @return Sous-liste d'articles
      */
     public List<Article> getArticlesPourPage(int page) {
         List<Article> pageArticles = new ArrayList<>();
@@ -138,57 +161,71 @@ public class ChoixArticleService {
     }
 
     /**
-     * Calcule le nombre de pages nécessaires pour afficher tous les articles filtrés.
-     * @return Nombre de pages total.
+     * Calcule le nombre de pages necessaires pour afficher les articles filtres.
+     *
+     * @return Nombre de pages total
      */
     public int getNombreTotalPages() {
         int pages = 1;
         if (!articlesFiltres.isEmpty()) {
-            pages = (int) Math.ceil((double) articlesFiltres.size() / ARTICLES_PAR_PAGE);
+            double total = articlesFiltres.size();
+            pages = (int) Math.ceil(total / ARTICLES_PAR_PAGE);
         }
         return pages;
     }
 
     /**
-     * Trie la liste des articles filtrés selon un critère donné.
-     * @param critere "LIBELLE" ou "PRIX".
-     * @param ascendant True pour croissant, False pour décroissant.
+     * Trie la liste des articles filtres selon un critere donne.
+     *
+     * @param critere "LIBELLE" ou "PRIX"
+     * @param ascendant True pour croissant, False pour decroissant
      */
     public void trierArticles(String critere, boolean ascendant) {
         Comparator<Article> comp = null;
 
-        if (critere.equals("LIBELLE")) {
+        if ("LIBELLE".equals(critere)) {
             comp = (a1, a2) -> {
                 String l1 = a1.getLabel() == null ? "" : a1.getLabel();
                 String l2 = a2.getLabel() == null ? "" : a2.getLabel();
                 return l1.compareToIgnoreCase(l2);
             };
-        } else if (critere.equals("PRIX")) {
-            comp = (a1, a2) -> Double.compare(getPrixArticle(a1), getPrixArticle(a2));
+        } else if ("PRIX".equals(critere)) {
+            comp = (a1, a2) -> Double.compare(
+                    getPrixArticle(a1), getPrixArticle(a2)
+            );
         }
 
         if (comp != null) {
             if (!ascendant) {
                 comp = Collections.reverseOrder(comp);
             }
-            Collections.sort(articlesFiltres, comp);
+            articlesFiltres.sort(comp);
         }
     }
 
     /**
-     * Calcule le prix total d'une ligne (PU * Quantité * Remise).
-     * @param article L'article choisi.
-     * @param quantiteStr Quantité saisie en texte.
-     * @param remiseStr Pourcentage de remise en texte.
-     * @return Montant total calculé.
+     * Calcule le prix total d'une ligne (PU * Quantite * Remise).
+     *
+     * @param article L'article choisi
+     * @param quantiteStr Quantite saisie en texte
+     * @param remiseStr Pourcentage de remise en texte
+     * @return Montant total calcule
      */
-    public double calculerTotal(Article article, String quantiteStr, String remiseStr) {
+    public double calculerTotal(
+            Article article, String quantiteStr, String remiseStr) {
+
         double total = 0.0;
         if (article != null) {
             try {
-                int qte = quantiteStr.isEmpty() ? 0 : Integer.parseInt(quantiteStr);
+                int qte = quantiteStr.isEmpty()
+                        ? 0 : Integer.parseInt(quantiteStr);
                 double prixUnitaire = getPrixArticle(article);
-                int remisePercent = (remiseStr != null && !remiseStr.isEmpty()) ? Integer.parseInt(remiseStr) : 0;
+                int remisePercent = 0;
+
+                if (remiseStr != null && !remiseStr.isEmpty()) {
+                    remisePercent = Integer.parseInt(remiseStr);
+                }
+
                 double facteur = 1.0 - (remisePercent / 100.0);
                 total = prixUnitaire * qte * facteur;
             } catch (NumberFormatException e) {
@@ -199,8 +236,9 @@ public class ChoixArticleService {
     }
 
     /**
-     * Vérifie si la base d'articles est vide.
-     * @return True si aucun article n'est disponible.
+     * Verifie si la base d'articles est vide.
+     *
+     * @return True si aucun article n'est disponible
      */
     public boolean estBaseArticlesVide() {
         return toutLesArticles.isEmpty();

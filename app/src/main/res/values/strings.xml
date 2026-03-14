@@ -39,7 +39,6 @@
     <!--====================== ====================== ======================-->
     <string name="acc_message_bienvenue">Bienvenue sur votre application mobile permettant la saisie des commandes et des clients de votre entreprise !</string>
 
-    <!-- temps -->
     <string name="acc_sous_titre">Tableau de bord</string>
 
     <string name="acc_barre_textuel">—</string>
@@ -102,7 +101,7 @@
     <string name="erreur_adresse_obligatoire">L’adresse est obligatoire</string>
     <string name="erreur_ville_obligatoire">La ville est obligatoire</string>
     <string name="erreur_code_postal_obligatoire">Le code postal est obligatoire</string>
-    <string name="erreur_code_postal_5_chiffres">Le code postal doit contenir exactement 5 chiffres (ex : 31000)</string>
+    <string name="erreur_code_postal_5_chiffres">Le code postal doit contenir exactly 5 chiffres (ex : 31000)</string>
     <string name="erreur_telephone_invalide">Numéro de téléphone invalide</string>
     <string name="erreur_telephone_obligatoire">Le numéro de téléphone est obligatoire</string>
     <string name="erreur_telephone_10_chiffres">Le téléphone doit contenir 10 chiffres (ex : 0612345678)</string>
@@ -327,7 +326,7 @@
     <string name="tab_entete_date_cr_ation">Date de Création</string>
     <string name="tab_entete_date_modification">Date de Modification</string>
     <string name="desc_ic_logo_crayon_pour_modifier_le_client">Logo crayon pour modifier le client</string>
-    <string name="descr_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
+    <string name="desc_ic_logo_poubelle_pour_supprimer_le_client">Logo poubelle pour supprimer le client</string>
 
     <string name="synchro_en_cours">Envoi des clients vers Dolibarr…</string>
     <string name="synchro_succes">Synchronisation terminée avec succès !</string>
@@ -409,6 +408,9 @@
     <string name="choix_article_extra_est_modification">est_modification</string>
     <string name="choix_article_extra_retour_modification">retour_modification</string>
     <string name="choix_article_extra_edition_commande">edition_commande_existante</string>
+    <string name="choix_article_pagination_init">1 / 1</string>
+    <string name="choix_article_qte_init">1</string>
+    <string name="choix_article_remise_init">0</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== ChoixClientActivite    ======================-->
@@ -462,5 +464,16 @@
     <string name="resume_commande_toast_quantites_mises_a_jour">Quantités mises à jour.</string>
     <string name="resume_commande_btn_retour_commandes">Retour aux commandes</string>
     <string name="resume_commande_btn_modifier_commande">Modifier la commande</string>
+
+    <string name="desc_croix">Effacer le contenu</string>
+    <string name="hint_quantite">Quantité</string>
+    <string name="hint_remise">Remise</string>
+    <string name="hint_prix_unitaire">Prix unitaire</string>
+    <string name="hint_prix_total">Prix total</string>
+    <string name="desc_btn_creer_commande">Créer une nouvelle commande</string>
+    <string name="desc_btn_ajouter_client">Ajouter un nouveau client</string>
+    <string name="desc_btn_visualiser">Visualiser</string>
+    <string name="desc_btn_supprimer">Supprimer</string>
+    <string name="desc_btn_modifier_ligne">Modifier la ligne</string>
 
 </resources>

@@ -3,8 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="8dp"
-    android:layout_marginBottom="8dp"
+    android:padding="@dimen/item_commande_conflit_padding"
+    android:layout_marginBottom="@dimen/item_commande_conflit_marge_bas"
     android:background="@color/blanc">
 
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:textStyle="bold"
             android:textColor="@color/bleu_dolibarr"
-            android:textSize="14sp"/>
+            android:textSize="@dimen/item_commande_conflit_taille_texte_reference"/>
 
         <TextView
             android:id="@+id/txt_total_conflit"
@@ -28,21 +28,21 @@
             android:layout_height="wrap_content"
             android:textColor="@color/noir"
             android:textStyle="bold"
-            android:textSize="14sp"/>
+            android:textSize="@dimen/item_commande_conflit_taille_texte_montant"/>
     </LinearLayout>
 
     <TextView
         android:id="@+id/txt_articles_conflit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="12sp"
+        android:textSize="@dimen/item_commande_conflit_taille_texte_date"
         android:textColor="@color/gris_texte"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="@dimen/item_commande_conflit_marge_haut_date"
         android:lineSpacingExtra="2dp"/>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/gris_diviseur"
-        android:layout_marginTop="8dp"/>
+        android:layout_marginTop="@dimen/item_commande_conflit_padding"/>
 </LinearLayout>

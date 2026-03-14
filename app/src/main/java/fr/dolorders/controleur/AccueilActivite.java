@@ -40,6 +40,10 @@ import fr.dolorders.utilitaire.DateUtilitaire;
 /**
  * Activite d'accueil de l'application.
  * Gere la navigation principale et la synchronisation des donnees.
+ *
+ * @author Valentin Munier-Génie
+ * @author Rodrigo Xavier Taborda
+ * @author Erwan Thierry
  */
 public class AccueilActivite extends BaseActivite {
 
@@ -134,7 +138,7 @@ public class AccueilActivite extends BaseActivite {
     @Override
     protected void onStop() {
         super.onStop();
-        reseauService.arreterSurveillance(this);
+        reseauService.arreterSurveillance();
     }
 
     /**
@@ -316,7 +320,7 @@ public class AccueilActivite extends BaseActivite {
         );
         String titre = getString(R.string.acc_dialog_confirm_envoi_titre);
 
-        notificationService.afficherPopUpGeneral(titre, msg, false, () -> {
+        notificationService.afficherPopUpGeneral(titre, msg, () -> {
             if (!clients.isEmpty()) {
                 executerProcessusTeleversementClient(clients, cmds);
             } else {
@@ -355,7 +359,6 @@ public class AccueilActivite extends BaseActivite {
         notificationService.afficherPopUpGeneral(
                 getString(R.string.tel_dialog_titre_confirm),
                 getString(R.string.tel_dialog_question),
-                false,
                 () -> lancerMultiSynchronisation(bouton)
         );
     }
@@ -382,8 +385,6 @@ public class AccueilActivite extends BaseActivite {
         );
 
         notificationService.afficherPopUpChargement(
-                getString(R.string.tel_dialog_titre),
-                getString(R.string.tel_dialog_loading_clients),
                 () -> gererFinMultiSynchronisation(bouton)
         );
     }
@@ -656,8 +657,7 @@ public class AccueilActivite extends BaseActivite {
             String intro,
             Map<Commande, String> commandeErreurs) {
 
-        StringBuilder txt = new StringBuilder(intro);
-        txt.append(getString(R.string.acc_erreur_synchro_commandes_intro));
+        String txt = intro + getString(R.string.acc_erreur_synchro_commandes_intro);
 
         List<Commande> cmdErreur = new ArrayList<>(commandeErreurs.keySet());
         String details = commandeErreurs.entrySet().stream()
@@ -666,7 +666,7 @@ public class AccueilActivite extends BaseActivite {
 
         notificationService.afficherPopUpListeCommandes(
                 titre,
-                txt.toString(),
+                txt,
                 null,
                 getString(R.string.btn_continuer),
                 cmdErreur,

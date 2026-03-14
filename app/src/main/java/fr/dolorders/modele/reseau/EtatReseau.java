@@ -12,7 +12,6 @@ import android.net.NetworkRequest;
 
 /**
  * Fournit des utilitaires liés à l'état réseau.
- *
  * Centralise la détection de connectivité
  * et la surveillance des changements réseau.
  *
@@ -61,7 +60,6 @@ public final class EtatReseau {
     /**
      * Démarre la surveillance de la
      * connectivité réseau.
-     *
      * Notifie le listener lors des
      * changements d'état réseau.
      *
@@ -149,7 +147,6 @@ public final class EtatReseau {
     /**
      * Construit la requête réseau
      * utilisée pour la surveillance.
-     *
      * Cible les réseaux disposant
      * d'un accès internet.
      *
@@ -173,7 +170,6 @@ public final class EtatReseau {
     /**
      * Construit le callback réseau
      * associé à la surveillance.
-     *
      * Gère les changements de
      * disponibilité et de capacité.
      *

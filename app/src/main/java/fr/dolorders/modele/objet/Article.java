@@ -10,11 +10,8 @@ import java.io.Serializable;
 
 /**
  * Modèle représentant un article (produit ou service).
- * <p>
  * Structure minimaliste basée sur String pour garantir la robustesse
  * du parsing (Gson) et la compatibilité avec l'objet Client.
- * </p>
- *
  * @author Erwan Thierry
  */
 public class Article implements Serializable {

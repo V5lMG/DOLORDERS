@@ -27,12 +27,12 @@ public class RechercheClientActivite extends BaseActivite {
     public static final String EXTRA_FILTRE_TEL = "f_tel";
 
     /** Zones de textes pour chaque filtre **/
-    private EditText editId,
-                     editNom,
-                     editAdresse,
-                     editCp,
-                     editVille,
-                     editTel;
+    private EditText editId;
+    private EditText editNom;
+    private EditText editAdresse;
+    private EditText editCp;
+    private EditText editVille;
+    private EditText editTel;
 
     @Override
     protected int getLayoutContenu() {
@@ -42,7 +42,9 @@ public class RechercheClientActivite extends BaseActivite {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurerEntete(R.string.commande_recherche_client_titre, R.drawable.ic_caddie, true);
+        configurerEntete(R.string.commande_recherche_client_titre,
+                R.drawable.ic_caddie,
+                true);
         initialiserVues();
     }
 
@@ -60,7 +62,7 @@ public class RechercheClientActivite extends BaseActivite {
 
     /**
      * Action de recherche déclenchée par le bouton de validation.
-     * @param v
+     * @param v la vue qui a déclenché l'action
      */
     public void rechercherClients(View v) {
         Intent intent = new Intent(this, ChoixClientActivite.class);
@@ -84,7 +86,7 @@ public class RechercheClientActivite extends BaseActivite {
     /**
      * Action permettant d'effacer tous les filtres.
      * Déclenchée par le bouton symbolisé par une croix
-     * @param v
+     * @param v la vue qui a déclenché l'action
      */
     public void effacerFiltres(View v) {
         editId.setText("");

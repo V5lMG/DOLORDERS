@@ -24,7 +24,7 @@ public class ResumeCommandeService {
     private static Client clientEnCours;
 
     /** Liste des lignes (articles, quantités, remises) de la commande */
-    private static List<LigneCommande> lignesCommande = new ArrayList<>();
+    private static final List<LigneCommande> lignesCommande = new ArrayList<>();
 
     /**
      * Réinitialise la commande en cours (client et articles).
@@ -62,20 +62,27 @@ public class ResumeCommandeService {
     }
 
     /**
-     * Vérifie si un article est déjà présent dans la commande.
+     * Verifie si un article est deja present dans la commande.
      * Se base sur l'ID unique de l'article.
-     * @param article L'article à rechercher.
-     * @return True si l'article est déjà dans la liste.
+     * @param article L'article a rechercher.
+     * @return True si l'article est deja dans la liste.
      */
     public boolean estArticleDejaPresent(Article article) {
         boolean present = false;
+
         if (article != null) {
-            for (LigneCommande ligne : lignesCommande) {
+            int i = 0;
+            // la boucle s'arrete des que "present" passe a true
+            while (i < lignesCommande.size() && !present) {
+                LigneCommande ligne = lignesCommande.get(i);
+
                 if (ligne.getArticle().getId().equals(article.getId())) {
                     present = true;
                 }
+                i++;
             }
         }
+
         return present;
     }
 
@@ -86,7 +93,8 @@ public class ResumeCommandeService {
      * @param nouvelleRemise Nouveau pourcentage de remise.
      * @param tmsSaisie Date de modification.
      */
-    public void cumulerQuantite(Article article, int quantiteAjout, int nouvelleRemise, String tmsSaisie) {
+    public void cumulerQuantite(Article article, int quantiteAjout,
+                                int nouvelleRemise, String tmsSaisie) {
         boolean trouve = false;
         int i = 0;
         while (i < lignesCommande.size() && !trouve) {
@@ -108,7 +116,8 @@ public class ResumeCommandeService {
      * @param remise Le pourcentage de remise.
      * @param tmsSaisie Date de l'opération.
      */
-    public void ajouterOuRemplacerLigne(Article article, int quantite, int remise, String tmsSaisie) {
+    public void ajouterOuRemplacerLigne(Article article, int quantite,
+                                        int remise, String tmsSaisie) {
         if (article != null && quantite > 0) {
             boolean misAJour = false;
             int i = 0;

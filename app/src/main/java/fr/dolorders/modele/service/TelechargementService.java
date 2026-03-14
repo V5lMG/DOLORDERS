@@ -1,26 +1,27 @@
 /*
  * Pas de copyright ni de droit d'auteur           04/12/2025
- * SyncService.java
+ * TelechargementService.java
  */
 package fr.dolorders.modele.service;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.JsonReader;
+import android.util.JsonToken;
 import android.util.Log;
 
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.Volley;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
@@ -28,116 +29,102 @@ import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.modele.stockage.ArticleStockage;
 import fr.dolorders.modele.stockage.SessionStockage;
-import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
- * Service orchestreur pour la synchronisation des données avec Dolibarr.
- * Cette classe fait le pont entre :
- * L'API Distante (via Volley).
- * Le modèle de données local (Objets Java).
- * La persistance (Fichiers JSON locaux).
- * Elle gère le cycle de vie complet : Requête -> Parsing -> Sauvegarde.
+ * Service orchestrant la synchronisation des donnees avec Dolibarr.
+ * Utilise la lecture en flux (Streaming) pour eviter les OutOfMemoryError.
  *
  * @author Erwan Thierry
  */
 public class TelechargementService {
 
-    private final Context context;
+    /** Tag utilise pour les messages de log du service. */
+    private static final String TAG = "TelechargementService";
+
+    /** Service gérant les appels API generiques. */
     private final ApiService apiService;
+
+    /** Service gérant l'enregistrement local des clients. */
     private final ClientStockage clientStockage;
+
+    /** Service gérant l'enregistrement local des articles. */
     private final ArticleStockage articleStockage;
+
+    /** Service permettant d'acceder aux parametres de session. */
     private final SessionStockage sessionStockage;
-    private RequestQueue fileRequete;
+
+    /** Gestionnaire pour renvoyer les resultats sur le thread principal UI. */
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
     /**
-     * Injection des dépendances nécessaires au fonctionnement du service.
+     * Initialise le service de telechargement avec ses dependances.
+     *
+     * @param context Contexte Android pour instancier les sous-services
+     * @param clientStockage Service de stockage pour les clients
+     * @param articleStockage Service de stockage pour les articles
+     * @param sessionStockage Service pour recuperer URL et Token
      */
     public TelechargementService(Context context,
                                  ClientStockage clientStockage,
                                  ArticleStockage articleStockage,
-                                 SessionStockage stockageSession) {
-        this.context = context;
+                                 SessionStockage sessionStockage) {
+        this.apiService = new ApiService(context);
         this.clientStockage = clientStockage;
         this.articleStockage = articleStockage;
-        this.sessionStockage = stockageSession;
-        this.apiService = new ApiService(context);
+        this.sessionStockage = sessionStockage;
     }
 
     /**
-     * Lance la récupération asynchrone de la liste des clients.
-     * <p>
-     * Le processus suit ces étapes :
-     * <ol>
-     * <li>Vérification des identifiants (Token/URL).</li>
-     * <li>Téléchargement du JSON depuis l'endpoint `/thirdparties`.</li>
-     * <li>Conversion du JSON en objets {@link Client}.</li>
-     * <li>Écriture dans le fichier de stockage "importé" (écrase les anciennes données).</li>
-     * </ol>
-     * </p>
+     * Declenche le processus de telechargement des clients depuis Dolibarr.
+     * L'execution se fait de maniere asynchrone sur un thread separe.
      *
-     * @param successListener Callback déclenché si tout s'est bien passé (retourne un message utilisateur).
-     * @param errorListener   Callback déclenché en cas d'erreur réseau ou de parsing.
+     * @param success Ecouteur appele en cas de reussite
+     * @param error Ecouteur appele si une erreur survient
      */
-    public void synchroniserClients(Response.Listener<String> successListener,
-                                    Response.ErrorListener errorListener) {
-
+    public void synchroniserClients(Response.Listener<String> success,
+                                    Response.ErrorListener error) {
         String token = sessionStockage.recupererTokenSecurise();
         String baseUrl = sessionStockage.recupererUrl();
 
-        // Guard Clause : On arrête tout si la session est invalide
         if (token == null || baseUrl == null) {
             apiService.afficherToast(R.string.tel_msg_erreur_url);
             return;
         }
 
         String url = buildClientsUrl(apiService.nettoyerBaseUrl(baseUrl));
-        Log.d("SYNC", "Appel URL Clients : " + url);
 
-        // Configuration de la requête Volley
-        JsonArrayRequest request = new JsonArrayRequest(
-            Request.Method.GET,
-            url,
-            null,
-            response -> {
-                Log.d("SYNC", "Réponse Clients reçue, taille : " + response.length());
-                try {
-                    List<Client> clientsDolibarr = parserClientsDolibarr(response);
-                    Log.d("SYNC", "Parsing Clients terminé : " + clientsDolibarr.size());
+        new Thread(() -> {
+            try {
+                List<Client> clients = telechargerClientsEnFlux(url, token);
+                clientStockage.sauvegarderClientsImportes(clients);
 
-                    clientStockage.sauvegarderClientsImportes(clientsDolibarr);
-                    Log.d("SYNC", "Sauvegarde Clients terminée");
-
-                    if (successListener != null) {
-                        successListener.onResponse("Succès : " + clientsDolibarr.size() + " clients récupérés.");
+                uiHandler.post(() -> {
+                    if (success != null) {
+                        success.onResponse("Succès : " + clients.size()
+                                + " clients.");
                     }
-
-                } catch (Exception e) {
-                    Log.e("SYNC", "Erreur critique lors de la sauvegarde", e);
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Erreur flux clients", e);
+                uiHandler.post(() -> {
                     apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
-                    if (errorListener != null) {
-                        errorListener.onErrorResponse(new VolleyError(e));
+                    if (error != null) {
+                        error.onErrorResponse(new VolleyError(e.getMessage()));
                     }
-                }
-            },
-            errorListener
-        ) {
-            @Override
-            public Map<String, String> getHeaders() {
-                return apiService.buildDolibarrHeaders(token);
+                });
             }
-        };
-
-        request.setShouldCache(false);
-        getFileRequete().add(request);
+        }).start();
     }
 
     /**
-     * Lance la récupération asynchrone de la liste des produits/services.
-     * Endpoint : /products
+     * Declenche le processus de telechargement des articles depuis Dolibarr.
+     * L'execution se fait de maniere asynchrone sur un thread separe.
+     *
+     * @param success Ecouteur appele en cas de reussite
+     * @param error Ecouteur appele si une erreur survient
      */
-    public void synchroniserArticles(Response.Listener<String> successListener,
-                                     Response.ErrorListener errorListener) {
-
+    public void synchroniserArticles(Response.Listener<String> success,
+                                     Response.ErrorListener error) {
         String token = sessionStockage.recupererTokenSecurise();
         String baseUrl = sessionStockage.recupererUrl();
 
@@ -147,146 +134,189 @@ public class TelechargementService {
         }
 
         String url = buildArticlesUrl(apiService.nettoyerBaseUrl(baseUrl));
-        Log.d("SYNC", "Appel URL Articles : " + url);
 
-        JsonArrayRequest request = new JsonArrayRequest(
-            Request.Method.GET,
-            url,
-            null,
-            response -> {
-                Log.d("SYNC", "Réponse Articles reçue, taille : " + response.length());
-                try {
-                    List<Article> articlesDolibarr = parserArticlesDolibarr(response);
-                    Log.d("SYNC", "Parsing Articles terminé : " + articlesDolibarr.size());
+        new Thread(() -> {
+            try {
+                List<Article> articles = telechargerArticlesEnFlux(url, token);
+                articleStockage.sauvegarderArticlesImportes(articles);
 
-                    articleStockage.sauvegarderArticlesImportes(articlesDolibarr);
-                    Log.d("SYNC", "Sauvegarde Articles terminée");
-
-                    if (successListener != null) {
-                        successListener.onResponse("Succès : " + articlesDolibarr.size() + " articles récupérés.");
+                uiHandler.post(() -> {
+                    if (success != null) {
+                        success.onResponse("Succès : " + articles.size()
+                                + " articles.");
                     }
-                } catch (Exception e) {
-                    Log.e("SYNC", "Erreur critique articles", e);
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Erreur flux articles", e);
+                uiHandler.post(() -> {
                     apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
-                    if (errorListener != null) {
-                        errorListener.onErrorResponse(new VolleyError(e));
+                    if (error != null) {
+                        error.onErrorResponse(new VolleyError(e.getMessage()));
                     }
-                }
-            },
-            errorListener
-        ) {
-            @Override
-            public Map<String, String> getHeaders() {
-                return apiService.buildDolibarrHeaders(token);
+                });
             }
-        };
-        request.setShouldCache(false);
-        getFileRequete().add(request);
+        }).start();
     }
 
     /**
-     * Convertit le tableau JSON brut de Dolibarr en une liste d'objets Client utilisables.
-     * Applique également des règles de validation :
-     * Ignore les tiers sans nom.
-     * Force l'ID local pour correspondre à l'ID serveur.
-     * Ajoute les métadonnées de traçabilité (Date, Auteur).
+     * Lit et parse le JSON recu du reseau à la volee pour eviter la
+     * surcharge de la memoire (utilisation du flux).
      *
-     * @param jsonArray Le corps de la réponse HTTP.
-     * @return Une liste propre d'objets Client.
+     * @param urlStr URL d'appel de l'API tiers
+     * @param token Clef de securite API
+     * @return Liste des clients generes
+     * @throws Exception Si erreur reseau ou de formatage JSON
      */
-    private List<Client> parserClientsDolibarr(JSONArray jsonArray) {
+    private List<Client> telechargerClientsEnFlux(String urlStr, String token)
+            throws Exception {
+
         List<Client> liste = new ArrayList<>();
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestProperty("DOLAPIKEY", token);
+        conn.setRequestProperty("Accept", "application/json");
 
-        for (int i = 0; i < jsonArray.length(); i++) {
-            JSONObject obj = jsonArray.optJSONObject(i);
-            if (obj == null) continue;
+        try (InputStream in = conn.getInputStream();
+             InputStreamReader isr = new InputStreamReader(in,
+                     StandardCharsets.UTF_8);
+             JsonReader reader = new JsonReader(isr)) {
 
-            String nom = obj.optString("name", "").trim();
-            if (nom.isEmpty()) continue;
-
-            Client client = new Client();
-
-            client.setId(obj.optString("id"));
-
-            client.setNom(nom);
-            client.setAdresse(obj.optString("address", ""));
-            client.setCodePostal(obj.optString("zip", ""));
-            client.setVille(obj.optString("town", ""));
-            client.setTelephone(obj.optString("phone", ""));
-            client.setMail(obj.optString("email", ""));
-
-            liste.add(client);
+            reader.beginArray();
+            while (reader.hasNext()) {
+                liste.add(lireClient(reader));
+            }
+            reader.endArray();
+        } finally {
+            conn.disconnect();
         }
         return liste;
     }
 
     /**
-     * Parse les articles reçus de Dolibarr.
-     * Mappe 'price' vers 'prixHT' et 'tva_tx' vers 'tvaTx'.
+     * Extrait les informations d'un seul client depuis le flux JSON.
+     *
+     * @param reader Lecteur JSON connecte au flux
+     * @return Un objet Client instancie
+     * @throws Exception Si erreur de parsing sur l'objet
      */
-    private List<Article> parserArticlesDolibarr(JSONArray jsonArray) {
+    private Client lireClient(JsonReader reader) throws Exception {
+        Client c = new Client();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String name = reader.nextName();
+            if (reader.peek() == JsonToken.NULL) {
+                reader.skipValue();
+                continue;
+            }
+            switch (name) {
+                case "id": c.setId(reader.nextString()); break;
+                case "name": c.setNom(reader.nextString().trim()); break;
+                case "address": c.setAdresse(reader.nextString()); break;
+                case "zip": c.setCodePostal(reader.nextString()); break;
+                case "town": c.setVille(reader.nextString()); break;
+                case "phone": c.setTelephone(reader.nextString()); break;
+                case "email": c.setMail(reader.nextString()); break;
+                default: reader.skipValue(); break;
+            }
+        }
+        reader.endObject();
+        return c;
+    }
+
+    /**
+     * Lit et parse le JSON recu des articles depuis le reseau.
+     *
+     * @param urlStr URL d'appel de l'API articles
+     * @param token Clef de securite API
+     * @return Liste des articles recuperes
+     * @throws Exception En cas d'erreur de flux ou de connexion
+     */
+    private List<Article> telechargerArticlesEnFlux(String urlStr, String token)
+            throws Exception {
+
         List<Article> liste = new ArrayList<>();
-        for (int i = 0; i < jsonArray.length(); i++) {
-            JSONObject obj = jsonArray.optJSONObject(i);
-            if (obj == null) continue;
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestProperty("DOLAPIKEY", token);
+        conn.setRequestProperty("Accept", "application/json");
 
-            String ref = obj.optString("ref", "").trim();
-            String label = obj.optString("label", "").trim();
+        try (InputStream in = conn.getInputStream();
+             InputStreamReader isr = new InputStreamReader(in,
+                     StandardCharsets.UTF_8);
+             JsonReader reader = new JsonReader(isr)) {
 
-            if (ref.isEmpty() && label.isEmpty()) continue;
-
-            Article article = new Article();
-            article.setId(obj.optString("id"));
-            article.setRef(ref);
-            article.setLabel(label);
-            article.setPrixHT(obj.optString("price", "0"));
-            article.setTvaTx(obj.optString("tva_tx", "0"));
-
-            liste.add(article);
+            reader.beginArray();
+            while (reader.hasNext()) {
+                liste.add(lireArticle(reader));
+            }
+            reader.endArray();
+        } finally {
+            conn.disconnect();
         }
         return liste;
     }
 
     /**
-     * Construit l'URL complète pour l'API "Thirdparties".
-     * <p>
-     * Ajoute les filtres nécessaires pour optimiser la requête :
-     * <ul>
-     * <li>mode=1 : Récupérer uniquement les Clients (pas les prospects/fournisseurs).</li>
-     * <li>sortfield/sortorder : Tri alphabétique pour une liste propre.</li>
-     * </ul>
-     * </p>
+     * Cree un objet Article en extrayant ses valeurs du flux.
+     *
+     * @param reader Lecteur JSON au niveau de l'objet
+     * @return Un objet Article
+     * @throws Exception Si le champ n'est pas conforme au format attendu
+     */
+    private Article lireArticle(JsonReader reader) throws Exception {
+        Article a = new Article();
+        reader.beginObject();
+        while (reader.hasNext()) {
+            String name = reader.nextName();
+            if (reader.peek() == JsonToken.NULL) {
+                reader.skipValue();
+                continue;
+            }
+            switch (name) {
+                case "id": a.setId(reader.nextString()); break;
+                case "ref": a.setRef(reader.nextString().trim()); break;
+                case "label": a.setLabel(reader.nextString().trim()); break;
+                case "price": a.setPrixHT(reader.nextString()); break;
+                case "tva_tx": a.setTvaTx(reader.nextString()); break;
+                default: reader.skipValue(); break;
+            }
+        }
+        reader.endObject();
+        return a;
+    }
+
+    /**
+     * Prepare l'URL pour la recuperation des clients en filtrant les
+     * donnees utiles pour reduire le volume de transfert.
+     *
+     * @param baseUrl Base de l'URL de l'instance Dolibarr
+     * @return L'URL de l'API formattee
      */
     private String buildClientsUrl(String baseUrl) {
-        return Uri.parse(baseUrl)
-                  .buildUpon()
-                  .appendPath("thirdparties")
-                  .appendQueryParameter("mode", "1")
-                  .appendQueryParameter("limit", "2500")
-                  .appendQueryParameter("sortfield", "t.nom")
-                  .appendQueryParameter("sortorder", "ASC")
-                  .build()
-                  .toString();
-    }
-
-    private String buildArticlesUrl(String baseUrl) {
-        return Uri.parse(baseUrl)
-                  .buildUpon()
-                  .appendPath("products")
-                  .appendQueryParameter("limit", "2500")
-                  .appendQueryParameter("sortfield", "t.ref")
-                  .appendQueryParameter("sortorder", "ASC")
-                  .build()
-                  .toString();
+        return Uri.parse(baseUrl).buildUpon()
+                .appendPath("thirdparties")
+                .appendQueryParameter("mode", "1")
+                .appendQueryParameter("fields", "id,name,address,zip,town,phone,email")
+                .appendQueryParameter("limit", "2500")
+                .appendQueryParameter("sortfield", "t.nom")
+                .appendQueryParameter("sortorder", "ASC")
+                .build().toString();
     }
 
     /**
-     * Évite de recréer une file à chaque appel.
+     * Prepare l'URL pour la requete des articles avec les criteres
+     * de filtrage adaptes.
+     *
+     * @param baseUrl Base de l'URL de l'instance Dolibarr
+     * @return L'URL finalisee avec les arguments GET
      */
-    private RequestQueue getFileRequete() {
-        if (fileRequete == null) {
-            fileRequete = Volley.newRequestQueue(context);
-        }
-        return fileRequete;
+    private String buildArticlesUrl(String baseUrl) {
+        return Uri.parse(baseUrl).buildUpon()
+                .appendPath("products")
+                .appendQueryParameter("fields", "id,ref,label,price,tva_tx")
+                .appendQueryParameter("limit", "2500")
+                .appendQueryParameter("sortfield", "t.ref")
+                .appendQueryParameter("sortorder", "ASC")
+                .build().toString();
     }
 }

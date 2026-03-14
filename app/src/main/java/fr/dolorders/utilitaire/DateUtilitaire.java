@@ -12,9 +12,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Utilitaire de gestion des dates.
- * Fournit des méthodes pour générer des dates
- * formatées selon le format attendu par Dolibarr.
+ * Utilitaire de gestion des dates pour Dolibarr.
  *
  * @author Valentin Munier-Génie
  */
@@ -23,75 +21,76 @@ public final class DateUtilitaire {
     /** Format standard Dolibarr / MySQL. */
     private static final String PATTERN_BD = "yyyy-MM-dd HH:mm:ss";
 
-    /** Format simplifié pour l'affichage utilisateur. */
+    /** Format simplifie pour l'affichage utilisateur. */
     private static final String PATTERN_DISPLAY = "dd/MM/yyyy HH:mm";
 
     /** Format court pour l'affichage (Date seule). */
     private static final String PATTERN_DATE = "dd/MM/yyyy";
 
     /**
-     * Constructeur privé pour empêcher l'instanciation.
+     * Constructeur prive pour empecher l'instanciation.
      */
     private DateUtilitaire() {
     }
 
     /**
      * Retourne la date actuelle en UTC.
-     * Indispensable pour éviter le décalage de +1h sur les serveurs O2Switch/OVH.
      *
-     * @return String ex: "2026-02-10 13:26:00" (Heure de Londres/UTC)
+     * @return String ex: "2026-02-10 13:26:00"
      */
     public static String getMaintenantDate() {
         return DateTimeFormatter.ofPattern(PATTERN_BD)
-                                .withZone(ZoneOffset.UTC)
-                                .format(Instant.now());
+                .withZone(ZoneOffset.UTC)
+                .format(Instant.now());
     }
 
     /**
-     * Convertit une date au format BD vers un timestamp Unix (secondes).
-     * @param dateStockage date au format yyyy-MM-dd HH:mm:ss
-     * @return timestamp en secondes
-     */
-    public static long convertirDatePourIso8601(String dateStockage) {
-        try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(PATTERN_BD);
-            LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, formatter);
-            return localDateTime.toEpochSecond(ZoneOffset.UTC);
-        } catch (Exception e) {
-            return Instant.now().getEpochSecond();
-        }
-    }
-
-    /**
-     * Convertit une date brute UTC de la base vers le format lisible en heure de Paris.
+     * Convertit une date brute UTC vers le format lisible (Heure Paris).
+     *
+     * @param dateStockage Date source UTC
+     * @return Date formatee lisible
      */
     public static String formaterDatePourAffichage(String dateStockage) {
         return formater(dateStockage, PATTERN_DISPLAY);
     }
 
     /**
-     * Convertit une date brute UTC vers le format court (Date seule) en heure de Paris.
+     * Convertit une date brute UTC vers le format court (Heure Paris).
+     *
+     * @param dateStockage Date source UTC
+     * @return Date seule formatee
      */
     public static String formaterDatePourAffichageDateSeule(String dateStockage) {
         return formater(dateStockage, PATTERN_DATE);
     }
 
     /**
-     * Méthode interne pour éviter la duplication de code.
+     * Methode interne gérant la conversion de fuseau horaire et le formatage.
+     *
+     * @param dateStockage Date brute
+     * @param patternSortie Format de destination
+     * @return Chaine formatee ou valeur d'origine en cas d'erreur
      */
     private static String formater(String dateStockage, String patternSortie) {
-        if (dateStockage == null || dateStockage.isEmpty()) return "";
-        try {
-            DateTimeFormatter dbFormatter = DateTimeFormatter.ofPattern(PATTERN_BD);
-            DateTimeFormatter displayFormatter = DateTimeFormatter.ofPattern(patternSortie);
+        String resultat = "";
 
-            LocalDateTime localDateTime = LocalDateTime.parse(dateStockage, dbFormatter);
-            ZonedDateTime utcDateTime = localDateTime.atZone(ZoneOffset.UTC);
-            ZonedDateTime parisDateTime = utcDateTime.withZoneSameInstant(ZoneId.of("Europe/Paris"));
+        if (dateStockage != null && !dateStockage.isEmpty()) {
+            try {
+                DateTimeFormatter dbFmt = DateTimeFormatter.ofPattern(PATTERN_BD);
+                DateTimeFormatter outFmt = DateTimeFormatter.ofPattern(patternSortie);
 
-            return parisDateTime.format(displayFormatter);
-        } catch (Exception e) {
-            return dateStockage;
+                LocalDateTime ldt = LocalDateTime.parse(dateStockage, dbFmt);
+                ZonedDateTime utcDt = ldt.atZone(ZoneOffset.UTC);
+
+                ZoneId parisZone = ZoneId.of("Europe/Paris");
+                ZonedDateTime parisDt = utcDt.withZoneSameInstant(parisZone);
+
+                resultat = parisDt.format(outFmt);
+            } catch (Exception e) {
+                resultat = dateStockage;
+            }
         }
+
+        return resultat;
     }
 }

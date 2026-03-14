@@ -144,7 +144,7 @@ public class ReseauServiceTest {
         // On doit d'abord démarrer pour initialiser le callback interne
         reseauService.demarrerSurveillance(activity, iconeWifi, rappelReseau);
 
-        reseauService.arreterSurveillance(activity);
+        reseauService.arreterSurveillance();
 
         // Vérifie qu'on appelle bien la méthode statique avec le bon callback
         mockedEtatReseau.verify(() -> EtatReseau.arreterSurveillance(eq(activity), eq(networkCallback)));

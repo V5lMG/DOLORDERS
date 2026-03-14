@@ -17,7 +17,7 @@ public class LigneCommande implements Serializable {
 
     /** L'objet article associé à cette ligne */
     @SerializedName("article")
-    private Article article;
+    private final Article article;
 
     /** Nombre d'articles commandés */
     @SerializedName("quantite")
@@ -82,16 +82,6 @@ public class LigneCommande implements Serializable {
     /** Définit la date de saisie. */
     public void setTmsSaisie(String tmsSaisie) {
         this.tmsSaisie = tmsSaisie;
-    }
-
-    /** Retourne le statut de synchronisation. */
-    public int getMajEffectue() {
-        return majEffectue;
-    }
-
-    /** Définit le statut de synchronisation. */
-    public void setMajEffectue(int majEffectue) {
-        this.majEffectue = majEffectue;
     }
 
     /**

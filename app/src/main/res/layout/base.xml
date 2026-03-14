@@ -35,7 +35,7 @@
         <View
             android:id="@+id/footer_background"
             android:layout_width="0dp"
-            android:layout_height="35dp"
+            android:layout_height="@dimen/base_hauteur_footer"
             android:background="@color/bleu_dolibarr"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -47,7 +47,7 @@
             android:layout_height="wrap_content"
             android:text="@string/page_aide"
             android:textColor="@color/blanc"
-            android:textSize="14sp"
+            android:textSize="@dimen/base_taille_texte_aide"
 
             android:background="@color/transparent"
             android:onClick="onClickAide"

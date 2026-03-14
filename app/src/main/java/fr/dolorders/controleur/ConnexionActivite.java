@@ -28,6 +28,8 @@ import fr.dolorders.utilitaire.AideUtilitaire;
  * Écran de connexion à l'API.
  * Valide les champs, déclenche l'auth,
  * gère l'historique d'URL et redirige.
+ *
+ * @author Erwan Thierry
  */
 public class ConnexionActivite extends AppCompatActivity {
 

@@ -14,25 +14,27 @@ import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
- * Service gérant la logique métier liée aux clients.
- * (Validation, Vérification doublons, Persistance).
+ * Service gerant la logique metier liee aux clients.
+ * (Validation, Verification doublons, Persistance).
  *
  * @author Valentin Munier-Génie
  */
 public class ClientService {
 
-    /** Nom du fichier local contenant les clients saisis sur l’appareil. */
+    /** Nom du fichier local contenant les clients saisis sur l'appareil. */
     private static final String NOM_FICHIER_CLIENTS = "clients_local.json";
 
-    /** Nom du fichier contenant les clients importés (référence). */
-    private static final String NOM_FICHIER_CLIENTS_IMPORTE = "clients_importe.json";
+    /** Nom du fichier contenant les clients importes (reference). */
+    private static final String NOM_FICHIER_CLIENTS_IMPORTE =
+            "clients_importe.json";
 
     /** Codes de retour pour la gestion des erreurs. */
     public static final String RETOUR_ERREUR_TECHNIQUE = "ERREUR_TECHNIQUE";
     public static final String RETOUR_CLIENT_EXISTE = "CLIENT_EXISTE";
 
     public static final String RETOUR_NOM_OBLIGATOIRE = "NOM_OBLIGATOIRE";
-    public static final String RETOUR_ADRESSE_OBLIGATOIRE = "ADRESSE_OBLIGATOIRE";
+    public static final String RETOUR_ADRESSE_OBLIGATOIRE =
+            "ADRESSE_OBLIGATOIRE";
     public static final String RETOUR_VILLE_OBLIGATOIRE = "VILLE_OBLIGATOIRE";
     public static final String RETOUR_CP_OBLIGATOIRE = "CP_OBLIGATOIRE";
     public static final String RETOUR_CP_FORMAT = "CP_FORMAT";
@@ -40,7 +42,7 @@ public class ClientService {
     public static final String PREFIXE_TEL = "TEL_";
     public static final String PREFIXE_MAIL = "MAIL_";
 
-    /** Tableaux de constantes pour un retour propre et sans instanciation inutile. */
+    /** Tableaux de constantes pour un retour propre et optimise. */
     private static final String[] AUCUNE_ERREUR = {};
     private static final String[] ERR_TECHNIQUE = {
             RETOUR_ERREUR_TECHNIQUE
@@ -52,140 +54,168 @@ public class ClientService {
     /** Service de stockage. */
     private final ClientStockage clientStockage;
 
-    /** Service pour le nom, prénom et l'id de l'utilisateur. */
+    /** Service pour le nom, prenom et l'id de l'utilisateur. */
     private final PreferenceService preferenceService;
 
     /**
      * Constructeur du service.
      *
-     * @param context contexte de l'application
+     * @param context Contexte de l'application
      */
     public ClientService(Context context) {
-        this.clientStockage = new ClientStockage(context, NOM_FICHIER_CLIENTS, NOM_FICHIER_CLIENTS_IMPORTE);
+        this.clientStockage = new ClientStockage(
+                context,
+                NOM_FICHIER_CLIENTS,
+                NOM_FICHIER_CLIENTS_IMPORTE
+        );
         this.preferenceService = new PreferenceService(context);
     }
 
     /**
-     * Tente de créer ou de modifier un client.
+     * Tente de creer ou de modifier un client.
      *
-     * @param client Le client à traiter
-     * @return un tableau de codes indiquant le résultat (vide si succès)
+     * @param client Le client a traiter
+     * @return Un tableau de codes indiquant le resultat (vide si succes)
      */
     public String[] traiterEnregistrementClient(Client client) {
-        client.setCommercialName(preferenceService.getNomPrenomUtilisateur());
-        client.setFkUserSaisie(preferenceService.getUtilisateurId());
+        String nomVendeur = preferenceService.getNomPrenomUtilisateur();
+        client.setCommercialName(nomVendeur);
+
+        int idUser = preferenceService.getUtilisateurId();
+        client.setFkUserSaisie(idUser);
+
         preparerHorodatages(client);
 
-        String[] erreurs = validerDonnees(client);
+        String[] result = validerDonnees(client);
 
-        if (erreurs.length > 0) {
-            return erreurs;
+        if (result.length == 0) {
+            result = executerPersistance(client);
         }
 
-        return executerPersistance(client);
+        return result;
     }
 
     /**
-     * Gère l'écriture réelle dans le stockage et la détection de doublons.
+     * Gere l'ecriture dans le stockage et la detection de doublons.
      *
-     * @param client Le client à enregistrer
-     * @return tableau de codes d'erreurs (ERR_EXISTE, ERR_TECHNIQUE ou AUCUNE_ERREUR)
+     * @param client Le client a enregistrer
+     * @return Tableau de codes d'erreurs
      */
     private String[] executerPersistance(Client client) {
+        String[] result;
         boolean estModif = (client.getMajEnCours() == 1);
 
         try {
-            // Lors d'une création (pas de majEnCours), on vérifie le doublon AVANT d'ajouter.
-            // Lors d'une modification, on vérifie si un AUTRE client possède déjà ces infos.
             if (clientStockage.clientExisteDeja(client)) {
-                return ERR_EXISTE;
-            }
-
-            if (estModif) {
-                clientStockage.modifierDansLocal(client);
-                client.setMajEnCours(0);
+                result = ERR_EXISTE;
             } else {
-                clientStockage.ajouterDansLocal(client);
+                if (estModif) {
+                    clientStockage.modifierDansLocal(client);
+                    client.setMajEnCours(0);
+                } else {
+                    clientStockage.ajouterDansLocal(client);
+                }
+                result = AUCUNE_ERREUR;
             }
-            return AUCUNE_ERREUR;
-
         } catch (IOException | JSONException e) {
-            return ERR_TECHNIQUE;
+            result = ERR_TECHNIQUE;
         }
+
+        return result;
     }
 
     /**
      * Initialise les marqueurs temporels du client.
+     *
+     * @param client L'objet a horodater
      */
     private void preparerHorodatages(Client client) {
+        String maintenant = DateUtilitaire.getMaintenantDate();
         if (client.getMajEnCours() == 1) {
-            client.setTmsModifiee(DateUtilitaire.getMaintenantDate());
+            client.setTmsModifiee(maintenant);
         } else {
-            client.setTmsSaisie(DateUtilitaire.getMaintenantDate());
+            client.setTmsSaisie(maintenant);
         }
     }
 
     /**
      * Supprime un client du stockage local via son objet.
      *
-     * @param client Le client à supprimer
-     * @return true si la suppression a réussi, false sinon
+     * @param client Le client a supprimer
+     * @return True si la suppression a reussi, false sinon
      */
     public boolean supprimerClient(Client client) {
-        if (client == null) return false;
-        return supprimerClientParId(client.getId());
+        boolean succes = false;
+        if (client != null) {
+            succes = supprimerClientParId(client.getId());
+        }
+        return succes;
     }
 
     /**
      * Supprime un client du stockage local via son ID.
      *
      * @param id L'identifiant unique du client
-     * @return true si la suppression a réussi, false sinon
+     * @return True si la suppression a reussi, false sinon
      */
     public boolean supprimerClientParId(String id) {
-        boolean succes;
+        boolean succes = false;
         try {
             clientStockage.supprimerDansLocal(id);
             succes = true;
         } catch (Exception e) {
-            succes = false;
+            // L'exception est interceptee et le succes reste false
         }
         return succes;
     }
 
     /**
-     * Récupère la liste complète des clients locaux.
+     * Recupere la liste complete des clients locaux.
+     *
+     * @return La liste des clients locaux ou une liste vide en cas d'erreur
      */
     public List<Client> recupererTousLesClientsLocaux() {
+        List<Client> resultat;
         try {
-            return clientStockage.recupererListeComplete();
+            resultat = clientStockage.recupererListeComplete();
         } catch (IOException | JSONException e) {
-            return new ArrayList<>();
+            resultat = new ArrayList<>();
         }
+        return resultat;
     }
 
     /**
      * Recherche un client par son ID dans la liste locale.
      *
-     * @param id L'identifiant du client à rechercher.
-     * @return L'objet Client complet s'il est trouvé, sinon null.
+     * @param id L'identifiant du client a rechercher
+     * @return L'objet Client complet s'il est trouve, sinon null
      */
     public Client recupererClientParId(String id) {
-        if (id == null || id.isEmpty()){
-            return null;
-        }
+        Client clientTrouve = null;
 
-        List<Client> tousLesClients = recupererTousLesClientsLocaux();
-        for (Client client : tousLesClients) {
-            if (id.equals(client.getId())) {
-                return client;
+        if (id != null && !id.isEmpty()) {
+            List<Client> tousLesClients = recupererTousLesClientsLocaux();
+            int i = 0;
+            boolean trouve = false;
+
+            while (i < tousLesClients.size() && !trouve) {
+                Client clientCourant = tousLesClients.get(i);
+                if (id.equals(clientCourant.getId())) {
+                    clientTrouve = clientCourant;
+                    trouve = true;
+                }
+                i++;
             }
         }
-        return null;
+
+        return clientTrouve;
     }
 
     /**
-     * Valide les règles métier sur les champs (Validation cumulative).
+     * Valide les regles metier sur les champs (Validation cumulative).
+     *
+     * @param client Le client a valider
+     * @return Tableau contenant les eventuelles erreurs
      */
     private String[] validerDonnees(Client client) {
         List<String> erreurs = new ArrayList<>();
@@ -219,10 +249,10 @@ public class ClientService {
     }
 
     /**
-     * Vérifie si une chaîne de caractères est considérée comme vide.
+     * Verifie si une chaine de caracteres est consideree comme vide.
      *
-     * @param str La chaîne de caractères à tester.
-     * @return Vrai si la chaîne est nulle ou vide, faux sinon.
+     * @param str La chaine de caracteres a tester
+     * @return Vrai si la chaine est nulle ou vide, faux sinon
      */
     private boolean estVide(String str) {
         return str == null || str.trim().isEmpty();

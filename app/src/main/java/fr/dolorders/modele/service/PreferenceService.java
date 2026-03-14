@@ -19,36 +19,43 @@ import java.util.Set;
 import fr.dolorders.utilitaire.CryptoUtilitaire;
 
 /**
- * Service centralisant la persistance des données locales.
- * Ce service agit comme une façade pour toutes les opérations de stockage :
- * 1. Fichiers internes (JSON brut importé/exporté).
- * 2. Préférences partagées standards (URL, Historique, Identité).
- * 3. Préférences sécurisées (Token de session chiffré).
+ * Service centralisant la persistance des donnees locales.
+ * Agit comme une facade pour les fichiers et les preferences.
  *
  * @author Erwan Thierry
  * @author Valentin Munier-Génie
  */
 public class PreferenceService {
 
-    // Nom du fichier de préférences unique
+    /** Nom du fichier de preferences unique. */
     private static final String PREFS_NAME = "DolOrdersPrefs";
 
-    // Clés de stockage pour les préférences
+    /** Cle pour l'historique des URL. */
     private static final String KEY_URL_LIST = "url_list";
+
+    /** Cle pour l'URL courante. */
     private static final String KEY_CURRENT_URL = "current_url";
+
+    /** Cle pour le nom de l'utilisateur. */
     private static final String KEY_USER_NOM = "user_nom";
+
+    /** Cle pour le prenom de l'utilisateur. */
     private static final String KEY_USER_PRENOM = "user_prenom";
+
+    /** Cle pour l'ID de l'utilisateur. */
     private static final String KEY_USER_ID = "user_id";
+
+    /** Cle pour le token de session chiffre. */
     private static final String KEY_TOKEN_CHIFFRE = "api_token_enc";
+
+    /** Cle pour la date de la derniere synchro. */
     private static final String KEY_DERNIERE_SYNCHRO = "derniere_synchro";
 
     /** Contexte de l'application. */
     private final Context context;
 
     /**
-     * Initialise le service de fichiers.
-     * Le contexte est converti en ApplicationContext pour éviter
-     * les fuites de mémoire liées au cycle de vie des activités.
+     * Initialise le service de fichiers via le contexte applicatif.
      *
      * @param context Contexte Android
      */
@@ -58,18 +65,19 @@ public class PreferenceService {
 
     /**
      * Lit le contenu textuel d'un fichier du stockage interne.
-     * Retourne une chaîne vide si le fichier n'existe pas ou en cas d'erreur.
      *
-     * @param nomFichier Nom du fichier à lire
-     * @return Le contenu du fichier ou une chaîne vide
-     * @throws IOException En cas d'erreur de lecture (hors fichier inexistant)
+     * @param nomFichier Nom du fichier a lire
+     * @return Le contenu du fichier ou une chaine vide
+     * @throws IOException En cas d'erreur de lecture
      */
     public String lireFichier(String nomFichier) throws IOException {
-        String contenu = "";
+        String contenu;
         try {
             FileInputStream flux = context.openFileInput(nomFichier);
-            BufferedReader br = new BufferedReader(new InputStreamReader(flux));
+            InputStreamReader isr = new InputStreamReader(flux);
+            BufferedReader br = new BufferedReader(isr);
             StringBuilder sb = new StringBuilder();
+
             String ligne = br.readLine();
             while (ligne != null) {
                 sb.append(ligne);
@@ -78,29 +86,30 @@ public class PreferenceService {
             flux.close();
             contenu = sb.toString();
         } catch (FileNotFoundException e) {
-            contenu = "";
+            contenu = ""; // Retourne une chaine vide si le fichier n'existe pas
         }
         return contenu;
     }
 
     /**
-     * Écrit ou écrase un contenu dans un fichier du stockage interne.
-     * Le fichier est créé en mode privé (accessible uniquement par l'application).
+     * Ecrit ou ecrase un contenu dans un fichier du stockage interne.
      *
      * @param nomFichier Nom du fichier cible
-     * @param contenu Données textuelles à écrire
-     * @throws IOException En cas d'erreur d'écriture
+     * @param contenu Donnees textuelles a ecrire
+     * @throws IOException En cas d'erreur d'ecriture
      */
-    public void ecrireFichier(String nomFichier, String contenu) throws IOException {
-        FileOutputStream fichier = context.openFileOutput(nomFichier, Context.MODE_PRIVATE);
+    public void ecrireFichier(
+            String nomFichier, String contenu) throws IOException {
+        int mode = Context.MODE_PRIVATE;
+        FileOutputStream fichier = context.openFileOutput(nomFichier, mode);
         fichier.write(contenu.getBytes());
         fichier.close();
     }
 
     /**
-     * Sauvegarde l'URL courante et l'ajoute à l'historique sans doublon.
+     * Sauvegarde l'URL courante et l'ajoute a l'historique sans doublon.
      *
-     * @param url Nouvelle URL validée
+     * @param url Nouvelle URL validee
      */
     public void sauvegarderUrlEtHistorique(String url) {
         SharedPreferences prefs = getPrefs();
@@ -108,7 +117,8 @@ public class PreferenceService {
 
         editor.putString(KEY_CURRENT_URL, url);
 
-        Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, new HashSet<>());
+        Set<String> setDefaut = new HashSet<>();
+        Set<String> setUrls = prefs.getStringSet(KEY_URL_LIST, setDefaut);
         Set<String> nouveauSet = new HashSet<>(setUrls);
 
         if (!nouveauSet.contains(url)) {
@@ -119,50 +129,51 @@ public class PreferenceService {
     }
 
     /**
-     * Récupère la dernière URL configurée.
+     * Recupere la derniere URL configuree.
      *
-     * @return L'URL ou null si aucune n'est définie
+     * @return L'URL ou null si aucune n'est definie
      */
     public String getUrlCourante() {
         return getPrefs().getString(KEY_CURRENT_URL, null);
     }
 
     /**
-     * Récupère la liste complète des URLs précédemment utilisées.
+     * Recupere la liste complete des URLs precedemment utilisees.
      *
-     * @return Un ensemble d'URLs (jamais null, vide par défaut)
+     * @return Un ensemble d'URLs (jamais null, vide par defaut)
      */
     public Set<String> getHistoriqueUrls() {
         return getPrefs().getStringSet(KEY_URL_LIST, new HashSet<>());
     }
 
     /**
-     * Enregistre l'identité de l'utilisateur connecté.
+     * Enregistre l'identite de l'utilisateur connecte.
      *
      * @param nom Nom de famille
-     * @param prenom Prénom
+     * @param prenom Prenom
+     * @param id Identifiant technique
      */
     public void sauvegarderIdentite(String nom, String prenom, int id) {
-        getPrefs().edit()
-                  .putString(KEY_USER_NOM, nom)
-                  .putString(KEY_USER_PRENOM, prenom)
-                  .putInt(KEY_USER_ID, id)
-                  .apply();
+        SharedPreferences.Editor ed = getPrefs().edit();
+        ed.putString(KEY_USER_NOM, nom);
+        ed.putString(KEY_USER_PRENOM, prenom);
+        ed.putInt(KEY_USER_ID, id);
+        ed.apply();
     }
 
     /**
      * Retourne le nom de l'utilisateur.
      *
-     * @return Le nom ou une chaîne vide
+     * @return Le nom ou une chaine vide
      */
     public String getNom() {
         return getPrefs().getString(KEY_USER_NOM, "");
     }
 
     /**
-     * Retourne le prénom de l'utilisateur.
+     * Retourne le prenom de l'utilisateur.
      *
-     * @return Le prénom ou une chaîne vide
+     * @return Le prenom ou une chaine vide
      */
     public String getPrenom() {
         return getPrefs().getString(KEY_USER_PRENOM, "");
@@ -171,15 +182,15 @@ public class PreferenceService {
     /**
      * Construit le nom complet de l'utilisateur.
      *
-     * @return nom complet "Nom Prénom", ou vide si absent
+     * @return Nom complet "Nom Prenom", ou vide si absent
      */
     public String getNomPrenomUtilisateur() {
         String prenom = getPrenom();
         String nom = getNom();
+        String resultat = "";
 
         boolean aDuContenu = (!prenom.isEmpty() || !nom.isEmpty());
 
-        String resultat = "";
         if (aDuContenu) {
             resultat = nom + " " + prenom;
         }
@@ -190,25 +201,24 @@ public class PreferenceService {
     /**
      * Retourne l'id de l'utilisateur.
      *
-     * @return L'id ou une chaîne vide
+     * @return L'id ou 0 par defaut
      */
     public int getUtilisateurId() {
         return getPrefs().getInt(KEY_USER_ID, 0);
     }
 
     /**
-     * Supprime les données d'identité (utilisé lors de la déconnexion).
+     * Supprime les donnees d'identite.
      */
     public void effacerIdentite() {
-        getPrefs().edit()
-                  .remove(KEY_USER_NOM)
-                  .remove(KEY_USER_PRENOM)
-                  .apply();
+        SharedPreferences.Editor ed = getPrefs().edit();
+        ed.remove(KEY_USER_NOM);
+        ed.remove(KEY_USER_PRENOM);
+        ed.apply();
     }
 
     /**
-     * Chiffre le token API et le sauvegarde dans les préférences.
-     * Utilise CryptoUtilitaire pour le chiffrement AES via le Keystore.
+     * Chiffre le token API et le sauvegarde dans les preferences.
      *
      * @param token Le token en clair
      */
@@ -216,60 +226,60 @@ public class PreferenceService {
         if (token != null && !token.isEmpty()) {
             String tokenChiffre = CryptoUtilitaire.chiffrer(token);
             if (tokenChiffre != null) {
-                getPrefs().edit()
-                          .putString(KEY_TOKEN_CHIFFRE, tokenChiffre)
-                          .apply();
+                SharedPreferences.Editor ed = getPrefs().edit();
+                ed.putString(KEY_TOKEN_CHIFFRE, tokenChiffre);
+                ed.apply();
             }
         }
     }
 
     /**
-     * Récupère le token chiffré et le déchiffre à la volée.
+     * Recupere le token chiffre et le dechiffre a la volee.
      *
      * @return Le token en clair ou null si absent/erreur
      */
     public String getToken() {
-        String tokenChiffre = getPrefs().getString(KEY_TOKEN_CHIFFRE, null);
+        String resultat = null;
+        String chiffre = getPrefs().getString(KEY_TOKEN_CHIFFRE, null);
 
-        if (tokenChiffre == null) {
-            return null;
+        if (chiffre != null) {
+            resultat = CryptoUtilitaire.dechiffrer(chiffre);
         }
 
-        return CryptoUtilitaire.dechiffrer(tokenChiffre);
+        return resultat;
     }
 
     /**
      * Supprime le token de session.
      */
     public void effacerToken() {
-        getPrefs().edit()
-                  .remove(KEY_TOKEN_CHIFFRE)
-                  .apply();
+        SharedPreferences.Editor ed = getPrefs().edit();
+        ed.remove(KEY_TOKEN_CHIFFRE);
+        ed.apply();
     }
 
     /**
-     * Sauvegarde la date de la dernière synchronisation réussie dans les préférences.
+     * Sauvegarde la date de la derniere synchronisation.
      *
-     * @param date La date formatée à stocker.
+     * @param date La date formatee a stocker
      */
     public void sauvegarderDerniereSynchro(String date) {
-        getPrefs().edit()
-                .putString(KEY_DERNIERE_SYNCHRO, date)
-                .apply();
+        SharedPreferences.Editor ed = getPrefs().edit();
+        ed.putString(KEY_DERNIERE_SYNCHRO, date);
+        ed.apply();
     }
 
     /**
-     * Récupère la date de la dernière synchronisation enregistrée.
+     * Recupere la date de la derniere synchronisation.
      *
-     * @return La date formatée ou null si aucune synchronisation n'a été effectuée.
+     * @return La date formatee ou null si inexistante
      */
     public String getDerniereSynchro() {
         return getPrefs().getString(KEY_DERNIERE_SYNCHRO, null);
     }
 
     /**
-     * Helper privé pour obtenir l'instance SharedPreferences.
-     * Configure l'accès en mode privé sur le fichier unique de l'app.
+     * Helper prive pour obtenir l'instance SharedPreferences.
      *
      * @return L'instance SharedPreferences
      */

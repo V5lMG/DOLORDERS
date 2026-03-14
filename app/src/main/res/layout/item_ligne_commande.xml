@@ -40,6 +40,7 @@
             android:layout_width="@dimen/com_icon_btn_taille"
             android:layout_height="@dimen/com_icon_btn_taille"
             android:src="@android:drawable/ic_menu_edit"
+            android:contentDescription="@string/desc_btn_modifier_ligne"
             android:layout_marginEnd="@dimen/com_marge_entre_champs"
             app:tint="@color/noir"/>
 
@@ -47,6 +48,7 @@
             android:id="@+id/btn_supprimer_ligne"
             android:layout_width="@dimen/com_icon_btn_taille"
             android:layout_height="@dimen/com_icon_btn_taille"
+            android:contentDescription="@string/desc_btn_supprimer"
             android:src="@android:drawable/ic_menu_delete"
             app:tint="@color/rouge"/>
     </LinearLayout>

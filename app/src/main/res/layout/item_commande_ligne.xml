@@ -58,7 +58,7 @@
             android:layout_height="@dimen/com_icon_btn_taille"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_visualisation"
-            android:contentDescription="Visualiser"
+            android:contentDescription="@string/desc_btn_visualiser"
             android:layout_marginEnd="@dimen/com_detail_article_padding"
             app:tint="@color/noir"/>
 
@@ -69,7 +69,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_delete"
             app:tint="@color/rouge"
-            android:contentDescription="Supprimer"/>
+            android:contentDescription="@string/desc_btn_supprimer"/>
     </LinearLayout>
 
 </LinearLayout>

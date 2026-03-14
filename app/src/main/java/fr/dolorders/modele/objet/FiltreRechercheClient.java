@@ -38,7 +38,8 @@ public class FiltreRechercheClient {
      * @param ville Ville.
      * @param telephone Téléphone.
      */
-    public FiltreRechercheClient(String id, String nom, String adresse, String codePostal, String ville, String telephone) {
+    public FiltreRechercheClient(String id, String nom, String adresse,
+                                 String codePostal, String ville, String telephone) {
         this.id = id;
         this.nom = nom;
         this.adresse = adresse;
@@ -50,30 +51,42 @@ public class FiltreRechercheClient {
     /**
      * @return L'identifiant du filtre.
      */
-    public String getId() { return id; }
+    public String getId() {
+        return id;
+    }
 
     /**
      * @return Le nom du filtre.
      */
-    public String getNom() { return nom; }
+    public String getNom() {
+        return nom;
+    }
 
     /**
      * @return L'adresse du filtre.
      */
-    public String getAdresse() { return adresse; }
+    public String getAdresse() {
+        return adresse;
+    }
 
     /**
      * @return Le code postal du filtre.
      */
-    public String getCodePostal() { return codePostal; }
+    public String getCodePostal() {
+        return codePostal;
+    }
 
     /**
      * @return La ville du filtre.
      */
-    public String getVille() { return ville; }
+    public String getVille() {
+        return ville;
+    }
 
     /**
      * @return Le téléphone du filtre.
      */
-    public String getTelephone() { return telephone; }
+    public String getTelephone() {
+        return telephone;
+    }
 }

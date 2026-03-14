@@ -1,27 +1,27 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="160dp"
+    android:layout_height="@dimen/nav_header_hauteur"
     android:background="@drawable/header_wave"
     android:gravity="bottom"
     android:orientation="vertical"
-    android:paddingStart="24dp"
-    android:paddingEnd="24dp"
-    android:paddingBottom="35dp">
+    android:paddingStart="@dimen/nav_header_padding_horizontal"
+    android:paddingEnd="@dimen/nav_header_padding_horizontal"
+    android:paddingBottom="@dimen/nav_header_padding_bas">
 
     <ImageView
         android:id="@+id/img_logo_header_nav"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="@dimen/nav_header_taille_logo"
+        android:layout_height="@dimen/nav_header_taille_logo"
         android:scaleType="fitCenter"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="@dimen/nav_header_marge_bas_logo"
         android:src="@drawable/ic_client" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/nav_header_marge_haut_titre"
         android:text="@string/nom_app"
         android:textColor="@android:color/white"
-        android:textSize="20sp"
+        android:textSize="@dimen/nav_header_taille_titre"
         android:textStyle="bold" />
 </LinearLayout>

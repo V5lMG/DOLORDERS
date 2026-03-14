@@ -35,120 +35,82 @@ import fr.dolorders.modele.service.ReseauService;
 import fr.dolorders.utilitaire.AideUtilitaire;
 
 /**
- * Activité de base avec layout commun.
- * Gère l'injection du contenu, le header, le
- * drawer, et la surveillance réseau.
- * Les écrans hérités fournissent leur layout
- * via getLayoutContenu().
+ * Activite de base avec layout commun.
+ * Gere l'injection du contenu, le header et la surveillance reseau.
  *
  * @author Valentin Munier-Génie
  * @author Rodrigo Xavier Taborda
  */
-public abstract class BaseActivite extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
+public abstract class BaseActivite extends AppCompatActivity
+        implements NavigationView.OnNavigationItemSelectedListener {
 
-    /**
-     * Tiroir de navigation (drawer).
-     */
+    /** Tiroir de navigation lateral. */
     protected DrawerLayout widgetTiroir;
 
-    /**
-     * Menu de navigation.
-     */
+    /** Menu de navigation. */
     protected NavigationView widgetMenu;
 
-    /**
-     * Icône d'ouverture du tiroir.
-     */
+    /** Icone d'ouverture du tiroir. */
     protected ImageView widgetIconeMenu;
 
-    /**
-     * Logo entreprise dans le header.
-     */
+    /** Logo entreprise affiche dans le header. */
     protected ImageView widgetLogoEntreprise;
 
-    /**
-     * Icône de statut réseau (wifi).
-     */
+    /** Icone indiquant le statut du reseau. */
     protected ImageView widgetIconeStatutWifi;
 
-    /**
-     * Icône de la page (header bas).
-     */
+    /** Icone de la page courante. */
     protected ImageView widgetIconePage;
 
-    /**
-     * Nom de l'utilisateur connecté.
-     */
+    /** Nom de l'utilisateur connecte. */
     protected TextView widgetNomUtilisateurCo;
 
-    /**
-     * Titre de la page (header bas).
-     */
+    /** Titre de la page courante. */
     protected TextView widgetTitrePage;
 
-    /**
-     * Zone menu utilisateur (dropdown).
-     */
+    /** Zone du menu utilisateur (deconnexion). */
     protected LinearLayout widgetMenuUtilisateur;
 
-    /**
-     * Conteneur du bas de header.
-     */
+    /** Conteneur inferieur de l'entete. */
     protected View containerHeaderBas;
 
-    /**
-     * Conteneur titre standard.
-     */
+    /** Conteneur standard du titre. */
     protected View containerTitreStandard;
 
-    /**
-     * Conteneur des onglets synchro.
-     */
+    /** Conteneur des onglets de synchronisation. */
     protected View containerOngletsSynchro;
 
-    /**
-     * Service UI du header.
-     */
+    /** Gere l'affichage et les interactions de l'entete de l'application. */
     private HeaderUiService headerUiService;
 
-
-    /**
-     * Service du menu utilisateur.
-     */
+    /** Controle le menu deroulant de l'utilisateur et la deconnexion. */
     private MenuDeconnexionService menuDeconnexionService;
 
-    /**
-     * Service de navigation du drawer.
-     */
-    private final MenuNavigationService menuNavigationService = new MenuNavigationService();
+    /** Pilote la navigation au sein du tiroir lateral gauche. */
+    private final MenuNavigationService menuNavigationService =
+            new MenuNavigationService();
 
-    /**
-     * Service de surveillance réseau.
-     */
+    /** Surveille l'etat de la connectivite internet de l'appareil. */
     private final ReseauService reseauService = new ReseauService();
 
-    /**
-     * Service de gestion des clients.
-     */
+    /** Fournit l'acces aux donnees et actions liees aux clients. */
     private ClientService clientService;
 
-    /**
-     * Service de gestion des commandes.
-     */
+    /** Fournit l'acces aux donnees et actions liees aux commandes. */
     private CommandeService commandeService;
 
     /**
-     * Fournit le layout de contenu.
+     * Fournit l'identifiant du layout de l'ecran courant.
      *
-     * @return resId du layout écran
+     * @return L'identifiant de la ressource layout
      */
     @LayoutRes
     protected abstract int getLayoutContenu();
 
     /**
-     * Initialise le layout commun et le contenu.
+     * Initialise l'activite et charge le layout conteneur de base.
      *
-     * @param savedInstanceState état sauvegardé
+     * @param savedInstanceState Etat sauvegarde de l'instance
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -164,30 +126,30 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Démarre la surveillance réseau.
-     * Déclenche le chargement du logo quand
-     * la connexion est validée.
+     * Demarre la surveillance du reseau et charge le logo si possible.
      */
     @Override
     protected void onStart() {
         super.onStart();
 
-        reseauService.demarrerSurveillance(this, widgetIconeStatutWifi, new ReseauService.RappelReseau() {
-            @Override
-            public void onConnecte() {
-                chargerLogoEntreprise();
-            }
-            @Override
-            public void onDeconnecte() {
-                // rien
-            }
-        });
+        reseauService.demarrerSurveillance(
+                this,
+                widgetIconeStatutWifi,
+                new ReseauService.RappelReseau() {
+                    @Override
+                    public void onConnecte() {
+                        chargerLogoEntreprise();
+                    }
+                    @Override
+                    public void onDeconnecte() {
+                        // Aucun traitement specifique necessaire
+                    }
+                }
+        );
     }
 
     /**
-     * Rappel du cycle de vie de l'activité.
-     * Déclenche la mise à jour des éléments visuels du menu de navigation,
-     * notamment les compteurs (badges) des clients et des commandes.
+     * Rafraichit les elements visuels lors de la reprise de l'activite.
      */
     @Override
     protected void onResume() {
@@ -196,53 +158,69 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Arrête la surveillance réseau.
+     * Arrete la surveillance reseau pour preserver les ressources.
      */
     @Override
     protected void onStop() {
         super.onStop();
-        reseauService.arreterSurveillance(this);
+        reseauService.arreterSurveillance();
     }
 
     /**
-     * Injecte le layout écran dans le container.
+     * Injecte le layout specifique a l'ecran dans le conteneur principal.
      */
     private void injecterContenu() {
         FrameLayout container = findViewById(R.id.base_content);
-        View contenu = LayoutInflater.from(this).inflate(getLayoutContenu(), container, false);
+        View contenu = LayoutInflater.from(this)
+                .inflate(getLayoutContenu(), container, false);
         container.addView(contenu);
     }
 
     /**
-     * Configure l'entête et le drawer.
+     * Configure l'entete de l'application et ses fonctionnalites.
      *
-     * @param titrePage resId du titre
-     * @param idIcone resId de l'icône
-     * @param afficherBasHeader true si visible
+     * @param titrePage Identifiant du titre a afficher
+     * @param idIcone Identifiant de l'icone de la page
+     * @param afficherBasHeader Vrai pour afficher la section inferieure
      */
-    public void configurerEntete(int titrePage, int idIcone, boolean afficherBasHeader) {
+    public void configurerEntete(
+            int titrePage,
+            int idIcone,
+            boolean afficherBasHeader) {
 
         binderVuesCommunes();
         binderVuesBasHeader();
 
-        headerUiService.configurerAffichageBasHeader(containerHeaderBas, afficherBasHeader);
+        headerUiService.configurerAffichageBasHeader(
+                containerHeaderBas,
+                afficherBasHeader
+        );
 
         if (afficherBasHeader) {
-            headerUiService.activerModeStandard(containerTitreStandard, containerOngletsSynchro);
-            headerUiService.appliquerTitreEtIcone(widgetTitrePage, widgetIconePage, titrePage, idIcone);
+            headerUiService.activerModeStandard(
+                    containerTitreStandard,
+                    containerOngletsSynchro
+            );
+            headerUiService.appliquerTitreEtIcone(
+                    widgetTitrePage,
+                    widgetIconePage,
+                    titrePage,
+                    idIcone
+            );
         }
 
         headerUiService.appliquerNomUtilisateur(widgetNomUtilisateurCo);
-        menuDeconnexionService.attacherMenuUtilisateur(this, widgetMenuUtilisateur);
+        menuDeconnexionService.attacherMenuUtilisateur(
+                this,
+                widgetMenuUtilisateur
+        );
 
-        if (reseauService.estConnecte()) {
-            chargerLogoEntreprise();
-        }
+        chargerLogoEntreprise();
         configurerDrawer();
     }
 
     /**
-     * Lie les vues communes du layout base.
+     * Lie les elements principaux de l'interface utilisateur.
      */
     private void binderVuesCommunes() {
         widgetTiroir           = findViewById(R.id.drawer_layout);
@@ -255,21 +233,23 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Lie les vues du bas de header.
+     * Lie les elements de la partie inferieure de l'entete.
      */
     private void binderVuesBasHeader() {
-        containerHeaderBas      = findViewById(R.id.header_bas);
-        containerTitreStandard  = findViewById(R.id.container_titre_standard);
-        widgetIconePage         = findViewById(R.id.page_logo);
-        widgetTitrePage         = findViewById(R.id.page_titre);
+        containerHeaderBas     = findViewById(R.id.header_bas);
+        containerTitreStandard = findViewById(R.id.container_titre_standard);
+        widgetIconePage        = findViewById(R.id.page_logo);
+        widgetTitrePage        = findViewById(R.id.page_titre);
     }
 
     /**
-     * Configure le drawer et ses événements.
+     * Parametre les actions d'ouverture et d'ecoute du menu lateral.
      */
     private void configurerDrawer() {
         if (widgetIconeMenu != null) {
-            widgetIconeMenu.setOnClickListener(v -> menuNavigationService.ouvrirTiroir(widgetTiroir));
+            widgetIconeMenu.setOnClickListener(
+                    v -> menuNavigationService.ouvrirTiroir(widgetTiroir)
+            );
         }
 
         if (widgetMenu != null) {
@@ -278,27 +258,30 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Délègue la navigation via le service dédié.
+     * Traite les clics sur les elements du menu de navigation.
      *
-     * @param item item sélectionné
-     * @return true si géré
+     * @param item L'element selectionne
+     * @return Vrai si l'action a ete prise en charge
      */
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
-        return menuNavigationService.gererNavigation(this, widgetTiroir, item.getItemId());
+        return menuNavigationService.gererNavigation(
+                this,
+                widgetTiroir,
+                item.getItemId()
+        );
     }
 
     /**
-     * Charge le logo et met à jour l'ImageView.
+     * Recupere et applique le logo de l'entreprise depuis le service.
      */
     private void chargerLogoEntreprise() {
-
         EntrepriseService service = new EntrepriseService(this);
 
         service.recupererLogoEntreprise(new EntrepriseService.RappelLogo() {
             @Override
             public void enSucces(Bitmap bitmap) {
-                if (widgetLogoEntreprise != null) {
+                if (widgetLogoEntreprise != null && bitmap != null) {
                     widgetLogoEntreprise.setImageBitmap(bitmap);
                 }
                 appliquerLogoAuMenu(bitmap);
@@ -306,45 +289,56 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
 
             @Override
             public void enErreur(String message) {
-                // logo par défaut
+                // Le logo par defaut reste en place
             }
         });
     }
 
     /**
-     * Met à jour les éléments visuels du menu latéral (badges).
+     * Met a jour les pastilles de compteur sur le menu de navigation.
      */
     public void actualiserMenu() {
-        if (widgetMenu == null) return;
+        if (widgetMenu != null) {
+            int nbClients = clientService
+                    .recupererTousLesClientsLocaux().size();
+            int nbCommandes = commandeService
+                    .recupererToutesLesCommandesLocales().size();
 
-        int nbClients = clientService.recupererTousLesClientsLocaux().size();
-        int nbCommandes = commandeService.recupererToutesLesCommandesLocales().size();
-
-        actualiserBadgeItem(R.id.nav_clients, nbClients);
-        actualiserBadgeItem(R.id.nav_commandes, nbCommandes);
+            actualiserBadgeItem(R.id.nav_clients, nbClients);
+            actualiserBadgeItem(R.id.nav_commandes, nbCommandes);
+        }
     }
 
     /**
-     * Trouve le badge d'un item spécifique et met à jour son texte.
+     * Modifie le texte du badge pour un element precis du menu.
+     *
+     * @param idItem L'identifiant de l'element du menu
+     * @param nombre La valeur a afficher
      */
     private void actualiserBadgeItem(int idItem, int nombre) {
         MenuItem item = widgetMenu.getMenu().findItem(idItem);
         if (item != null && item.getActionView() != null) {
-            TextView badge = item.getActionView().findViewById(R.id.badge_text);
+            TextView badge = item.getActionView()
+                    .findViewById(R.id.badge_text);
+
             if (badge != null) {
-                badge.setText(String.format(Locale.getDefault(), "%d", nombre));
+                String texte = String.format(Locale.getDefault(), "%d", nombre);
+                badge.setText(texte);
             }
         }
     }
 
     /**
-     * Applique le bitmap du logo à l'ImageView
-     * située dans le header du menu latéral.
+     * Place l'image de l'entreprise dans l'entete du menu lateral.
+     *
+     * @param bitmap L'image a afficher
      */
     private void appliquerLogoAuMenu(Bitmap bitmap) {
         if (widgetMenu != null && widgetMenu.getHeaderCount() > 0) {
             View header = widgetMenu.getHeaderView(0);
-            ImageView logoHeaderNav = header.findViewById(R.id.img_logo_header_nav);
+            ImageView logoHeaderNav = header.findViewById(
+                    R.id.img_logo_header_nav
+            );
             if (logoHeaderNav != null && bitmap != null) {
                 logoHeaderNav.setImageBitmap(bitmap);
             }
@@ -352,22 +346,22 @@ public abstract class BaseActivite extends AppCompatActivity implements Navigati
     }
 
     /**
-     * Gère l'événement de clic sur le bouton d'aide.
-     * Déclenche l'ouverture du manuel d'utilisation au format PDF.
-     * @param v La vue ayant déclenché l'événement.
+     * Ouvre le manuel d'utilisation au clic sur l'aide.
+     *
+     * @param v La vue ayant declenche l'evenement
      */
     public void onClickAide(View v) {
-        // Lancement de l'ouverture du PDF via notre utilitaire
         AideUtilitaire.ouvrirManuel(this);
     }
 
     /**
-     * Masque le clavier virtuel si celui-ci est affiché.
+     * Force la fermeture du clavier virtuel a l'ecran.
      */
     protected void masquerClavier() {
         View vue = this.getCurrentFocus();
         if (vue != null) {
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            InputMethodManager imm = (InputMethodManager)
+                    getSystemService(Context.INPUT_METHOD_SERVICE);
             if (imm != null) {
                 imm.hideSoftInputFromWindow(vue.getWindowToken(), 0);
             }

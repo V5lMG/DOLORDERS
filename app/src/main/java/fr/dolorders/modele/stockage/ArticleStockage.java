@@ -19,102 +19,114 @@ import fr.dolorders.modele.objet.Article;
 import fr.dolorders.modele.service.PreferenceService;
 
 /**
- * Gestion du stockage des articles (produits/services) sur fichiers internes.
- * <p>
- * Contrairement aux clients, les articles sont généralement en lecture seule
- * sur l'application (importés depuis Dolibarr).
- * </p>
+ * Gestion du stockage des articles sur fichiers internes.
  *
  * @author Erwan Thierry
  */
 public class ArticleStockage {
 
-    /** Nom du fichier JSON stockant la liste des articles importés. */
+    /** Nom du fichier JSON stockant la liste des articles importes. */
     private static final String FICHIER_ARTICLES = "articles_importe.json";
 
-    private final Context context;
-
+    /** Service de gestion des preferences. */
     private final PreferenceService preferenceService;
 
     /**
-     * Constructeur.
+     * Constructeur initialisant les services.
      *
-     * @param context Contexte de l'application (nécessaire pour l'accès fichiers).
+     * @param context Contexte Android
      */
     public ArticleStockage(Context context) {
-        this.context = context;
         this.preferenceService = new PreferenceService(context);
     }
 
     /**
-     * Sauvegarde la liste complète des articles récupérés depuis Dolibarr.
-     * <p>
-     * Cette méthode écrase le fichier précédent. On part du principe que
-     * la synchronisation met à jour tout le catalogue.
-     * </p>
+     * Sauvegarde la liste complete des articles.
      *
-     * @param articles La liste des objets Article à stocker.
+     * @param articles Liste d'articles a stocker
+     * @throws IOException Erreur d'ecriture
+     * @throws JSONException Erreur de formatage
      */
-    public void sauvegarderArticlesImportes(List<Article> articles) throws IOException, JSONException {
+    public void sauvegarderArticlesImportes(List<Article> articles)
+            throws IOException, JSONException {
         JSONArray jsonArray = new JSONArray();
 
         for (Article article : articles) {
-            try {
-                JSONObject jsonObject = new JSONObject();
-                jsonObject.put("id", article.getId());
-                jsonObject.put("ref", article.getRef());
-                jsonObject.put("label", article.getLabel());
-                jsonObject.put("price", article.getPrixHT());
-                jsonObject.put("tva_tx", article.getTvaTx());
-
-                jsonArray.put(jsonObject);
-            } catch (JSONException e) {
-                Log.e("ArticleStockage", "Erreur lors de la conversion d'un article en JSON", e);
-            }
+            ajouterArticleAuTableau(jsonArray, article);
         }
 
         preferenceService.ecrireFichier(FICHIER_ARTICLES, jsonArray.toString(4));
     }
 
     /**
-     * Récupère la liste des articles stockés localement.
+     * Ajoute un article converti en JSON dans un tableau.
      *
-     * @return Une liste d'objets Article (vide si fichier inexistant ou erreur).
+     * @param array Tableau cible
+     * @param art Article a convertir
+     */
+    private void ajouterArticleAuTableau(JSONArray array, Article art) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("id", art.getId());
+            jsonObject.put("ref", art.getRef());
+            jsonObject.put("label", art.getLabel());
+            jsonObject.put("price", art.getPrixHT());
+            jsonObject.put("tva_tx", art.getTvaTx());
+
+            array.put(jsonObject);
+        } catch (JSONException e) {
+            Log.e("ArticleStockage", "Erreur conversion JSON", e);
+        }
+    }
+
+    /**
+     * Recupere la liste des articles stockes.
+     *
+     * @return Liste d'articles
+     * @throws IOException Erreur de lecture
      */
     public List<Article> recupererArticles() throws IOException {
         List<Article> articles = new ArrayList<>();
         String jsonContent = preferenceService.lireFichier(FICHIER_ARTICLES);
 
-        if (jsonContent == null || jsonContent.isEmpty()) {
-            return articles;
-        }
-
-        try {
-            JSONArray jsonArray = new JSONArray(jsonContent);
-
-            for (int i = 0; i < jsonArray.length(); i++) {
-                JSONObject obj = jsonArray.getJSONObject(i);
-
-                Article article = new Article();
-                article.setId(obj.optString("id"));
-                article.setRef(obj.optString("ref"));
-                article.setLabel(obj.optString("label"));
-                article.setPrixHT(obj.optString("price"));
-                article.setTvaTx(obj.optString("tva_tx"));
-
-                articles.add(article);
-            }
-        } catch (JSONException e) {
-            Log.e("ArticleStockage", "Erreur lors de la lecture du fichier articles", e);
+        if (jsonContent != null && !jsonContent.isEmpty()) {
+            parserContenuJson(jsonContent, articles);
         }
 
         return articles;
     }
 
     /**
-     * Supprime le fichier des articles
+     * Parse une chaine JSON pour remplir une liste d'articles.
+     *
+     * @param json Chaine JSON brute
+     * @param liste Liste cible
      */
-    public void effacerTout() {
-        context.deleteFile(FICHIER_ARTICLES);
+    private void parserContenuJson(String json, List<Article> liste) {
+        try {
+            JSONArray jsonArray = new JSONArray(json);
+            for (int i = 0; i < jsonArray.length(); i++) {
+                JSONObject obj = jsonArray.getJSONObject(i);
+                liste.add(creerArticleDepuisJson(obj));
+            }
+        } catch (JSONException e) {
+            Log.e("ArticleStockage", "Erreur lecture fichier articles", e);
+        }
+    }
+
+    /**
+     * Transforme un objet JSON en instance d'Article.
+     *
+     * @param obj Objet JSON source
+     * @return Instance de l'article
+     */
+    private Article creerArticleDepuisJson(JSONObject obj) {
+        Article article = new Article();
+        article.setId(obj.optString("id"));
+        article.setRef(obj.optString("ref"));
+        article.setLabel(obj.optString("label"));
+        article.setPrixHT(obj.optString("price"));
+        article.setTvaTx(obj.optString("tva_tx"));
+        return article;
     }
 }

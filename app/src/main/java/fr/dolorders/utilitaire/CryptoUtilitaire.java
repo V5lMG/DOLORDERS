@@ -19,101 +19,109 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * Utilitaire de chiffrement AES-GCM utilisant le Keystore Android.
- * Permet de chiffrer des données manuellement avant stockage.
  *
  * @author Valentin Munier-Génie
  */
 public class CryptoUtilitaire {
 
-    /**
-     * Nom du fournisseur de stockage de clés Android.
-     * Utilise "AndroidKeyStore" pour garantir que les clés sont stockées
-     * dans le matériel sécurisé (TEE/StrongBox) et non accessibles par l'OS.
-     */
+    /** Nom du fournisseur de stockage de cles Android. */
     private static final String ANDROID_KEY_STORE = "AndroidKeyStore";
 
-    /**
-     * Identifiant unique de la clé cryptographique dans le Keystore.
-     */
+    /** Identifiant unique de la cle cryptographique dans le Keystore. */
     private static final String ALIAS_CLE = "DolOrdersSecKey";
 
-    /**
-     * Algorithme de chiffrement utilisé.
-     * - AES : Advanced Encryption Standard (Robuste).
-     * - GCM : Galois/Counter Mode (Assure la confidentialité ET l'intégrité).
-     * - NoPadding : Pas de remplissage requis pour le mode GCM.
-     */
+    /** Algorithme de chiffrement utilise (AES GCM sans remplissage). */
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
 
     /**
-     * Chiffre une chaîne de caractères.
-     * Le résultat contient l'IV (vecteur d'initialisation) et le message chiffré,
-     * séparés par deux points, le tout encodé en Base64.
+     * Chiffre une chaine de caracteres.
+     *
+     * @param dataEnClair Texte a chiffrer
+     * @return Chaine formattee "IV:CONTENU_CHIFFRE" ou null
      */
     public static String chiffrer(String dataEnClair) {
+        String resultat = null;
         try {
             SecretKey secretKey = getSecretKey();
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey);
 
             byte[] iv = cipher.getIV();
-            byte[] encryption = cipher.doFinal(dataEnClair.getBytes(StandardCharsets.UTF_8));
+            byte[] rawData = dataEnClair.getBytes(StandardCharsets.UTF_8);
+            byte[] encryption = cipher.doFinal(rawData);
 
-            String ivString = Base64.encodeToString(iv, Base64.DEFAULT).trim();
-            String contentString = Base64.encodeToString(encryption, Base64.DEFAULT).trim();
+            String ivStr = Base64.encodeToString(iv, Base64.DEFAULT).trim();
+            String contentStr = Base64.encodeToString(encryption,
+                    Base64.DEFAULT).trim();
 
-            // On stocke "IV:CONTENU_CHIFFRE" pour pouvoir déchiffrer plus tard
-            return ivString + ":" + contentString;
-
+            resultat = ivStr + ":" + contentStr;
         } catch (Exception e) {
             Log.e("CryptoUtilitaire", "Erreur chiffrement : " + e.getMessage());
-            return null;
         }
+        return resultat;
     }
 
     /**
-     * Déchiffre une chaîne précédemment chiffrée par cette classe.
+     * Dechiffre une chaine precedemment chiffree par cette classe.
+     *
+     * @param dataChiffree Chaine formattee "IV:CONTENU_CHIFFRE"
+     * @return Texte en clair ou null
      */
     public static String dechiffrer(String dataChiffree) {
-        if (dataChiffree == null || !dataChiffree.contains(":")) return null;
+        String resultat = null;
+        boolean estValide = dataChiffree != null && dataChiffree.contains(":");
 
-        try {
-            String[] parts = dataChiffree.split(":");
-            byte[] iv = Base64.decode(parts[0], Base64.DEFAULT);
-            byte[] encryptedData = Base64.decode(parts[1], Base64.DEFAULT);
+        if (estValide) {
+            try {
+                String[] parts = dataChiffree.split(":");
+                byte[] iv = Base64.decode(parts[0], Base64.DEFAULT);
+                byte[] encryptedData = Base64.decode(parts[1], Base64.DEFAULT);
 
-            SecretKey secretKey = getSecretKey();
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            GCMParameterSpec spec = new GCMParameterSpec(128, iv);
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, spec);
+                SecretKey secretKey = getSecretKey();
+                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+                GCMParameterSpec spec = new GCMParameterSpec(128, iv);
+                cipher.init(Cipher.DECRYPT_MODE, secretKey, spec);
 
-            byte[] decodedData = cipher.doFinal(encryptedData);
-            return new String(decodedData, StandardCharsets.UTF_8);
-
-        } catch (Exception e) {
-            Log.e("CryptoUtilitaire", "Erreur déchiffrement : " + e.getMessage());
-            return null;
+                byte[] decodedData = cipher.doFinal(encryptedData);
+                resultat = new String(decodedData, StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                Log.e("CryptoUtilitaire", "Erreur déchiffrement : "
+                        + e.getMessage());
+            }
         }
+        return resultat;
     }
 
     /**
-     * Récupère ou génère la clé secrète dans le Hardware Keystore.
+     * Recupere ou genere la cle secrete dans le Hardware Keystore.
+     *
+     * @return La cle secrete AES
+     * @throws Exception Si l'acces au Keystore echoue
      */
     private static SecretKey getSecretKey() throws Exception {
         KeyStore keyStore = KeyStore.getInstance(ANDROID_KEY_STORE);
         keyStore.load(null);
+        SecretKey key;
 
         if (!keyStore.containsAlias(ALIAS_CLE)) {
-            KeyGenerator keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE);
-            keyGenerator.init(
-                    new KeyGenParameterSpec.Builder(ALIAS_CLE,
-                            KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                            .build());
-            return keyGenerator.generateKey();
+            String algoAes = KeyProperties.KEY_ALGORITHM_AES;
+            KeyGenerator kg = KeyGenerator.getInstance(algoAes,
+                    ANDROID_KEY_STORE);
+
+            int purposes = KeyProperties.PURPOSE_ENCRYPT
+                    | KeyProperties.PURPOSE_DECRYPT;
+
+            kg.init(new KeyGenParameterSpec.Builder(ALIAS_CLE, purposes)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(
+                            KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .build());
+            key = kg.generateKey();
         } else {
-            return ((KeyStore.SecretKeyEntry) keyStore.getEntry(ALIAS_CLE, null)).getSecretKey();
+            KeyStore.Entry entry = keyStore.getEntry(ALIAS_CLE, null);
+            key = ((KeyStore.SecretKeyEntry) entry).getSecretKey();
         }
+
+        return key;
     }
 }

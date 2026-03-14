@@ -1,3 +1,7 @@
+/*
+ * Pas de copyright ni de droit d'auteur
+ * ClientTeleversementService.java
+ */
 package fr.dolorders.modele.service;
 
 import android.content.Context;
@@ -23,90 +27,152 @@ import fr.dolorders.modele.objet.Client;
 import fr.dolorders.modele.stockage.ClientStockage;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
+/**
+ * Service gerant l'envoi des clients locaux vers le serveur Dolibarr.
+ * Effectue d'abord la creation du tiers, puis l'insertion via DolOrders.
+ *
+ * @author Valentin Munier-Génie
+ */
 public class ClientTeleversementService {
 
+    /** Contexte de l'application. */
     private final Context appContext;
+
+    /** Service utilitaire pour les appels API. */
     private final ApiService apiService;
+
+    /** Service d'acces aux preferences (URL, Token). */
     private final PreferenceService preferenceService;
+
+    /** Service metier pour la gestion des clients. */
     private final ClientService clientService;
+
+    /** Service de stockage local des clients. */
     private final ClientStockage clientStockage;
+
+    /** File d'attente Volley pour les requetes reseau. */
     private RequestQueue fileRequete;
 
+    /**
+     * Initialise les services necessaires au televersement.
+     *
+     * @param context Contexte Android de l'application
+     */
     public ClientTeleversementService(Context context) {
         this.appContext = context.getApplicationContext();
         this.apiService = new ApiService(context);
         this.preferenceService = new PreferenceService(context);
         this.clientService = new ClientService(context);
-        this.clientStockage = new ClientStockage(context, "clients_local.json", "clients_importe.json");
+        this.clientStockage = new ClientStockage(
+                context,
+                "clients_local.json",
+                "clients_importe.json"
+        );
     }
 
+    /**
+     * Interface de rappel pour le suivi de la synchronisation.
+     */
     public interface OnSyncListener {
+        /** Notifie la progression de l'envoi. */
         void onProgress(int actuel, int total);
+        /** Notifie la fin du traitement avec les eventuelles erreurs. */
         void onTermine(List<String> erreurs);
     }
 
-    public void lancerSynchronisation(List<Client> clients, OnSyncListener listener) {
+    /**
+     * Lance le processus d'envoi d'une liste de clients.
+     *
+     * @param clients Liste des clients a televerser
+     * @param listener Ecouteur pour la progression
+     */
+    public void lancerSynchronisation(
+            List<Client> clients, OnSyncListener listener) {
+
+        getFileRequete().getCache().clear();
+
         if (clients == null || clients.isEmpty()) {
             listener.onTermine(new ArrayList<>());
-            return;
+        } else {
+            traiterProchainClient(clients, 0, listener, new ArrayList<>());
         }
-        traiterProchainClient(clients, 0, listener, new ArrayList<>());
     }
 
-    private void traiterProchainClient(List<Client> liste, int index, OnSyncListener listener, List<String> erreurs) {
+    /**
+     * Traite un client de maniere recursive pour eviter la surcharge reseau.
+     *
+     * @param liste Liste complete
+     * @param index Index courant
+     * @param listener Ecouteur
+     * @param erreurs Accumulateur d'erreurs
+     */
+    private void traiterProchainClient(
+            List<Client> liste,
+            int index,
+            OnSyncListener listener,
+            List<String> erreurs) {
+
         if (index >= liste.size()) {
             listener.onTermine(erreurs);
-            return;
-        }
+        } else {
+            Client client = liste.get(index);
 
-        Client client = liste.get(index);
+            envoyerRequeteThirdparty(
+                    client,
+                    idDolibarr -> executerEtape2(
+                            client, idDolibarr, liste,
+                            index, listener, erreurs
+                    ),
+                    error -> {
+                        String msg = "Erreur création tiers";
+                        String detail = apiService.messageLisibleVolley(
+                                msg, error
+                        );
+                        erreurs.add("Impossible de créer le client "
+                                + client.getNom() + ". Détail : " + detail);
 
-        // Étape 1 : Création du tiers (Dolibarr Core)
-        envoyerRequeteThirdparty(client,
-                idDolibarr -> {
-                    // Si l'étape 1 réussit, on lance l'étape 2 avec l'ID
-                    executerEtape2(client, idDolibarr, true, liste, index, listener, erreurs);
-                },
-                error -> {
-                    // Si l'étape 1 échoue, on stocke l'erreur et on continue avec le client suivant.
-                    String detail = apiService.messageLisibleVolley("Erreur création tiers", error);
-                    erreurs.add("Impossible de créer le client " + client.getNom() + ". Détail : " + detail);
-
-                    // On notifie le progrès et on passe au suivant
-                    listener.onProgress(index + 1, liste.size());
-                    traiterProchainClient(liste, index + 1, listener, erreurs);
-                }
-        );
-    }
-
-    /**
-     * Exécute l'étape 2 et gère la suppression locale uniquement en cas de succès total.
-     */
-    private void executerEtape2(Client client, int idDolibarr, boolean etape1Reussie, List<Client> liste, int index, OnSyncListener listener, List<String> erreurs) {
-        envoyerRequeteDolOrders(client, idDolibarr, etape1Reussie,
-                success -> {
-                    // Succès total : l'étape 1 (Tiers) ET l'étape 2 ont réussi
-                    if (etape1Reussie) {
-                        // On garde l'identifiant local temporairement pour la suppression
-                        String idLocalASupprimer = client.getId();
-                        
-                        // On met à jour l'objet client avec son nouvel ID Dolibarr avant de le basculer dans les imports
-                        client.setId(String.valueOf(idDolibarr));
-                        basculerVersClientImporte(client);
-                        
-                        // Suppression du fichier local en utilisant l'ID local d'origine
-                        clientService.supprimerClientParId(idLocalASupprimer);
+                        listener.onProgress(index + 1, liste.size());
+                        traiterProchainClient(
+                                liste, index + 1, listener, erreurs
+                        );
                     }
+            );
+        }
+    }
 
+    /**
+     * Execute l'etape 2 (DolOrders) et gere la suppression locale si succes.
+     *
+     * @param client     Le client traite
+     * @param idDolibarr L'ID genere par Dolibarr a l'etape 1
+     * @param liste      Liste globale
+     * @param index      Index courant
+     * @param listener   Ecouteur
+     * @param erreurs    Accumulateur d'erreurs
+     */
+    private void executerEtape2(
+            Client client,
+            int idDolibarr,
+            List<Client> liste,
+            int index,
+            OnSyncListener listener,
+            List<String> erreurs) {
+
+        envoyerRequeteDolOrders(client, idDolibarr,
+                success -> {
+                    String idLocalASupprimer = client.getId();
+                    client.setId(String.valueOf(idDolibarr));
+                    basculerVersClientImporte(client);
+                    clientService.supprimerClientParId(idLocalASupprimer);
                     listener.onProgress(index + 1, liste.size());
                     traiterProchainClient(liste, index + 1, listener, erreurs);
                 },
                 error -> {
-                    // En cas d'erreur à l'étape 2, on stocke l'erreur et on continue
-                    String detail = apiService.messageLisibleVolley("Le module DolOrders", error);
-                    erreurs.add("Erreur sur " + client.getNom() + " : " + detail);
+                    String msg = "Le module DolOrders";
+                    String detail = apiService.messageLisibleVolley(msg, error);
+                    erreurs.add("Erreur sur " + client.getNom()
+                            + " : " + detail);
 
-                    // On notifie le progrès et on passe au suivant
                     listener.onProgress(index + 1, liste.size());
                     traiterProchainClient(liste, index + 1, listener, erreurs);
                 }
@@ -114,21 +180,21 @@ public class ClientTeleversementService {
     }
 
     /**
-     * Ajoute le client au fichier des clients importés (cache local) pour permettre
-     * la création immédiate de commandes sans attendre un rechargement global.
+     * Ajoute le client au cache importe pour la creation de commandes.
+     *
+     * @param client Le client a basculer
      */
     private void basculerVersClientImporte(Client client) {
         try {
-            // On récupère la liste actuelle des importés
             List<Client> importes = clientStockage.recupererListeImportee();
-            
-            // Vérification si déjà présent (sécurité)
             boolean existe = false;
-            for (Client c : importes) {
-                if (c.getId().equals(client.getId())) {
+            int i = 0;
+
+            while (i < importes.size() && !existe) {
+                if (importes.get(i).getId().equals(client.getId())) {
                     existe = true;
-                    break;
                 }
+                i++;
             }
 
             if (!existe) {
@@ -136,15 +202,24 @@ public class ClientTeleversementService {
                 clientStockage.sauvegarderClientsImportes(importes);
             }
         } catch (IOException | JSONException e) {
-            Log.e("SYNC_SERVICE", "Impossible de basculer le client vers le cache importé", e);
+            Log.e("SYNC", "Impossible de basculer vers cache importé", e);
         }
     }
 
-    private void envoyerRequeteThirdparty(Client client,
-                                          Response.Listener<Integer> successListener,
-                                          Response.ErrorListener errorListener) {
+    /**
+     * Envoie la requete pour creer un tiers dans le module natif Dolibarr.
+     *
+     * @param client Le client a creer
+     * @param successListener Retour de l'ID en cas de succes
+     * @param errorListener Retour d'erreur
+     */
+    private void envoyerRequeteThirdparty(
+            Client client,
+            Response.Listener<Integer> successListener,
+            Response.ErrorListener errorListener) {
 
-        String url = buildUrl(preferenceService.getUrlCourante(), "thirdparties");
+        String baseUrl = preferenceService.getUrlCourante();
+        String url = buildUrl(baseUrl, "thirdparties");
         JSONObject body = preparerJsonThirdparty(client);
 
         StringRequest requete = new StringRequest(
@@ -152,30 +227,57 @@ public class ClientTeleversementService {
                 url,
                 response -> {
                     try {
-                        int id = Integer.parseInt(response.trim().replace("\"", ""));
+                        String strClean = response.trim().replace("\"", "");
+                        int id = Integer.parseInt(strClean);
                         successListener.onResponse(id);
                     } catch (Exception e) {
-                        errorListener.onErrorResponse(new VolleyError("Réponse serveur invalide (ID tiers)"));
+                        VolleyError err = new VolleyError("ID tiers invalide");
+                        errorListener.onErrorResponse(err);
                     }
                 },
                 errorListener) {
+
             @Override
-            public byte[] getBody() { return body.toString().getBytes(); }
+            public byte[] getBody() {
+                return body.toString().getBytes();
+            }
+
             @Override
-            public String getBodyContentType() { return "application/json; charset=utf-8"; }
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+
             @Override
-            public Map<String, String> getHeaders() { return apiService.buildDolibarrHeaders(preferenceService.getToken()); }
+            public Map<String, String> getHeaders() {
+                String token = preferenceService.getToken();
+                return apiService.buildDolibarrHeaders(token);
+            }
         };
+
         requete.setShouldCache(false);
         getFileRequete().add(requete);
     }
 
-    private void envoyerRequeteDolOrders(Client client, int idDolibarr, boolean etape1Reussie,
-                                         Response.Listener<JSONObject> successListener,
-                                         Response.ErrorListener errorListener) {
+    /**
+     * Envoie la requete finale au module DolOrders.
+     *
+     * @param client          Le client concerne
+     * @param idDolibarr      Son ID distant
+     * @param successListener Retour de succes
+     * @param errorListener   Retour d'erreur
+     */
+    private void envoyerRequeteDolOrders(
+            Client client,
+            int idDolibarr,
+            Response.Listener<JSONObject> successListener,
+            Response.ErrorListener errorListener) {
 
-        String url = buildUrl(preferenceService.getUrlCourante(), "dolcustomersapi/dol_clients");
-        final String requestBody = preparerJsonDolOrders(client, idDolibarr, etape1Reussie).toString();
+        String baseUrl = preferenceService.getUrlCourante();
+        String url = buildUrl(baseUrl, "dolcustomersapi/dol_clients");
+        JSONObject jsonBody = preparerJsonDolOrders(
+                client, idDolibarr
+        );
+        final String requestBody = jsonBody.toString();
 
         StringRequest requete = new StringRequest(
                 Request.Method.POST,
@@ -188,26 +290,52 @@ public class ClientTeleversementService {
                     }
                 },
                 errorListener) {
+
             @Override
-            public byte[] getBody() { return requestBody.getBytes(java.nio.charset.StandardCharsets.UTF_8); }
+            public byte[] getBody() {
+                return requestBody.getBytes(
+                        java.nio.charset.StandardCharsets.UTF_8
+                );
+            }
+
             @Override
-            public String getBodyContentType() { return "application/json; charset=utf-8"; }
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+
             @Override
             public Map<String, String> getHeaders() {
-                Map<String, String> headers = apiService.buildDolibarrHeaders(preferenceService.getToken());
+                String token = preferenceService.getToken();
+                Map<String, String> headers = apiService
+                        .buildDolibarrHeaders(token);
                 headers.put("Accept", "application/json");
                 return headers;
             }
         };
+
         requete.setShouldCache(false);
         getFileRequete().add(requete);
     }
 
+    /**
+     * Construit une URL propre.
+     *
+     * @param baseUrl Base de l'URL
+     * @param path Chemin a ajouter
+     * @return URL complete
+     */
     private String buildUrl(String baseUrl, String path) {
         String cleanBase = apiService.nettoyerBaseUrl(baseUrl);
-        return Uri.parse(cleanBase).buildUpon().appendEncodedPath(path).build().toString();
+        return Uri.parse(cleanBase).buildUpon()
+                .appendEncodedPath(path).build().toString();
     }
 
+    /**
+     * Prepare le JSON pour l'API Thirdparty native.
+     *
+     * @param c Le client
+     * @return Le payload JSON
+     */
     private JSONObject preparerJsonThirdparty(Client c) {
         JSONObject json = new JSONObject();
         try {
@@ -221,16 +349,30 @@ public class ClientTeleversementService {
             json.put("phone", c.getTelephone());
             json.put("email", c.getMail());
             json.put("country_code", "FR");
-        } catch (JSONException ignored) {}
+        } catch (JSONException ignored) {
+            // Pas de gestion specifique demandee
+        }
         return json;
     }
 
-    private JSONObject preparerJsonDolOrders(Client c, int idDolibarr, boolean etape1Reussie) {
+    /**
+     * Prepare le JSON pour le module DolOrders.
+     *
+     * @param c          Le client
+     * @param idDolibarr L'ID retourne par la premiere etape
+     * @return Le payload JSON
+     */
+    private JSONObject preparerJsonDolOrders(
+            Client c, int idDolibarr) {
+
         JSONObject json = new JSONObject();
         try {
             json.put("id_client", idDolibarr);
-            json.put("maj_effectue", etape1Reussie ? 1 : 0);
-            json.put("nom_client", (idDolibarr >= 0) ? idDolibarr : c.getNom());
+            json.put("maj_effectue", 1);
+
+            Object nomClient = (idDolibarr >= 0) ? idDolibarr : c.getNom();
+            json.put("nom_client", nomClient);
+
             json.put("adresse", c.getAdresse());
             json.put("code_postal", c.getCodePostal());
             json.put("ville", c.getVille());
@@ -241,10 +383,17 @@ public class ClientTeleversementService {
             json.put("fk_user_saisie", c.getCommercialName());
             json.put("ref", "auto");
             json.put("status", 1);
-        } catch (JSONException ignored) {}
+        } catch (JSONException ignored) {
+            // Pas de gestion specifique demandee
+        }
         return json;
     }
 
+    /**
+     * Utilise l'instance unique de la file Volley pour eviter la saturation RAM.
+     *
+     * @return La file de requetes unique
+     */
     private RequestQueue getFileRequete() {
         if (fileRequete == null) {
             fileRequete = Volley.newRequestQueue(appContext);

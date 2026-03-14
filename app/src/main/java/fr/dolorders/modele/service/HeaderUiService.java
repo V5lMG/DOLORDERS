@@ -69,7 +69,8 @@ public class HeaderUiService {
      * @param containerHeaderBas conteneur ciblé
      * @param afficherBasHeader true pour afficher
      */
-    public void configurerAffichageBasHeader(View containerHeaderBas, boolean afficherBasHeader) {
+    public void configurerAffichageBasHeader(View containerHeaderBas,
+                                             boolean afficherBasHeader) {
         setVisibilite(containerHeaderBas, afficherBasHeader);
     }
 
@@ -79,7 +80,8 @@ public class HeaderUiService {
      * @param containerTitreStandard conteneur du titre
      * @param containerOngletsSynchro conteneur des onglets
      */
-    public void activerModeStandard(View containerTitreStandard, View containerOngletsSynchro) {
+    public void activerModeStandard(View containerTitreStandard,
+                                    View containerOngletsSynchro) {
         setVisibilite(containerOngletsSynchro, false);
         setVisibilite(containerTitreStandard, true);
     }
@@ -90,7 +92,8 @@ public class HeaderUiService {
      * @param containerTitreStandard conteneur du titre
      * @param containerOngletsSynchro conteneur des onglets
      */
-    public void activerModeOnglets(View containerTitreStandard, View containerOngletsSynchro) {
+    public void activerModeOnglets(View containerTitreStandard,
+                                   View containerOngletsSynchro) {
         setVisibilite(containerTitreStandard, false);
         setVisibilite(containerOngletsSynchro, true);
     }

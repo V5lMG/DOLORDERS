@@ -26,11 +26,6 @@ public class Utilisateur implements Serializable {
     private int id;
 
     /**
-     * Login de connexion.
-     */
-    private String login;
-
-    /**
      * Nom de famille.
      */
     private String nom;
@@ -41,21 +36,6 @@ public class Utilisateur implements Serializable {
     private String prenom;
 
     /**
-     * Adresse email.
-     */
-    private String email;
-
-    /**
-     * Indique un compte administrateur.
-     */
-    private boolean admin;
-
-    /**
-     * Constructeur vide requis.
-     */
-    public Utilisateur() {}
-
-    /**
      * Construit un utilisateur depuis JSON.
      *
      * @param json objet JSON utilisateur
@@ -63,13 +43,10 @@ public class Utilisateur implements Serializable {
     public Utilisateur(JSONObject json) {
         try {
             this.id     = json.optInt("id", 0);
-            this.login  = json.optString("login", "");
             this.nom    = json.optString("lastname", "");
             this.prenom = json.optString("firstname", "");
-            this.email  = json.optString("email", "");
-            this.admin  = "1".equals(json.optString("admin", "0"));
         } catch (Exception e) {
-            Log.e("Utilisateur", "Erreur lors du parsing JSON", e);
+            Log.e("Utilisateur", "Erreur lors du parsing JSON");
         }
     }
 
@@ -98,29 +75,5 @@ public class Utilisateur implements Serializable {
      */
     public String getPrenom() {
         return prenom;
-    }
-
-    /**
-     * Retourne le login de connexion.
-     * @return login
-     */
-    public String getLogin() {
-        return login;
-    }
-
-    /**
-     * Retourne l'adresse email.
-     * @return email
-     */
-    public String getEmail() {
-        return email;
-    }
-
-    /**
-     * Indique si l'utilisateur possède les droits administrateur.
-     * @return true si admin
-     */
-    public boolean isAdmin() {
-        return admin;
     }
 }

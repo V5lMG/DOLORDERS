@@ -32,47 +32,60 @@ import fr.dolorders.modele.service.CommandeService;
 import fr.dolorders.utilitaire.DateUtilitaire;
 
 /**
- * Activité affichant les commandes locales (non synchronisées).
+ * Activite affichant les commandes locales (non synchronisees).
  *
  * @author Xavier Taborda Rodrigo
  */
 public class CommandeActivite extends BaseActivite {
 
-    /** Widget liste pour afficher les commandes enregistrées */
+    /** Widget liste pour afficher les commandes enregistrees. */
     private ListView listView;
 
-    /** Widget texte affiché uniquement quand il n'y a pas de commandes */
+    /** Widget texte affiche uniquement quand il n'y a pas de commandes. */
     private TextView txtListeVide;
 
-    /** Conteneur de l'en-tête du tableau de commandes */
+    /** Conteneur de l'en-tete du tableau de commandes. */
     private View layoutHeader;
 
-    /** Champ de saisie pour filtrer les commandes par nom de client */
+    /** Champ de saisie pour filtrer les commandes par nom de client. */
     private EditText inputRecherche;
 
-    /** Adaptateur pour lier les objets Commande à la ListView */
+    /** Adaptateur pour lier les objets Commande a la ListView. */
     private ArrayAdapter<Commande> adapter;
 
-    /** Liste des commandes filtrées actuellement visibles à l'écran */
+    /** Liste des commandes filtrees actuellement visibles a l'ecran. */
     private List<Commande> listeCommandesAffichees;
 
-    /** Liste contenant la totalité des commandes locales chargées */
+    /** Liste contenant la totalite des commandes locales chargees. */
     private List<Commande> listeCommandesComplete;
 
-    /** Service gérant les opérations sur les commandes */
+    /** Service gerant les operations sur les commandes. */
     private CommandeService service;
 
+    /**
+     * Fournit l'identifiant du layout de l'ecran courant.
+     *
+     * @return L'identifiant de la ressource layout
+     */
     @Override
     protected int getLayoutContenu() {
         return R.layout.donnee_stockee_commande;
     }
 
+    /**
+     * Initialise l'activite et charge les commandes.
+     *
+     * @param savedInstanceState Etat sauvegarde de l'instance
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Configuration de l'entête : Titre "Commandes non synchronisées", icône commande, header bas visible
-        configurerEntete(R.string.menu_commandes, R.drawable.ic_commande, true);
+        configurerEntete(
+                R.string.menu_commandes,
+                R.drawable.ic_commande,
+                true
+        );
 
         service = new CommandeService(this);
         listeCommandesAffichees = new ArrayList<>();
@@ -84,7 +97,7 @@ public class CommandeActivite extends BaseActivite {
     }
 
     /**
-     * Rafraîchit les données à chaque fois que l'on revient sur cette page.
+     * Rafraichit les donnees a chaque fois que l'on revient sur cette page.
      */
     @Override
     protected void onResume() {
@@ -106,12 +119,27 @@ public class CommandeActivite extends BaseActivite {
      * Configure l'adaptateur pour afficher les lignes du tableau.
      */
     private void configurerAdapter() {
-        adapter = new ArrayAdapter<Commande>(this, R.layout.item_commande_ligne, listeCommandesAffichees) {
+        adapter = new ArrayAdapter<Commande>(
+                this,
+                R.layout.item_commande_ligne,
+                listeCommandesAffichees
+        ) {
             @NonNull
             @Override
-            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-                View vue = convertView != null ? convertView : getLayoutInflater().inflate(R.layout.item_commande_ligne, parent, false);
-                remplirLigneCommande(vue, getItem(position));
+            public View getView(
+                    int pos,
+                    @Nullable View vueRecyclee,
+                    @NonNull ViewGroup parent) {
+
+                View vue = vueRecyclee;
+                if (vue == null) {
+                    vue = getLayoutInflater().inflate(
+                            R.layout.item_commande_ligne,
+                            parent,
+                            false
+                    );
+                }
+                remplirLigneCommande(vue, getItem(pos));
                 return vue;
             }
         };
@@ -119,9 +147,10 @@ public class CommandeActivite extends BaseActivite {
     }
 
     /**
-     * Remplit les composants d'une ligne du tableau avec les infos d'une commande.
-     * @param view Vue de la ligne.
-     * @param cmd Objet commande à afficher.
+     * Remplit les composants d'une ligne du tableau avec les infos.
+     *
+     * @param view Vue de la ligne
+     * @param cmd Objet commande a afficher
      */
     private void remplirLigneCommande(View view, Commande cmd) {
         if (cmd != null) {
@@ -129,39 +158,59 @@ public class CommandeActivite extends BaseActivite {
             TextView txtQte = view.findViewById(R.id.txt_quantite);
             TextView txtTotal = view.findViewById(R.id.txt_total);
             TextView txtDate = view.findViewById(R.id.txt_date);
-            ImageButton btnVisualiser = view.findViewById(R.id.btn_visualiser);
-            ImageButton btnSupprimer = view.findViewById(R.id.btn_supprimer);
+            ImageButton btnVisu = view.findViewById(R.id.btn_visualiser);
+            ImageButton btnSuppr = view.findViewById(R.id.btn_supprimer);
 
             txtClient.setText(cmd.getNomClient());
-            txtQte.setText(String.valueOf(service.calculerQuantiteTotale(cmd)));
-            txtTotal.setText(String.format(Locale.FRANCE, getString(R.string.generique_devise_euro), cmd.getTotalTTC()));
-            txtDate.setText(DateUtilitaire.formaterDatePourAffichageDateSeule(cmd.getDateCommande()));
 
-            btnVisualiser.setOnClickListener(v -> onClickVisualiser(cmd));
-            btnSupprimer.setOnClickListener(v -> onClickSupprimer(cmd));
+            String qte = String.valueOf(service.calculerQuantiteTotale(cmd));
+            txtQte.setText(qte);
+
+            String devise = getString(R.string.generique_devise_euro);
+            String totalStr = String.format(
+                    Locale.FRANCE, devise, cmd.getTotalTTC()
+            );
+            txtTotal.setText(totalStr);
+
+            String dateFormatee = DateUtilitaire
+                    .formaterDatePourAffichageDateSeule(cmd.getDateCommande());
+            txtDate.setText(dateFormatee);
+
+            btnVisu.setOnClickListener(v -> onClickVisualiser(cmd));
+            btnSuppr.setOnClickListener(v -> onClickSupprimer(cmd));
         }
     }
 
     /**
-     * Ajoute un écouteur sur le champ de recherche pour filtrer en temps réel.
+     * Ajoute un ecouteur sur le champ de recherche pour filtrer en temps reel.
      */
     private void configurerFiltrage() {
         inputRecherche.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(
+                    CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(
+                    CharSequence s, int start, int before, int count) {
                 appliquerFiltre(s.toString());
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {}
         });
 
-        // Gestion explicite de la validation pour fermer le clavier et enlever le focus
         inputRecherche.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+            boolean isHandled = false;
+            boolean isDone = (actionId == EditorInfo.IME_ACTION_DONE);
+            boolean isUnspec = (actionId == EditorInfo.IME_ACTION_UNSPECIFIED);
+
+            if (isDone || isUnspec) {
                 masquerClavier();
                 v.clearFocus();
-                return true;
+                isHandled = true;
             }
-            return false;
+            return isHandled;
         });
     }
 
@@ -175,17 +224,23 @@ public class CommandeActivite extends BaseActivite {
 
     /**
      * Filtre la liste des commandes selon le texte saisi.
-     * @param filtre Texte de recherche.
+     *
+     * @param filtre Texte de recherche
      */
     private void appliquerFiltre(String filtre) {
         listeCommandesAffichees.clear();
-        listeCommandesAffichees.addAll(service.filtrerCommandesParClient(listeCommandesComplete, filtre));
+        List<Commande> filtrees = service.filtrerCommandesParClient(
+                listeCommandesComplete,
+                filtre
+        );
+        listeCommandesAffichees.addAll(filtrees);
+
         adapter.notifyDataSetChanged();
         actualiserInterface();
     }
 
     /**
-     * Gère l'affichage des composants si la liste est vide ou non.
+     * Gere l'affichage des composants si la liste est vide ou non.
      */
     private void actualiserInterface() {
         boolean listeEstVide = listeCommandesAffichees.isEmpty();
@@ -198,58 +253,78 @@ public class CommandeActivite extends BaseActivite {
     }
 
     /**
-     * Action déclenchée par le bouton d'ajout pour créer une nouvelle commande.
-     * @param v Vue du bouton cliqué.
+     * Action declenchee par le bouton d'ajout pour creer une commande.
+     *
+     * @param v Vue du bouton clique
      */
     public void onClickCreerCommande(View v) {
         startActivity(new Intent(this, RechercheClientActivite.class));
     }
 
     /**
-     * Action pour ouvrir le résumé d'une commande en mode visualisation.
-     * @param cmd Commande choisie.
+     * Action pour ouvrir le resume d'une commande en mode visualisation.
+     *
+     * @param cmd Commande choisie
      */
     private void onClickVisualiser(Commande cmd) {
         Intent intent = new Intent(this, ResumeCommandeActivite.class);
-        intent.putExtra(ResumeCommandeActivite.EXTRA_COMMANDE_EXISTANTE, cmd);
-        intent.putExtra(ResumeCommandeActivite.EXTRA_MODE_VISUALISATION, true);
+        String extraCmd = ResumeCommandeActivite.EXTRA_COMMANDE_EXISTANTE;
+        String extraMode = ResumeCommandeActivite.EXTRA_MODE_VISUALISATION;
+
+        intent.putExtra(extraCmd, cmd);
+        intent.putExtra(extraMode, true);
         startActivity(intent);
     }
 
     /**
-     * Demande confirmation à l'utilisateur avant de supprimer une commande.
-     * @param cmd Commande à supprimer.
+     * Demande confirmation a l'utilisateur avant de supprimer une commande.
+     *
+     * @param cmd Commande a supprimer
      */
     private void onClickSupprimer(Commande cmd) {
+        String titre = getString(R.string.commande_dialog_supprimer_titre);
+        String msg = getString(
+                R.string.commande_dialog_supprimer_message,
+                cmd.getNomClient()
+        );
+        String btnSuppr = getString(R.string.btn_supprimer);
+        String btnAnnuler = getString(R.string.btn_annuler);
+
         new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.commande_dialog_supprimer_titre))
-                .setMessage(getString(R.string.commande_dialog_supprimer_message, cmd.getNomClient()))
-                .setPositiveButton(getString(R.string.btn_supprimer), (dialog, which) -> executerSuppression(cmd))
-                .setNegativeButton(getString(R.string.btn_annuler), null)
+                .setTitle(titre)
+                .setMessage(msg)
+                .setPositiveButton(btnSuppr, (dialog, which) ->
+                        executerSuppression(cmd))
+                .setNegativeButton(btnAnnuler, null)
                 .show();
     }
 
     /**
      * Lance la suppression effective de la commande via le service.
-     * @param cmd Commande à effacer.
+     *
+     * @param cmd Commande a effacer
      */
     private void executerSuppression(Commande cmd) {
         if (service.supprimerCommande(cmd)) {
             traiterSuccesSuppression(cmd);
         } else {
-            Toast.makeText(this, getString(R.string.commande_liste_err_suppr), Toast.LENGTH_SHORT).show();
+            String msgErr = getString(R.string.commande_liste_err_suppr);
+            Toast.makeText(this, msgErr, Toast.LENGTH_SHORT).show();
         }
     }
 
     /**
-     * Met à jour les listes et l'affichage après une suppression réussie.
-     * @param cmd Commande supprimée.
+     * Met a jour les listes et l'affichage apres une suppression reussie.
+     *
+     * @param cmd Commande supprimee
      */
     private void traiterSuccesSuppression(Commande cmd) {
         listeCommandesComplete.remove(cmd);
         adapter.remove(cmd);
         adapter.notifyDataSetChanged();
         actualiserInterface();
-        Toast.makeText(this, getString(R.string.commande_liste_toast_suppr), Toast.LENGTH_SHORT).show();
+
+        String msgToast = getString(R.string.commande_liste_toast_suppr);
+        Toast.makeText(this, msgToast, Toast.LENGTH_SHORT).show();
     }
 }

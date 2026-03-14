@@ -14,7 +14,7 @@
         android:textStyle="bold"
         android:textColor="@color/blanc"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/txt_titre_page"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
@@ -71,6 +71,7 @@
             android:src="@drawable/ic_croix"
             android:background="@color/transparent"
             android:layout_marginStart="@dimen/com_marge_entre_boutons"
+            android:contentDescription="@string/desc_croix"
             android:onClick="effacerFiltres"/>
     </LinearLayout>
 
@@ -186,7 +187,7 @@
             android:id="@+id/txt_pagination"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1 / 1"
+            android:text="@string/choix_article_pagination_init"
             android:textStyle="bold"
             android:textColor="@color/noir"
             android:layout_marginStart="@dimen/com_marge_entre_champs"
@@ -238,6 +239,7 @@
                 android:layout_marginEnd="@dimen/com_marge_entre_boutons">
 
                 <TextView
+                    android:id="@+id/lbl_quantite"
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_qte"
@@ -248,10 +250,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="1"
+                    android:text="@string/choix_article_qte_init"
                     android:imeOptions="actionNext"
                     android:singleLine="true"
                     android:maxLength="4"
+                    android:autofillHints="none"
+                    android:labelFor="@id/input_quantite"
                     android:background="@android:drawable/edit_text"/>
             </LinearLayout>
 
@@ -263,6 +267,7 @@
                 android:layout_marginStart="@dimen/com_marge_entre_boutons">
 
                 <TextView
+                    android:id="@+id/lbl_remise"
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_remise"
@@ -273,10 +278,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="0"
+                    android:text="@string/choix_article_remise_init"
                     android:imeOptions="actionDone"
                     android:singleLine="true"
                     android:maxLength="3"
+                    android:autofillHints="none"
+                    android:labelFor="@id/input_remise"
                     android:background="@android:drawable/edit_text"/>
             </LinearLayout>
         </LinearLayout>
@@ -295,6 +302,7 @@
                 android:layout_marginEnd="@dimen/com_marge_entre_boutons">
 
                 <TextView
+                    android:id="@+id/lbl_prix_u"
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_prix_u"
@@ -306,6 +314,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
+                    android:inputType="none"
+                    android:autofillHints="none"
+                    android:labelFor="@id/input_prix_unitaire"
                     android:background="@color/gris_input_desactive"
                     android:textColor="@color/gris_texte"
                     android:padding="@dimen/com_detail_article_padding"/>
@@ -319,6 +330,7 @@
                 android:layout_marginStart="@dimen/com_marge_entre_boutons">
 
                 <TextView
+                    android:id="@+id/lbl_prix_t"
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
                     android:text="@string/commande_choix_article_detail_total"
@@ -330,6 +342,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:enabled="false"
+                    android:inputType="none"
+                    android:autofillHints="none"
+                    android:labelFor="@id/input_prix_total"
                     android:background="@color/gris_input_desactive"
                     android:textStyle="bold"
                     android:textColor="@color/noir"

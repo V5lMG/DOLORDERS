@@ -17,7 +17,6 @@
     <!-- ========================================================= -->
     <!--  Toolbar                                                  -->
     <!-- ========================================================= -->
-    <!--NavigationView menu hamburger-->
     <dimen name="nav_largeur_tiroir">340dp</dimen>
     <dimen name="nav_taille_icone">32dp</dimen>
     <dimen name="nav_padding_vertical_btn">25dp</dimen>
@@ -43,7 +42,6 @@
     <dimen name="header_separator_height">1dp</dimen>
     <dimen name="header_separator_margin_top">2dp</dimen>
     <dimen name="header_icon_page_size">18dp</dimen>
-
 
     <!-- ========================================================= -->
     <!--  Connexion                                                -->
@@ -79,6 +77,8 @@
     <dimen name="con_lien_aide_taille">14sp</dimen>
     <dimen name="con_lien_aide_padding">8dp</dimen>
 
+    <dimen name="con_elevation_carte">8dp</dimen>
+    <dimen name="con_marge_bas_version">16dp</dimen>
 
     <!-- ========================================================= -->
     <!--  Client                                                   -->
@@ -101,6 +101,13 @@
 
     <dimen name="cli_taille_texte_liste_principal">14sp</dimen>
     <dimen name="cli_taille_texte_liste_secondaire">13sp</dimen>
+
+    <dimen name="cli_donnee_stockee_marge_haut_barre">14dp</dimen>
+    <dimen name="cli_donnee_stockee_marge_horizontale">16dp</dimen>
+    <dimen name="cli_donnee_stockee_marge_fin_champ">12dp</dimen>
+    <dimen name="cli_donnee_stockee_marge_haut_bouton">5dp</dimen>
+    <dimen name="cli_donnee_stockee_marge_haut_tableau">20dp</dimen>
+    <dimen name="cli_donnee_stockee_padding_tableau">12dp</dimen>
 
     <!--====================== ====================== ======================-->
     <!-- Commandes                                                          -->
@@ -153,5 +160,99 @@
     <dimen name="com_non_synchro_marge_recherche_fin">12dp</dimen>
     <dimen name="com_non_synchro_header_marge_haut">20dp</dimen>
     <dimen name="com_non_synchro_header_padding">12dp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Accueil                                                            -->
+    <!--====================== ====================== ======================-->
+    <dimen name="acc_padding_bas">12dp</dimen>
+    <dimen name="acc_marge_sous_titre">12dp</dimen>
+    <dimen name="acc_taille_sous_titre">18sp</dimen>
+    <dimen name="acc_marge_haut_carte">8dp</dimen>
+    <dimen name="acc_marge_horizontale_carte">12dp</dimen>
+    <dimen name="acc_padding_message_bienvenue">12dp</dimen>
+    <dimen name="acc_taille_message_bienvenue">14sp</dimen>
+    <dimen name="acc_padding_carte_statut">12dp</dimen>
+    <dimen name="acc_marge_bas_titre_statut">6dp</dimen>
+    <dimen name="acc_taille_titre_statut">15sp</dimen>
+    <dimen name="acc_marge_bas_ligne_statut">4dp</dimen>
+    <dimen name="acc_taille_texte_statut">13sp</dimen>
+    <dimen name="acc_marge_haut_grille">12dp</dimen>
+    <dimen name="acc_marge_horizontale_grille">6dp</dimen>
+    <dimen name="acc_min_hauteur_bouton">52dp</dimen>
+    <dimen name="acc_taille_texte_bouton">13sp</dimen>
+    <dimen name="acc_taille_icone_bouton">20dp</dimen>
+    <dimen name="acc_taille_titre_synchro">16sp</dimen>
+    <dimen name="acc_marge_gauche_titre_synchro">16dp</dimen>
+    <dimen name="acc_marge_haut_titre_synchro">12dp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Base                                                               -->
+    <!--====================== ====================== ======================-->
+    <dimen name="base_hauteur_footer">35dp</dimen>
+    <dimen name="base_taille_texte_aide">14sp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Menu Badge                                                         -->
+    <!--====================== ====================== ======================-->
+    <dimen name="badge_padding_fin">16dp</dimen>
+    <dimen name="badge_hauteur">20dp</dimen>
+    <dimen name="badge_rayon_coin">10dp</dimen>
+    <dimen name="badge_min_largeur">20dp</dimen>
+    <dimen name="badge_padding_horizontal">6dp</dimen>
+    <dimen name="badge_taille_texte">11sp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Nav Header                                                         -->
+    <!--====================== ====================== ======================-->
+    <dimen name="nav_header_hauteur">160dp</dimen>
+    <dimen name="nav_header_padding_horizontal">24dp</dimen>
+    <dimen name="nav_header_padding_bas">35dp</dimen>
+    <dimen name="nav_header_taille_logo">64dp</dimen>
+    <dimen name="nav_header_marge_bas_logo">10dp</dimen>
+    <dimen name="nav_header_marge_haut_titre">8dp</dimen>
+    <dimen name="nav_header_taille_titre">20sp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Dialog Conflit Suppression                                         -->
+    <!--====================== ====================== ======================-->
+    <dimen name="dialog_conflit_suppression_padding">16dp</dimen>
+    <dimen name="dialog_conflit_suppression_padding_titre">12dp</dimen>
+    <dimen name="dialog_conflit_suppression_taille_icone_titre">24dp</dimen>
+    <dimen name="dialog_conflit_suppression_marge_fin_icone_titre">10dp</dimen>
+    <dimen name="dialog_conflit_suppression_taille_texte_titre">16sp</dimen>
+    <dimen name="dialog_conflit_suppression_hauteur_max_scroll">380dp</dimen>
+    <dimen name="dialog_conflit_suppression_taille_texte_message">14sp</dimen>
+    <dimen name="dialog_conflit_suppression_marge_bas_message">12dp</dimen>
+    <dimen name="dialog_conflit_suppression_marge_bas_liste">20dp</dimen>
+    <dimen name="dialog_conflit_suppression_taille_texte_instruction">14sp</dimen>
+    <dimen name="dialog_conflit_suppression_marge_fin_bouton">8dp</dimen>
+    <dimen name="dialog_conflit_suppression_hauteur_bouton">50dp</dimen>
+    <dimen name="dialog_conflit_suppression_taille_texte_cache">10sp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Item Commande Conflit                                              -->
+    <!--====================== ====================== ======================-->
+    <dimen name="item_commande_conflit_padding">8dp</dimen>
+    <dimen name="item_commande_conflit_marge_bas">8dp</dimen>
+    <dimen name="item_commande_conflit_taille_texte_reference">14sp</dimen>
+    <dimen name="item_commande_conflit_taille_texte_montant">14sp</dimen>
+    <dimen name="item_commande_conflit_taille_texte_date">12sp</dimen>
+    <dimen name="item_commande_conflit_marge_haut_date">4dp</dimen>
+
+    <!--====================== ====================== ======================-->
+    <!-- Dialog Synchronisation                                             -->
+    <!--====================== ====================== ======================-->
+    <dimen name="dialog_synchro_largeur_min">300dp</dimen>
+    <dimen name="dialog_synchro_padding_horizontal">20dp</dimen>
+    <dimen name="dialog_synchro_padding_vertical">20dp</dimen>
+    <dimen name="dialog_synchro_padding_bas_titre">15dp</dimen>
+    <dimen name="dialog_synchro_taille_titre">22sp</dimen>
+    <dimen name="dialog_synchro_taille_icone">30dp</dimen>
+    <dimen name="dialog_synchro_marge_debut_texte">15dp</dimen>
+    <dimen name="dialog_synchro_taille_texte_statut">16sp</dimen>
+    <dimen name="dialog_synchro_hauteur_barre">8dp</dimen>
+    <dimen name="dialog_synchro_marge_haut_barre">5dp</dimen>
+    <dimen name="dialog_synchro_hauteur_espacement">15dp</dimen>
+    <dimen name="dialog_synchro_marge_haut_bouton">25dp</dimen>
 
 </resources>
