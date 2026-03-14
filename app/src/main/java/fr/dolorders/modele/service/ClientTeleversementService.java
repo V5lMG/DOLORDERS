@@ -15,6 +15,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,21 +42,20 @@ public class ClientTeleversementService {
 
     public interface OnSyncListener {
         void onProgress(int actuel, int total);
-        void onTermine();
-        void onErreur(String message);
+        void onTermine(List<String> erreurs);
     }
 
     public void lancerSynchronisation(List<Client> clients, OnSyncListener listener) {
         if (clients == null || clients.isEmpty()) {
-            listener.onTermine();
+            listener.onTermine(new ArrayList<>());
             return;
         }
-        traiterProchainClient(clients, 0, listener);
+        traiterProchainClient(clients, 0, listener, new ArrayList<>());
     }
 
-    private void traiterProchainClient(List<Client> liste, int index, OnSyncListener listener) {
+    private void traiterProchainClient(List<Client> liste, int index, OnSyncListener listener, List<String> erreurs) {
         if (index >= liste.size()) {
-            listener.onTermine();
+            listener.onTermine(erreurs);
             return;
         }
 
@@ -65,12 +65,16 @@ public class ClientTeleversementService {
         envoyerRequeteThirdparty(client,
                 idDolibarr -> {
                     // Si l'étape 1 réussit, on lance l'étape 2 avec l'ID
-                    executerEtape2(client, idDolibarr, true, liste, index, listener);
+                    executerEtape2(client, idDolibarr, true, liste, index, listener, erreurs);
                 },
                 error -> {
-                    // Si l'étape 1 échoue, on arrête tout car la commande liée échouera
+                    // Si l'étape 1 échoue, on stocke l'erreur et on continue avec le client suivant.
                     String detail = apiService.messageLisibleVolley("Erreur création tiers", error);
-                    listener.onErreur("Impossible de créer le client " + client.getNom() + ". Détail : " + detail);
+                    erreurs.add("Impossible de créer le client " + client.getNom() + ". Détail : " + detail);
+
+                    // On notifie le progrès et on passe au suivant
+                    listener.onProgress(index + 1, liste.size());
+                    traiterProchainClient(liste, index + 1, listener, erreurs);
                 }
         );
     }
@@ -78,7 +82,7 @@ public class ClientTeleversementService {
     /**
      * Exécute l'étape 2 et gère la suppression locale uniquement en cas de succès total.
      */
-    private void executerEtape2(Client client, int idDolibarr, boolean etape1Reussie, List<Client> liste, int index, OnSyncListener listener) {
+    private void executerEtape2(Client client, int idDolibarr, boolean etape1Reussie, List<Client> liste, int index, OnSyncListener listener, List<String> erreurs) {
         envoyerRequeteDolOrders(client, idDolibarr, etape1Reussie,
                 success -> {
                     // Succès total : l'étape 1 (Tiers) ET l'étape 2 ont réussi
@@ -95,12 +99,16 @@ public class ClientTeleversementService {
                     }
 
                     listener.onProgress(index + 1, liste.size());
-                    traiterProchainClient(liste, index + 1, listener);
+                    traiterProchainClient(liste, index + 1, listener, erreurs);
                 },
                 error -> {
-                    // En cas d'erreur à l'étape 2, on arrête tout et on affiche un message clair
+                    // En cas d'erreur à l'étape 2, on stocke l'erreur et on continue
                     String detail = apiService.messageLisibleVolley("Le module DolOrders", error);
-                    listener.onErreur("Erreur sur " + client.getNom() + " : " + detail);
+                    erreurs.add("Erreur sur " + client.getNom() + " : " + detail);
+
+                    // On notifie le progrès et on passe au suivant
+                    listener.onProgress(index + 1, liste.size());
+                    traiterProchainClient(liste, index + 1, listener, erreurs);
                 }
         );
     }
@@ -222,7 +230,7 @@ public class ClientTeleversementService {
         try {
             json.put("id_client", idDolibarr);
             json.put("maj_effectue", etape1Reussie ? 1 : 0);
-            json.put("nom_client", c.getNom());
+            json.put("nom_client", (idDolibarr >= 0) ? idDolibarr : c.getNom());
             json.put("adresse", c.getAdresse());
             json.put("code_postal", c.getCodePostal());
             json.put("ville", c.getVille());

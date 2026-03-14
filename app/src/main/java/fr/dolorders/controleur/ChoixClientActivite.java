@@ -26,6 +26,7 @@ import fr.dolorders.R;
 import fr.dolorders.modele.objet.FiltreRechercheClient;
 import fr.dolorders.modele.service.ChoixClientService;
 import fr.dolorders.modele.objet.Client;
+import fr.dolorders.modele.service.ResumeCommandeService;
 
 /**
  * Activité permettant d'afficher une liste de clients (résultat de recherche)
@@ -336,6 +337,7 @@ public class ChoixClientActivite extends BaseActivite {
         if (clientSelectionne == null) {
             Toast.makeText(this, "Veuillez sélectionner un client dans la liste.", Toast.LENGTH_SHORT).show();
         } else {
+            new ResumeCommandeService().reinitialiserCommande();
             Intent intent = new Intent(this, ChoixArticleActivite.class);
             intent.putExtra(EXTRA_CLIENT_SELECTIONNE, clientSelectionne);
             startActivity(intent);

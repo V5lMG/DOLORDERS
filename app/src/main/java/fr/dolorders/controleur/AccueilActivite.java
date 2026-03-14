@@ -14,8 +14,11 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Client;
@@ -304,7 +307,7 @@ public class AccueilActivite extends BaseActivite {
             if (!clients.isEmpty()) {
                 executerProcessusTeleversementClient(clients, commandes);
             } else {
-                executerProcessusTeleversementCommandes(commandes);
+                executerProcessusTeleversementCommandes(commandes, new ArrayList<>());
             }
         });
     }
@@ -438,24 +441,20 @@ public class AccueilActivite extends BaseActivite {
             }
 
             @Override
-            public void onTermine() {
+            public void onTermine(List<String> erreurs) {
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
                     if (commandesSuivantes != null && !commandesSuivantes.isEmpty()) {
-                        executerProcessusTeleversementCommandes(commandesSuivantes);
+                        executerProcessusTeleversementCommandes(commandesSuivantes, erreurs);
                     } else {
                         appliquerElementEnAttente();
-                        Toast.makeText(AccueilActivite.this, R.string.msg_televersement_clients_reussi, Toast.LENGTH_LONG).show();
+                        if (erreurs.isEmpty()) {
+                            Toast.makeText(AccueilActivite.this, R.string.msg_televersement_clients_reussi, Toast.LENGTH_LONG).show();
+                        } else {
+                            String messageErreur = String.join("\n", erreurs);
+                            notificationService.afficherMessageErreur(getString(R.string.acc_erreur_synchro_clients_titre), messageErreur);
+                        }
                     }
-                });
-            }
-
-            @Override
-            public void onErreur(String message) {
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    notificationService.afficherMessageErreur(getString(R.string.acc_erreur_synchro_clients_titre),
-                            getString(R.string.acc_erreur_synchro_clients_msg, message));
                 });
             }
         });
@@ -466,7 +465,7 @@ public class AccueilActivite extends BaseActivite {
      * le service de synchronisation des commandes.
      * @param aEnvoyer Données à transmettre à Dolibarr.
      */
-    private void executerProcessusTeleversementCommandes(List<Commande> aEnvoyer) {
+    private void executerProcessusTeleversementCommandes(List<Commande> aEnvoyer, final List<String> clientErreurs) {
         Object[] ui = notificationService.afficherProgressTeleversement(aEnvoyer.size());
         AlertDialog progressDialog = (AlertDialog) ui[0];
         ProgressBar progressBar = (ProgressBar) ui[1];
@@ -481,38 +480,29 @@ public class AccueilActivite extends BaseActivite {
             }
 
             @Override
-            public void onTermine() {
+            public void onTermine(Map<Commande, String> commandeErreurs) {
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
                     appliquerElementEnAttente();
-                    Toast.makeText(AccueilActivite.this, R.string.msg_televersement_commandes_reussi, Toast.LENGTH_LONG).show();
+
+                    boolean pasErreurClient = clientErreurs == null || clientErreurs.isEmpty();
+                    boolean pasErreurCommande = commandeErreurs == null || commandeErreurs.isEmpty();
+
+                    if (pasErreurClient && pasErreurCommande) {
+                        Toast.makeText(AccueilActivite.this, R.string.msg_televersement_commandes_reussi, Toast.LENGTH_LONG).show();
+                    } else {
+                        presenterRapportErreurs(clientErreurs, commandeErreurs);
+                    }
                 });
             }
 
             @Override
-            public void onErreur(Commande commande, String message, Runnable onIgnore) {
+            public void onClientInexistant(Commande commande, Runnable onComplete) {
                 runOnUiThread(() -> {
                     progressDialog.hide();
 
-                    String titre;
-                    String intro;
-
-                    boolean estClientInexistant = message.contains("Code 404")
-                            || message.contains("Code 500")
-                            || message.toLowerCase().contains("socid")
-                            || message.toLowerCase().contains("not found")
-                            || message.toLowerCase().contains("internal server error");
-
-                    if (!reseauService.estConnecte()) {
-                        titre = getString(R.string.dialog_erreur_connexion_titre);
-                        intro = getString(R.string.dialog_erreur_connexion_msg);
-                    } else if (estClientInexistant) {
-                        titre = getString(R.string.dialog_client_inexistant_titre);
-                        intro = getString(R.string.dialog_client_inexistant_msg, commande.getNomClient());
-                    } else {
-                        titre = getString(R.string.acc_erreur_synchro_generique_titre);
-                        intro = getString(R.string.msg_erreur_serveur_generique);
-                    }
+                    String titre = getString(R.string.dialog_client_inexistant_titre);
+                    String intro = getString(R.string.dialog_client_inexistant_msg, commande.getNomClient());
 
                     notificationService.afficherPopUpListeCommandes(
                             titre,
@@ -520,23 +510,57 @@ public class AccueilActivite extends BaseActivite {
                             null,
                             getString(R.string.btn_continuer),
                             Collections.singletonList(commande),
-                            message,
+                            "Ce client n'existe pas ou plus sur le serveur.",
                             () -> {
                                 commandeService.supprimerCommande(commande);
                                 appliquerElementEnAttente();
-                                if (onIgnore != null) {
-                                    progressDialog.show();
-                                    onIgnore.run();
-                                }
+                                progressDialog.show();
+                                onComplete.run();
                             }
                     );
                 });
             }
-
-            @Override
-            public void onClientInexistant(Commande commande, Runnable onComplete) {
-                onErreur(commande, "Code 404", onComplete);
-            }
         });
+    }
+
+    private void presenterRapportErreurs(List<String> clientErreurs, Map<Commande, String> commandeErreurs) {
+        StringBuilder intro = new StringBuilder();
+        String titre = getString(R.string.acc_erreur_synchro_generique_titre);
+
+        if (clientErreurs != null && !clientErreurs.isEmpty()) {
+            intro.append("Quelques clients n'ont pas pu être synchronisés :\n");
+            for(String erreur : clientErreurs) {
+                intro.append("- ").append(erreur).append("\n");
+            }
+            intro.append("\n");
+        }
+
+        if (commandeErreurs != null && !commandeErreurs.isEmpty()) {
+            intro.append("Les commandes suivantes ont échoué et seront supprimées de votre appareil :");
+            List<Commande> commandesEnErreur = new ArrayList<>(commandeErreurs.keySet());
+            String detailsTechniques = commandeErreurs.entrySet().stream()
+                    .map(e -> e.getKey().getNomClient() + ": " + e.getValue())
+                    .collect(Collectors.joining("\n"));
+
+            notificationService.afficherPopUpListeCommandes(
+                    titre,
+                    intro.toString(),
+                    null,
+                    getString(R.string.btn_continuer),
+                    commandesEnErreur,
+                    detailsTechniques,
+                    () -> {
+                        for (Commande c : commandesEnErreur) {
+                            commandeService.supprimerCommande(c);
+                        }
+                        appliquerElementEnAttente();
+                        Toast.makeText(this, "Les commandes en erreur ont été supprimées.", Toast.LENGTH_SHORT).show();
+                    }
+            );
+
+        } else if (!clientErreurs.isEmpty()) {
+            // Uniquement des erreurs client
+            notificationService.afficherMessageErreur(titre, intro.toString());
+        }
     }
 }

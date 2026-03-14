@@ -27,6 +27,15 @@ public class ResumeCommandeService {
     private static List<LigneCommande> lignesCommande = new ArrayList<>();
 
     /**
+     * Réinitialise la commande en cours (client et articles).
+     * Doit être appelé avant de démarrer une nouvelle saisie.
+     */
+    public void reinitialiserCommande() {
+        clientEnCours = null;
+        lignesCommande.clear();
+    }
+
+    /**
      * Définit le client associé à la commande en cours.
      * @param client Le client choisi par l'utilisateur.
      */

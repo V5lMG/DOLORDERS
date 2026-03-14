@@ -25,6 +25,7 @@ import java.util.Locale;
 import fr.dolorders.R;
 import fr.dolorders.modele.objet.Commande;
 import fr.dolorders.modele.service.CommandeService;
+import fr.dolorders.modele.service.NotificationService;
 import fr.dolorders.modele.service.ResumeCommandeService;
 import fr.dolorders.modele.service.ClientService;
 import fr.dolorders.modele.objet.Article;
@@ -64,6 +65,9 @@ public class ResumeCommandeActivite extends BaseActivite {
 
     /** Service gérant la persistance et les calculs des commandes */
     private CommandeService commandeService;
+
+    /** Service pour l'affichage des popups et notifications */
+    private NotificationService notificationService;
 
     /** Indicateur si l'activité est en mode lecture seule */
     private boolean isModeVisualisation = false;
@@ -119,6 +123,7 @@ public class ResumeCommandeActivite extends BaseActivite {
 
         resumeService = new ResumeCommandeService();
         commandeService = new CommandeService(this);
+        notificationService = new NotificationService(this);
 
         initialiserVues();
         traiterIntentEntrant(getIntent());
@@ -445,19 +450,17 @@ public class ResumeCommandeActivite extends BaseActivite {
      * @param tms Timestamp.
      */
     private void afficherBoiteDialogueCumul(Article article, int qte, int remise, String tms) {
-        new AlertDialog.Builder(this)
-                .setTitle("Article déjà présent")
-                .setMessage("Cet article est déjà dans le panier. Cumuler ou Remplacer ?")
-                .setPositiveButton("Cumuler", (dialog, which) -> {
+        notificationService.afficherPopupFusionArticle(
+                () -> { // Action Cumuler
                     resumeService.cumulerQuantite(article, qte, remise, tms);
                     finaliserActionDialogue("Quantités mises à jour.");
-                })
-                .setNegativeButton("Remplacer", (dialog, which) -> {
+                },
+                () -> { // Action Remplacer
                     resumeService.ajouterOuRemplacerLigne(article, qte, remise, tms);
                     finaliserActionDialogue("Article mis à jour.");
-                })
-                .setNeutralButton("Annuler", null)
-                .show();
+                },
+                null // Action Annuler
+        );
     }
 
     /**

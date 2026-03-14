@@ -99,7 +99,17 @@
             android:layout_height="wrap_content"
             android:text="@string/btn_annuler"
             android:textColor="@color/bleu_dolibarr"
-            android:layout_marginEnd="20dp" />
+            android:layout_marginEnd="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_neutre_conflit"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_annuler"
+            android:textColor="@color/gris_texte"
+            android:visibility="gone"
+            android:layout_marginEnd="8dp"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_supprimer_tout_conflit"

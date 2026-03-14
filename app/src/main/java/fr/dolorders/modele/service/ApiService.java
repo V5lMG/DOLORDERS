@@ -113,7 +113,7 @@ public class ApiService {
             return "403 Forbidden : Votre clé API est correcte, mais l'utilisateur lié à cette clé n'a pas les droits suffisants dans Dolibarr pour créer un tiers. Vous devez vérifier les permissions du module \"Tiers\" pour cet utilisateur précis.";
         }
         if (statusCode == 500) {
-            return "500 Internal Server Error : Ce code indique que la requête a atteint le serveur, mais qu'un problème inattendu s'est produit lors de l'exécution du code PHP ou de l'insertion en base de données.";
+            return "Code 500 Internal Server Error.";
         }
 
         // Tentative d'extraction du message d'erreur envoyé par le serveur (JSON Dolibarr)

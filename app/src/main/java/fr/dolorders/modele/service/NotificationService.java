@@ -291,6 +291,57 @@ public class NotificationService {
         dialog.show();
     }
 
+    public void afficherPopupFusionArticle(Runnable actionCumuler, Runnable actionRemplacer, Runnable actionAnnuler) {
+        fermerDialogueSiOuvert();
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View dialogView = inflater.inflate(R.layout.dialog_conflit_suppression, null);
+
+        View layoutHeader = dialogView.findViewById(R.id.layout_header_dialog);
+        layoutHeader.setVisibility(View.VISIBLE);
+
+        TextView txtTitre = dialogView.findViewById(R.id.txt_titre_conflit);
+        TextView txtIntro = dialogView.findViewById(R.id.txt_intro_conflit);
+        Button btnRemplacer = dialogView.findViewById(R.id.btn_annuler_conflit);
+        Button btnCumuler = dialogView.findViewById(R.id.btn_supprimer_tout_conflit);
+        Button btnAnnuler = dialogView.findViewById(R.id.btn_neutre_conflit);
+
+        txtTitre.setText("Article déjà présent");
+        txtIntro.setText("Cet article est déjà dans le panier. Voulez-vous cumuler les quantités ou remplacer la ligne existante ?");
+
+        // Cacher les éléments inutiles
+        dialogView.findViewById(R.id.txt_question_conflit).setVisibility(View.GONE);
+        dialogView.findViewById(R.id.container_commandes).setVisibility(View.GONE);
+
+        // Configurer les boutons
+        btnCumuler.setText("Cumuler");
+        btnCumuler.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (actionCumuler != null) actionCumuler.run();
+        });
+
+        btnRemplacer.setText("Remplacer");
+        btnRemplacer.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (actionRemplacer != null) actionRemplacer.run();
+        });
+
+        btnAnnuler.setVisibility(View.VISIBLE);
+        btnAnnuler.setText("Annuler");
+        btnAnnuler.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (actionAnnuler != null) actionAnnuler.run();
+        });
+
+
+        dialog = new AlertDialog.Builder(context)
+                .setView(dialogView)
+                .setCancelable(false)
+                .create();
+
+        dialog.show();
+    }
+
     /**
      * Affiche une popup stylisée listant des commandes liées à un conflit ou une erreur.
      * Mutualise la logique entre AccueilActivite (erreur ERP) et ClientActivite (suppression client).
