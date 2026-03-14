@@ -50,6 +50,11 @@ public class AuthentificationService {
     private final ApiService apiService;
 
     /**
+     * Service utilitaire Notification.
+     */
+    private final NotificationService notificationService;
+
+    /**
      * Service utilitaire Fichier.
      */
     private final PreferenceService preferenceService;
@@ -72,6 +77,7 @@ public class AuthentificationService {
         this.sessionStockage = sessionStockage;
         this.apiService      = new ApiService(context);
         this.preferenceService = new PreferenceService(context);
+        this.notificationService = new NotificationService(context);
     }
 
     /**
@@ -167,7 +173,7 @@ public class AuthentificationService {
         String token = extraireToken(reponseJson);
 
         if (token == null || token.isEmpty()) {
-            apiService.afficherToast(R.string.auth_erreur_token);
+            notificationService.afficherToast(R.string.auth_erreur_token);
             return;
         }
 
@@ -282,7 +288,7 @@ public class AuthentificationService {
             utilisateur = extraireUtilisateur(reponseArray);
 
             if (utilisateur == null) {
-                apiService.afficherToast(R.string.auth_utilisateur_non_trouve);
+                notificationService.afficherToast(R.string.auth_utilisateur_non_trouve);
                 erreur = true;
             } else {
                 preferenceService.sauvegarderIdentite(utilisateur.getNom(),
@@ -291,7 +297,7 @@ public class AuthentificationService {
             }
 
         } catch (JSONException e) {
-            apiService.afficherToast(R.string.auth_erreur_traitement_utilisateur);
+            notificationService.afficherToast(R.string.auth_erreur_traitement_utilisateur);
             erreur = true;
         }
 

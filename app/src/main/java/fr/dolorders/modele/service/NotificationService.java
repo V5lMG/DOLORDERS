@@ -15,6 +15,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.List;
 import java.util.Locale;
@@ -709,5 +710,20 @@ public class NotificationService {
         this.clientsSucces = false;
         this.articlesSucces = false;
         this.compteurTachesTerminees = 0;
+    }
+
+    /**
+     * Affiche un message via Toast a partir d'une ressource string.
+     *
+     * @param messageRes Identifiant de la chaine de caracteres
+     */
+    public void afficherToast(int messageRes) {
+        if (context != null && messageRes != 0) {
+            Toast.makeText(
+                    context,
+                    context.getString(messageRes),
+                    Toast.LENGTH_LONG
+            ).show();
+        }
     }
 }

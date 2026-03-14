@@ -185,19 +185,4 @@ public class ApiService {
 
         return resultat;
     }
-
-    /**
-     * Affiche un message via Toast a partir d'une ressource string.
-     *
-     * @param messageRes Identifiant de la chaine de caracteres
-     */
-    public void afficherToast(int messageRes) {
-        if (appContext != null && messageRes != 0) {
-            Toast.makeText(
-                    appContext,
-                    appContext.getString(messageRes),
-                    Toast.LENGTH_LONG
-            ).show();
-        }
-    }
 }

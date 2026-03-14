@@ -53,6 +53,9 @@ public class TelechargementService {
     /** Service permettant d'acceder aux parametres de session. */
     private final SessionStockage sessionStockage;
 
+    /** Service permettant d'afficher des pop-ups. */
+    private final NotificationService notificationService;
+
     /** Gestionnaire pour renvoyer les resultats sur le thread principal UI. */
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
@@ -69,6 +72,7 @@ public class TelechargementService {
                                  ArticleStockage articleStockage,
                                  SessionStockage sessionStockage) {
         this.apiService = new ApiService(context);
+        this.notificationService = new NotificationService(context);
         this.clientStockage = clientStockage;
         this.articleStockage = articleStockage;
         this.sessionStockage = sessionStockage;
@@ -87,7 +91,7 @@ public class TelechargementService {
         String baseUrl = sessionStockage.recupererUrl();
 
         if (token == null || baseUrl == null) {
-            apiService.afficherToast(R.string.tel_msg_erreur_url);
+            notificationService.afficherToast(R.string.tel_msg_erreur_url);
             return;
         }
 
@@ -107,7 +111,7 @@ public class TelechargementService {
             } catch (Exception e) {
                 Log.e(TAG, "Erreur flux clients", e);
                 uiHandler.post(() -> {
-                    apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
+                    notificationService.afficherToast(R.string.tel_msg_erreur_ecriture);
                     if (error != null) {
                         error.onErrorResponse(new VolleyError(e.getMessage()));
                     }
@@ -129,7 +133,7 @@ public class TelechargementService {
         String baseUrl = sessionStockage.recupererUrl();
 
         if (token == null || baseUrl == null) {
-            apiService.afficherToast(R.string.tel_msg_erreur_url);
+            notificationService.afficherToast(R.string.tel_msg_erreur_url);
             return;
         }
 
@@ -149,7 +153,7 @@ public class TelechargementService {
             } catch (Exception e) {
                 Log.e(TAG, "Erreur flux articles", e);
                 uiHandler.post(() -> {
-                    apiService.afficherToast(R.string.tel_msg_erreur_ecriture);
+                    notificationService.afficherToast(R.string.tel_msg_erreur_ecriture);
                     if (error != null) {
                         error.onErrorResponse(new VolleyError(e.getMessage()));
                     }

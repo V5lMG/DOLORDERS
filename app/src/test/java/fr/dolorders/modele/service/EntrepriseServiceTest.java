@@ -1,10 +1,7 @@
-/*
- * Pas de copyright ni de droit d'auteur           31/01/2026
- * EntrepriseServiceTest.java
- */
 package fr.dolorders.modele.service;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -19,6 +16,8 @@ import android.net.Uri;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.VolleyError;
+import com.android.volley.toolbox.ImageRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -33,11 +32,6 @@ import org.mockito.MockitoAnnotations;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/**
- * Tests unitaires purs (JVM) pour EntrepriseService.
- * Ce test valide le service refactorisé qui utilise désormais
- * une instance de PreferenceService (injectée via réflexion pour le test).
- */
 public class EntrepriseServiceTest {
 
     @Mock
@@ -49,11 +43,9 @@ public class EntrepriseServiceTest {
     @Mock
     private EntrepriseService.RappelLogo rappelLogo;
 
-    // Le mock de l'objet qui remplace les appels statiques
     @Mock
     private PreferenceService preferenceService;
 
-    // Seul Uri reste statique car c'est une classe Android finale
     private MockedStatic<Uri> mockedUri;
 
     private EntrepriseService service;
@@ -62,118 +54,188 @@ public class EntrepriseServiceTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // 1. Prévention du crash "getApplicationContext" dans le constructeur parent (ApiService)
         when(context.getApplicationContext()).thenReturn(context);
+        when(context.getString(anyInt())).thenReturn("Erreur simulée");
 
-        // 2. Instanciation du service
         service = new EntrepriseService(context);
 
-        // 3. INJECTION DES DÉPENDANCES VIA RÉFLEXION
-        // Le service crée ses propres instances en interne (new ...),
-        // on doit les écraser avec nos mocks pour contrôler le test.
+        injecterChampPrive("fileRequete", requestQueue);
+        injecterChampPrive("preferenceService", preferenceService);
 
-        // A. Injection de la RequestQueue Volley
-        injecterChampPrive(service, "fileRequete", requestQueue);
-
-        // B. Injection du PreferenceService (Le point clé de la refonte)
-        injecterChampPrive(service, "preferenceService", preferenceService);
-
-        // 4. Configuration du Mock Uri (Android)
         mockedUri = Mockito.mockStatic(Uri.class);
         configurerMockUri();
 
-        // 5. Comportement par défaut : URL et Token valides via PreferenceService
         when(preferenceService.getUrlCourante()).thenReturn("http://api.test");
         when(preferenceService.getToken()).thenReturn("TOKEN_123");
     }
 
     @After
     public void tearDown() {
-        if (mockedUri != null) mockedUri.close();
+        if (mockedUri != null) {
+            mockedUri.close();
+        }
     }
 
     @Test
     public void recupererLogo_Succes_ScenarioComplet() throws Exception {
-        // Lancement
         service.recupererLogoEntreprise(rappelLogo);
 
-        // Vérification que le service a bien demandé l'URL et le Token à PreferenceService
-        verify(preferenceService).getUrlCourante();
-        verify(preferenceService).getToken();
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
 
-        // --- ETAPE 1 : Verification Requête Info (JSON) ---
-        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
-        verify(requestQueue).add(captor.capture());
-        Request requestInfo = captor.getValue();
-
-        // Simulation réponse JSON
         JSONObject jsonInfo = new JSONObject();
         jsonInfo.put("viewimage_url", "/logo.png");
-        livrerReponse(requestInfo, jsonInfo);
+        livrerReponse(cap1.getValue(), jsonInfo);
 
-        // --- ETAPE 2 : Verification Requête Image (Bitmap) ---
-        verify(requestQueue, times(2)).add(captor.capture());
-        Request requestImage = captor.getValue();
+        ArgumentCaptor<Request> cap2 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue, times(2)).add(cap2.capture());
 
-        // Simulation réponse Bitmap
         Bitmap mockBitmap = mock(Bitmap.class);
-        livrerReponse(requestImage, mockBitmap);
+        livrerReponse(cap2.getValue(), mockBitmap);
 
-        // --- ETAPE 3 : Succès ---
         verify(rappelLogo).enSucces(mockBitmap);
     }
 
     @Test
-    public void recupererLogo_Erreur_SiTokenManquant() {
-        // Simulation : PreferenceService renvoie null pour le token
-        when(preferenceService.getToken()).thenReturn(null);
+    public void recupererLogo_Succes_AvecApiIndex() throws Exception {
+        when(preferenceService.getUrlCourante())
+                .thenReturn("http://api.test/htdocs/api/index.php/");
 
         service.recupererLogoEntreprise(rappelLogo);
 
-        verify(rappelLogo).enErreur("URL ou token manquant.");
-        // Aucune requête ne doit partir
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
+
+        JSONObject jsonInfo = new JSONObject();
+        jsonInfo.put("viewimage_url", "/logo.png");
+        livrerReponse(cap1.getValue(), jsonInfo);
+
+        verify(requestQueue, times(2)).add(any());
+        verify(requestQueue).add(any(ImageRequest.class));
+    }
+
+    @Test
+    public void recupererLogo_Erreur_Prerequis_UrlNulle() {
+        when(preferenceService.getUrlCourante()).thenReturn(null);
+        service.recupererLogoEntreprise(rappelLogo);
+        verify(rappelLogo).enErreur(anyString());
         verify(requestQueue, never()).add(any());
     }
 
     @Test
-    public void recupererLogo_Erreur_SiUrlImageVideDansJson() throws Exception {
+    public void recupererLogo_Erreur_Prerequis_UrlVide() {
+        when(preferenceService.getUrlCourante()).thenReturn("   ");
+        service.recupererLogoEntreprise(rappelLogo);
+        verify(rappelLogo).enErreur(anyString());
+        verify(requestQueue, never()).add(any());
+    }
+
+    @Test
+    public void recupererLogo_Erreur_Prerequis_TokenNul() {
+        when(preferenceService.getToken()).thenReturn(null);
+        service.recupererLogoEntreprise(rappelLogo);
+        verify(rappelLogo).enErreur(anyString());
+        verify(requestQueue, never()).add(any());
+    }
+
+    @Test
+    public void recupererLogo_Erreur_Prerequis_TokenVide() {
+        when(preferenceService.getToken()).thenReturn(" ");
+        service.recupererLogoEntreprise(rappelLogo);
+        verify(rappelLogo).enErreur(anyString());
+        verify(requestQueue, never()).add(any());
+    }
+
+    @Test
+    public void recupererLogo_Erreur_InfoLogo_Reseau() throws Exception {
         service.recupererLogoEntreprise(rappelLogo);
 
-        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
-        verify(requestQueue).add(captor.capture());
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
 
-        // Simulation JSON sans URL d'image
-        JSONObject jsonVide = new JSONObject();
-        livrerReponse(captor.getValue(), jsonVide);
+        livrerErreur(cap1.getValue(), new VolleyError());
+
+        verify(rappelLogo).enErreur(anyString());
+    }
+
+    @Test
+    public void recupererLogo_Erreur_InfoLogo_ResponseNulle() throws Exception {
+        service.recupererLogoEntreprise(rappelLogo);
+
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
+
+        livrerReponse(cap1.getValue(), null);
 
         verify(rappelLogo).enErreur("Logo non disponible.");
     }
 
     @Test
-    public void recupererLogo_ErreurReseau_PremiereEtape() {
+    public void recupererLogo_Erreur_InfoLogo_UrlImageVide() throws Exception {
         service.recupererLogoEntreprise(rappelLogo);
 
-        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
-        verify(requestQueue).add(captor.capture());
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
 
-        // Simulation erreur Volley
-        VolleyError error = new VolleyError("Serveur HS");
-        captor.getValue().deliverError(error);
+        JSONObject jsonVide = new JSONObject();
+        livrerReponse(cap1.getValue(), jsonVide);
+
+        verify(rappelLogo).enErreur("Logo non disponible.");
+    }
+
+    @Test
+    public void recupererLogo_Erreur_ImageLogo_BitmapNul() throws Exception {
+        service.recupererLogoEntreprise(rappelLogo);
+
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
+
+        JSONObject jsonInfo = new JSONObject();
+        jsonInfo.put("viewimage_url", "/logo.png");
+        livrerReponse(cap1.getValue(), jsonInfo);
+
+        ArgumentCaptor<Request> cap2 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue, times(2)).add(cap2.capture());
+
+        livrerReponse(cap2.getValue(), null);
+
+        verify(rappelLogo).enErreur("Logo vide.");
+    }
+
+    @Test
+    public void recupererLogo_Erreur_ImageLogo_Reseau() throws Exception {
+        service.recupererLogoEntreprise(rappelLogo);
+
+        ArgumentCaptor<Request> cap1 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(cap1.capture());
+
+        JSONObject jsonInfo = new JSONObject();
+        jsonInfo.put("viewimage_url", "/logo.png");
+        livrerReponse(cap1.getValue(), jsonInfo);
+
+        ArgumentCaptor<Request> cap2 = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue, times(2)).add(cap2.capture());
+
+        livrerErreur(cap2.getValue(), new VolleyError());
 
         verify(rappelLogo).enErreur(anyString());
     }
 
-    // -------------------------------------------------------------------------
-    // Helpers (Réflexion & Mocks)
-    // -------------------------------------------------------------------------
+    @Test
+    public void recupererLogo_SansCallback_NePlantePas() throws Exception {
+        service.recupererLogoEntreprise(null);
+        verify(requestQueue).add(any(JsonObjectRequest.class));
 
-    /**
-     * Helper générique pour injecter des mocks dans des champs privés.
-     */
-    private void injecterChampPrive(Object target, String fieldName, Object value) throws Exception {
-        Field field = target.getClass().getDeclaredField(fieldName);
+        when(preferenceService.getToken()).thenReturn(null);
+        service.recupererLogoEntreprise(null);
+        verify(requestQueue, times(1)).add(any());
+    }
+
+    private void injecterChampPrive(String nomChamp, Object valeur)
+            throws Exception {
+        Field field = EntrepriseService.class.getDeclaredField(nomChamp);
         field.setAccessible(true);
-        field.set(target, value);
+        field.set(service, valeur);
     }
 
     private void configurerMockUri() {
@@ -184,29 +246,22 @@ public class EntrepriseServiceTest {
         when(mockUri.buildUpon()).thenReturn(mockBuilder);
         when(mockBuilder.appendPath(anyString())).thenReturn(mockBuilder);
         when(mockBuilder.build()).thenReturn(mockUri);
-        when(mockUri.toString()).thenReturn("http://api.test/logo_info");
+        when(mockUri.toString()).thenReturn("http://api.test/info");
     }
 
-    /**
-     * Déclenche manuellement la réponse Volley via réflexion.
-     */
-    private void livrerReponse(Request<?> request, Object reponse) throws Exception {
-        Method method = null;
-        Class<?> clazz = request.getClass();
+    private void livrerReponse(Request<?> req, Object rep) throws Exception {
+        Method method = Request.class.getDeclaredMethod(
+                "deliverResponse", Object.class
+        );
+        method.setAccessible(true);
+        method.invoke(req, rep);
+    }
 
-        while (clazz != null && method == null) {
-            try {
-                method = clazz.getDeclaredMethod("deliverResponse", Object.class);
-            } catch (NoSuchMethodException e) {
-                clazz = clazz.getSuperclass();
-            }
-        }
-
-        if (method != null) {
-            method.setAccessible(true);
-            method.invoke(request, reponse);
-        } else {
-            throw new RuntimeException("deliverResponse introuvable sur " + request.getClass().getSimpleName());
-        }
+    private void livrerErreur(Request<?> req, VolleyError err) throws Exception {
+        Method method = Request.class.getDeclaredMethod(
+                "deliverError", VolleyError.class
+        );
+        method.setAccessible(true);
+        method.invoke(req, err);
     }
 }

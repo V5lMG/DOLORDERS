@@ -5,6 +5,7 @@
 package fr.dolorders.modele.service;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -40,8 +41,8 @@ import fr.dolorders.modele.stockage.SessionStockage;
 
 /**
  * Tests unitaires pour AuthentificationService.
- * Utilise la réflexion pour injecter les mocks de ApiService et PreferenceService,
- * car ils sont instanciés en dur dans le constructeur de la classe testée.
+ * Utilise la reflexion pour injecter les mocks des services internes
+ * instancies en dur dans le constructeur de la classe testee.
  */
 public class AuthentificationServiceTest {
 
@@ -61,6 +62,9 @@ public class AuthentificationServiceTest {
     private PreferenceService preferenceService;
 
     @Mock
+    private NotificationService notificationService;
+
+    @Mock
     private Response.Listener<Utilisateur> successListener;
 
     @Mock
@@ -74,24 +78,25 @@ public class AuthentificationServiceTest {
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
 
-        // Prévention crash getApplicationContext()
+        // Prevention crash getApplicationContext()
         when(context.getApplicationContext()).thenReturn(context);
 
-        // Instanciation réelle du service
+        // Instanciation reelle du service
         authService = new AuthentificationService(context, sessionStockage);
 
         // ---------------------------------------------------------------------
-        // INJECTION DES DEPENDANCES PAR REFLEXION (Bypass du 'new' dans le constructeur)
+        // INJECTION DES DEPENDANCES PAR REFLEXION (Bypass du 'new')
         // ---------------------------------------------------------------------
-        injecterChampPrive("fileRequete", requestQueue); // Empêche Volley.newRequestQueue
+        injecterChampPrive("fileRequete", requestQueue); // Empeche Volley.newRequestQueue
         injecterChampPrive("apiService", apiService);
         injecterChampPrive("preferenceService", preferenceService);
+        injecterChampPrive("notificationService", notificationService);
 
         // ---------------------------------------------------------------------
         // CONFIGURATION DES MOCKS
         // ---------------------------------------------------------------------
-        // ApiService : Pass-through pour le nettoyage d'URL
-        when(apiService.nettoyerBaseUrl(anyString())).thenAnswer(i -> i.getArguments()[0]);
+        when(apiService.nettoyerBaseUrl(anyString())).thenAnswer(
+                i -> i.getArguments()[0]);
 
         // Mocking statique de Uri (Android)
         mockedUriStatic = Mockito.mockStatic(Uri.class);
@@ -100,76 +105,94 @@ public class AuthentificationServiceTest {
 
     @After
     public void tearDown() {
-        if (mockedUriStatic != null) mockedUriStatic.close();
+        if (mockedUriStatic != null) {
+            mockedUriStatic.close();
+        }
     }
 
-//    @Test
-//    public void seConnecter_ScenarioNominal_SuccesComplet() throws Exception {
-//        // 1. Appel de la méthode
-//        authService.seConnecter("http://api.dolibarr.fr", "admin", "1234", successListener, errorListener);
-//
-//        // 2. Capture de la requête LOGIN
-//        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
-//        verify(requestQueue).add(captor.capture());
-//        Request requestLogin = captor.getValue();
-//
-//        // 3. Simulation réponse LOGIN (Succès avec Token)
-//        JSONObject jsonLogin = new JSONObject();
-//        JSONObject success = new JSONObject();
-//        success.put("token", "TOKEN_TEST_XYZ");
-//        jsonLogin.put("success", success);
-//
-//        livrerReponseVolley(requestLogin, jsonLogin);
-//
-//        // 4. Vérifications intermédiaires (Session sauvegardée)
-//        verify(sessionStockage).sauvegarderTokenSecurise("TOKEN_TEST_XYZ");
-//        verify(sessionStockage).sauvegarderUrlEtHistorique("http://api.dolibarr.fr");
-//
-//        // 5. Capture de la requête USER (automatiquement déclenchée après login)
-//        verify(requestQueue, times(2)).add(captor.capture());
-//        Request requestUser = captor.getValue();
-//
-//        // 6. Simulation réponse USER
-//        JSONArray jsonUsers = new JSONArray();
-//        JSONObject userObj = new JSONObject();
-//        userObj.put("lastname", "Wayne");
-//        userObj.put("firstname", "Bruce");
-//        jsonUsers.put(userObj);
-//
-//        livrerReponseVolley(requestUser, jsonUsers);
-//
-//        // 7. Vérifications finales
-//        // Identité sauvegardée via PreferenceService
-//        verify(preferenceService).sauvegarderIdentite(eq("Wayne"), eq("Bruce"));
-//        // Callback de succès appelé
-//        verify(successListener).onResponse(any(Utilisateur.class));
-//    }
+    /**
+     * Teste le chemin heureux complet : Login OK -> Sauvegarde -> Users OK.
+     */
+    @Test
+    public void seConnecter_ScenarioNominal_SuccesComplet() throws Exception {
+        // 1. Appel de la methode
+        authService.seConnecter("http://api.dolibarr.fr", "admin", "1234",
+                successListener, errorListener);
 
+        // 2. Capture de la requete LOGIN
+        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(captor.capture());
+        Request requestLogin = captor.getValue();
+
+        // 3. Simulation reponse LOGIN (Succes avec Token)
+        JSONObject jsonLogin = new JSONObject();
+        JSONObject success = new JSONObject();
+        success.put("token", "TOKEN_TEST_XYZ");
+        jsonLogin.put("success", success);
+
+        livrerReponseVolley(requestLogin, jsonLogin);
+
+        // 4. Verifications intermediaires (Session sauvegardee)
+        verify(sessionStockage).sauvegarderTokenSecurise("TOKEN_TEST_XYZ");
+        verify(sessionStockage).sauvegarderUrlEtHistorique("http://api.dolibarr.fr");
+
+        // 5. Capture de la requete USER
+        verify(requestQueue, times(2)).add(captor.capture());
+        Request requestUser = captor.getValue();
+
+        // 6. Simulation reponse USER
+        JSONArray jsonUsers = new JSONArray();
+        JSONObject userObj = new JSONObject();
+        userObj.put("lastname", "Wayne");
+        userObj.put("firstname", "Bruce");
+        userObj.put("id", "1");
+        jsonUsers.put(userObj);
+
+        livrerReponseVolley(requestUser, jsonUsers);
+
+        // 7. Verifications finales
+        verify(preferenceService).sauvegarderIdentite("Wayne", "Bruce", 1);
+        verify(successListener).onResponse(any(Utilisateur.class));
+        verify(notificationService, never()).afficherToast(anyInt());
+    }
+
+    /**
+     * Teste le comportement si le serveur renvoie un format valide
+     * mais sans le noeud contenant le token.
+     */
     @Test
     public void seConnecter_Echec_SiTokenAbsent() throws Exception {
-        authService.seConnecter("http://api.test", "admin", "pwd", successListener, errorListener);
+        authService.seConnecter("http://api.test", "admin", "pwd",
+                successListener, errorListener);
 
         ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
         verify(requestQueue).add(captor.capture());
 
-        // Réponse JSON valide structurellement mais SANS token
+        // Reponse JSON sans le champ "success" -> "token"
         JSONObject jsonVide = new JSONObject();
-        jsonVide.put("success", new JSONObject()); // Pas de champ "token"
+        jsonVide.put("success", new JSONObject());
 
         livrerReponseVolley(captor.getValue(), jsonVide);
 
-        // Vérification : Toast erreur affiché
-        verify(apiService).afficherToast(R.string.auth_erreur_token);
+        // Verification : Toast d'erreur affiche via NotificationService
+        verify(notificationService).afficherToast(R.string.auth_erreur_token);
+
         // Pas de sauvegarde de session
         verify(sessionStockage, never()).sauvegarderTokenSecurise(anyString());
-        // Pas de 2ème requête lancée
+
+        // L'enchainement s'arrete (pas de 2eme requete)
         verify(requestQueue, times(1)).add(any());
     }
 
+    /**
+     * Teste le comportement si la requete utilisateur renvoie un tableau vide
+     * (l'utilisateur existe pour se connecter mais la recherche echoue).
+     */
     @Test
     public void seConnecter_Echec_SiUtilisateurNonTrouve() throws Exception {
         // Phase 1 : Login OK
-        authService.seConnecter("http://api.test", "admin", "pwd", successListener, errorListener);
+        authService.seConnecter("http://api.test", "admin", "pwd",
+                successListener, errorListener);
 
         ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
         verify(requestQueue).add(captor.capture());
@@ -178,20 +201,57 @@ public class AuthentificationServiceTest {
         jsonLogin.put("success", new JSONObject().put("token", "TOK"));
         livrerReponseVolley(captor.getValue(), jsonLogin);
 
-        // Phase 2 : Récupération User
+        // Phase 2 : Recuperation User
         verify(requestQueue, times(2)).add(captor.capture());
         Request requestUser = captor.getValue();
 
-        // Simulation : Tableau vide (pas d'utilisateur trouvé)
-        livrerReponseVolley(requestUser, new JSONArray());
+        // Simulation : Tableau JSON vide (pas d'utilisateur trouve)
+        JSONArray jsonArrayVide = new JSONArray();
+        livrerReponseVolley(requestUser, jsonArrayVide);
 
-        // Vérification
-        verify(apiService).afficherToast(R.string.auth_utilisateur_non_trouve);
+        // Verification
+        verify(notificationService).afficherToast(
+                R.string.auth_utilisateur_non_trouve);
+        verify(successListener, never()).onResponse(any());
+    }
+
+    /**
+     * Teste le comportement si le JSON recu pour l'utilisateur est mal forme
+     * et declenche une JSONException en interne.
+     */
+    @Test
+    public void seConnecter_Echec_SiExceptionJsonUtilisateur() throws Exception {
+        // Phase 1 : Login OK
+        authService.seConnecter("http://api.test", "admin", "pwd",
+                successListener, errorListener);
+
+        ArgumentCaptor<Request> captor = ArgumentCaptor.forClass(Request.class);
+        verify(requestQueue).add(captor.capture());
+
+        JSONObject jsonLogin = new JSONObject();
+        jsonLogin.put("success", new JSONObject().put("token", "TOK"));
+        livrerReponseVolley(captor.getValue(), jsonLogin);
+
+        // Phase 2 : Recuperation User
+        verify(requestQueue, times(2)).add(captor.capture());
+        Request requestUser = captor.getValue();
+
+        // Simulation : On envoie null pour forcer une erreur silencieuse de Volley
+        // ou on cree un tableau JSON invalide. Ici on simule que l'array contient
+        // quelque chose de non-objet pour forcer la JSONException dans extraireUtilisateur.
+        JSONArray jsonArrayInvalide = new JSONArray();
+        jsonArrayInvalide.put("Ceci n'est pas un JSONObject");
+
+        livrerReponseVolley(requestUser, jsonArrayInvalide);
+
+        // Verification
+        verify(notificationService).afficherToast(
+                R.string.auth_erreur_traitement_utilisateur);
         verify(successListener, never()).onResponse(any());
     }
 
     // -------------------------------------------------------------------------
-    // Helpers pour la Réflexion et les Mocks
+    // Helpers pour la Reflexion et les Mocks
     // -------------------------------------------------------------------------
 
     private void injecterChampPrive(String nomChamp, Object valeur) throws Exception {
@@ -204,23 +264,26 @@ public class AuthentificationServiceTest {
         Uri mockUri = mock(Uri.class);
         Uri.Builder mockBuilder = mock(Uri.Builder.class);
 
-        // Simulation du chaînage Uri.Builder
+        // Simulation du chainage Uri.Builder
         mockedUriStatic.when(() -> Uri.parse(anyString())).thenReturn(mockUri);
         when(mockUri.buildUpon()).thenReturn(mockBuilder);
         when(mockBuilder.appendPath(anyString())).thenReturn(mockBuilder);
-        when(mockBuilder.appendQueryParameter(anyString(), anyString())).thenReturn(mockBuilder);
+        when(mockBuilder.appendQueryParameter(anyString(), anyString()))
+                .thenReturn(mockBuilder);
         when(mockBuilder.build()).thenReturn(mockUri);
         when(mockUri.toString()).thenReturn("http://mock-url.com/generated");
     }
 
     /**
-     * Déclenche manuellement la méthode protected 'deliverResponse' de Volley via Réflexion.
+     * Declenche manuellement la methode protected 'deliverResponse' de Volley
+     * via Reflexion pour simuler le retour reseau.
      */
-    private void livrerReponseVolley(Request<?> request, Object reponseJson) throws Exception {
+    private void livrerReponseVolley(Request<?> request, Object reponseJson)
+            throws Exception {
         Method method = null;
         Class<?> clazz = request.getClass();
 
-        // Remonte la hiérarchie des classes pour trouver la méthode (parfois dans JsonRequest)
+        // Remonte la hierarchie des classes pour trouver la methode
         while (clazz != null && method == null) {
             try {
                 method = clazz.getDeclaredMethod("deliverResponse", Object.class);
@@ -233,7 +296,8 @@ public class AuthentificationServiceTest {
             method.setAccessible(true);
             method.invoke(request, reponseJson);
         } else {
-            throw new RuntimeException("Impossible de trouver deliverResponse sur " + request.getClass().getSimpleName());
+            throw new RuntimeException("Impossible de trouver deliverResponse sur "
+                    + request.getClass().getSimpleName());
         }
     }
 }

@@ -6,6 +6,7 @@ package fr.dolorders.modele.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.when;
 
 import android.content.Context;
 
@@ -17,15 +18,16 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 
+import fr.dolorders.R;
+
 /**
  * Tests unitaires purs (JVM) pour ApiService.
- * Couvre la logique de nettoyage d'URL, la génération des headers
- * et le parsing des erreurs Volley.
- * Note : Les méthodes liées à l'UI (Toasts) ne sont pas testées ici
- * car elles nécessitent un environnement Android complet.
+ * Couvre la logique de nettoyage d'URL, la generation des headers
+ * et le parsing avance des erreurs Volley (JSON et codes HTTP).
  */
 public class ApiServiceTest {
 
@@ -38,11 +40,16 @@ public class ApiServiceTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         apiService = new ApiService(context);
+
+        // Mock de la ressource string pour l'erreur reseau
+        when(context.getString(R.string.tel_msg_erreur_connexion))
+                .thenReturn("Impossible de joindre le serveur. "
+                        + "Vérifiez votre connexion.");
     }
 
     /**
-     * Tests de la méthode nettoyerBaseUrl().
-     * Vérifie le formatage de l'URL (retrait du slash final).
+     * Tests de la methode nettoyerBaseUrl().
+     * Verifie le formatage de l'URL (retrait du slash final).
      */
     @Test
     public void nettoyerBaseUrl_SupprimeSlashFinal() {
@@ -65,8 +72,8 @@ public class ApiServiceTest {
     }
 
     /**
-     * Tests de la méthode buildDolibarrHeaders().
-     * Vérifie la présence du token et du content-type.
+     * Tests de la methode buildDolibarrHeaders().
+     * Verifie la presence du token et du content-type.
      */
     @Test
     public void buildDolibarrHeaders_ContientCleEtJson() {
@@ -80,22 +87,21 @@ public class ApiServiceTest {
     }
 
     /**
-     * Tests de la méthode messageLisibleVolley().
-     * Cas : Erreur réseau (pas de réponse serveur).
+     * Tests de la methode messageLisibleVolley().
+     * Cas : Erreur reseau (pas de reponse serveur).
      */
     @Test
     public void messageLisibleVolley_ErreurReseau_SiResponseNull() {
-        // VolleyError sans NetworkResponse = Erreur de connexion
         VolleyError error = new VolleyError("Network Error");
 
         String message = apiService.messageLisibleVolley("Erreur :", error);
 
-        assertTrue(message.contains("Problème réseau"));
+        assertTrue(message.contains("Impossible de joindre le serveur"));
         assertTrue(message.contains("Vérifiez votre connexion"));
     }
 
     /**
-     * Tests de la méthode messageLisibleVolley().
+     * Tests de la methode messageLisibleVolley().
      * Cas : Erreur d'authentification (HTTP 401).
      */
     @Test
@@ -104,11 +110,26 @@ public class ApiServiceTest {
 
         String message = apiService.messageLisibleVolley("Erreur :", error);
 
-        assertEquals("Identifiant ou mot de passe incorrect.", message);
+        assertTrue(message.contains("401 Unauthorized"));
+        assertTrue(message.contains("clé API est introuvable"));
     }
 
     /**
-     * Tests de la méthode messageLisibleVolley().
+     * Tests de la methode messageLisibleVolley().
+     * Cas : Erreur de droits (HTTP 403).
+     */
+    @Test
+    public void messageLisibleVolley_ErreurDroits_SiCode403() {
+        VolleyError error = creerErreurAvecCode(403);
+
+        String message = apiService.messageLisibleVolley("Erreur :", error);
+
+        assertTrue(message.contains("403 Forbidden"));
+        assertTrue(message.contains("droits suffisants"));
+    }
+
+    /**
+     * Tests de la methode messageLisibleVolley().
      * Cas : Erreur serveur (HTTP 500).
      */
     @Test
@@ -117,22 +138,50 @@ public class ApiServiceTest {
 
         String message = apiService.messageLisibleVolley("Erreur :", error);
 
-        assertTrue(message.contains("Serveur indisponible"));
+        assertEquals("Code 500 Internal Server Error.", message);
     }
 
     /**
-     * Tests de la méthode messageLisibleVolley().
-     * Cas : Autre erreur (HTTP 404), doit afficher le code.
+     * Tests de la methode messageLisibleVolley().
+     * Cas : Ressource introuvable (HTTP 404).
      */
     @Test
-    public void messageLisibleVolley_AfficheCode_SiAutreErreur() {
+    public void messageLisibleVolley_RessourceIntrouvable_SiCode404() {
         VolleyError error = creerErreurAvecCode(404);
-        String prefix = "Client introuvable";
+
+        String message = apiService.messageLisibleVolley("Erreur :", error);
+
+        assertTrue(message.contains("La ressource demandée n'existe plus"));
+        assertTrue(message.contains("404"));
+    }
+
+    /**
+     * Tests de la methode messageLisibleVolley().
+     * Cas : Autre erreur sans JSON (Ex: HTTP 418), doit afficher le prefixe.
+     */
+    @Test
+    public void messageLisibleVolley_AfficheCode_SiAutreErreurSansJson() {
+        VolleyError error = creerErreurAvecCode(418); // I'm a teapot
+        String prefix = "Action impossible";
 
         String message = apiService.messageLisibleVolley(prefix, error);
 
-        // Vérifie que le message par défaut contient le code HTTP
-        assertEquals("Client introuvable (HTTP 404)", message);
+        assertEquals("Action impossible (Erreur HTTP 418)", message);
+    }
+
+    /**
+     * Tests de la methode messageLisibleVolley().
+     * Cas : Extraction reussie d'un message JSON Dolibarr.
+     */
+    @Test
+    public void messageLisibleVolley_ExtraitMessageJson_SiPresent() {
+        String jsonDolibarr = "{\"error\":{\"code\":412,\"message\":"
+                + "\"La référence est obligatoire\"}}";
+        VolleyError error = creerErreurAvecJson(400, jsonDolibarr);
+
+        String message = apiService.messageLisibleVolley("Erreur :", error);
+
+        assertEquals("La référence est obligatoire (Code 412)", message);
     }
 
     @Test
@@ -145,17 +194,27 @@ public class ApiServiceTest {
     // -------------------------------------------------------------------------
 
     /**
-     * Utilitaire pour créer une VolleyError avec une NetworkResponse simulée.
-     * En "Clean Code", on préfère utiliser les constructeurs réels plutôt que des mocks
-     * pour les objets de données (DTO/Value Objects).
+     * Utilitaire pour creer une VolleyError avec un code HTTP simple.
      */
     private VolleyError creerErreurAvecCode(int statusCode) {
+        return creerErreurAvecJson(statusCode, null);
+    }
+
+    /**
+     * Utilitaire pour creer une VolleyError incluant un corps JSON.
+     */
+    private VolleyError creerErreurAvecJson(int statusCode, String jsonBody) {
+        byte[] data = new byte[0];
+        if (jsonBody != null) {
+            data = jsonBody.getBytes(StandardCharsets.UTF_8);
+        }
+
         NetworkResponse response = new NetworkResponse(
                 statusCode,
-                new byte[0],             // Data (body)
-                Collections.emptyMap(),  // Headers
-                false,                   // Not Modified
-                0                        // Network Time
+                data,
+                Collections.emptyMap(),
+                false,
+                0
         );
         return new VolleyError(response);
     }

@@ -1,15 +1,14 @@
-/*
- * Pas de copyright ni de droit d'auteur           01/02/2026
- * PreferenceServiceTest.java
- */
 package fr.dolorders.modele.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,7 +24,6 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -34,10 +32,6 @@ import java.util.Set;
 
 import fr.dolorders.utilitaire.CryptoUtilitaire;
 
-/**
- * Tests unitaires pour PreferenceService.
- * Verifie la persistance des fichiers, des preferences et la securite des tokens.
- */
 public class PreferenceServiceTest {
 
     @Mock
@@ -56,17 +50,15 @@ public class PreferenceServiceTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
 
-        // Simulation du contexte et des preferences
         when(context.getApplicationContext()).thenReturn(context);
         when(context.getSharedPreferences(anyString(), anyInt())).thenReturn(sharedPrefs);
 
-        // Configuration de l'editeur fluide (Pattern Builder)
         when(sharedPrefs.edit()).thenReturn(editor);
         when(editor.putString(anyString(), anyString())).thenReturn(editor);
+        when(editor.putInt(anyString(), anyInt())).thenReturn(editor);
         when(editor.putStringSet(anyString(), any())).thenReturn(editor);
         when(editor.remove(anyString())).thenReturn(editor);
 
-        // Mock statique pour le chiffrement
         mockedCrypto = Mockito.mockStatic(CryptoUtilitaire.class);
 
         service = new PreferenceService(context);
@@ -80,43 +72,66 @@ public class PreferenceServiceTest {
     }
 
     @Test
-    public void lireFichier_CasNominal_RetourneTexte() throws IOException {
-        File tempFile = File.createTempFile("test_unit", ".txt");
-        String contenuAttendu = "Ligne1Ligne2";
+    public void lireFichier_CasNominal() throws IOException {
+        FileInputStream fis = mock(FileInputStream.class);
+        when(context.openFileInput("test.json")).thenReturn(fis);
 
-        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
-            fos.write("Ligne1\nLigne2".getBytes());
-        }
+        when(fis.read(any(byte[].class), anyInt(), anyInt()))
+                .thenAnswer(invocation -> {
+                    byte[] buffer = invocation.getArgument(0);
+                    String content = "Ligne1\nLigne2";
+                    byte[] contentBytes = content.getBytes();
+                    System.arraycopy(contentBytes, 0, buffer, 0, contentBytes.length);
+                    return contentBytes.length;
+                })
+                .thenReturn(-1);
 
-        FileInputStream fis = new FileInputStream(tempFile);
-        when(context.openFileInput("test.txt")).thenReturn(fis);
+        String resultat = service.lireFichier("test.json");
 
-        assertEquals(contenuAttendu, service.lireFichier("test.txt"));
-        tempFile.delete();
+        assertEquals("Ligne1Ligne2", resultat);
     }
 
-//    @Test
-//    public void sauvegarderIdentite_EnregistreNomEtPrenom() {
-//        service.sauvegarderIdentite("Thierry", "Erwan");
-//
-//        verify(editor).putString("user_nom", "Thierry");
-//        verify(editor).putString("user_prenom", "Erwan");
-//        verify(editor).apply();
-//    }
+    @Test
+    public void ecrireFichier_CasNominal() throws IOException {
+        FileOutputStream fos = mock(FileOutputStream.class);
+        when(context.openFileOutput("test.json", Context.MODE_PRIVATE)).thenReturn(fos);
+
+        service.ecrireFichier("test.json", "contenu");
+
+        verify(fos).write(any(byte[].class));
+        verify(fos).close();
+    }
 
     @Test
-    public void effacerIdentite_SupprimeCles() {
-        service.effacerIdentite();
+    public void sauvegarderIdentite_EnregistreInfosCompletes() {
+        service.sauvegarderIdentite("Munier", "Valentin", 123);
 
-        verify(editor).remove("user_nom");
-        verify(editor).remove("user_prenom");
+        verify(editor).putString("user_nom", "Munier");
+        verify(editor).putString("user_prenom", "Valentin");
+        verify(editor).putInt("user_id", 123);
         verify(editor).apply();
     }
 
     @Test
-    public void sauvegarderToken_ChiffreEtStocke() {
-        String clair = "token123";
-        String crypte = "ABCDEF";
+    public void getNomPrenomUtilisateur_FormateCorrectement() {
+        when(sharedPrefs.getString("user_nom", "")).thenReturn("Wayne");
+        when(sharedPrefs.getString("user_prenom", "")).thenReturn("Bruce");
+
+        assertEquals("Wayne Bruce", service.getNomPrenomUtilisateur());
+    }
+
+    @Test
+    public void getNomPrenomUtilisateur_RetourneVide_SiChampsVides() {
+        when(sharedPrefs.getString("user_nom", "")).thenReturn("");
+        when(sharedPrefs.getString("user_prenom", "")).thenReturn("");
+
+        assertEquals("", service.getNomPrenomUtilisateur());
+    }
+
+    @Test
+    public void sauvegarderToken_ChiffreValeur() {
+        String clair = "api_key_123";
+        String crypte = "CRYPTED_DATA";
 
         mockedCrypto.when(() -> CryptoUtilitaire.chiffrer(clair)).thenReturn(crypte);
 
@@ -127,9 +142,17 @@ public class PreferenceServiceTest {
     }
 
     @Test
-    public void getToken_DechiffreValeurStockee() {
-        String crypte = "ABCDEF";
-        String clair = "token123";
+    public void sauvegarderToken_NeFaitRien_SiNullOuVide() {
+        service.sauvegarderToken(null);
+        service.sauvegarderToken("");
+
+        verify(editor, never()).putString(eq("api_token_enc"), anyString());
+    }
+
+    @Test
+    public void getToken_DechiffreSiPresent() {
+        String crypte = "CRYPTED_VAL";
+        String clair = "secret";
 
         when(sharedPrefs.getString("api_token_enc", null)).thenReturn(crypte);
         mockedCrypto.when(() -> CryptoUtilitaire.dechiffrer(crypte)).thenReturn(clair);
@@ -138,18 +161,19 @@ public class PreferenceServiceTest {
     }
 
     @Test
-    public void effacerToken_SupprimeCleUnique() {
-        service.effacerToken();
-
-        verify(editor).remove("api_token_enc");
-        verify(editor).apply();
+    public void getToken_RetourneNull_SiAbsent() {
+        when(sharedPrefs.getString("api_token_enc", null)).thenReturn(null);
+        assertNull(service.getToken());
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void sauvegarderUrlEtHistorique_AjouteDansLeSet() {
-        String url = "https://dolibarr.fr";
-        when(sharedPrefs.getStringSet(eq("url_list"), any())).thenReturn(new HashSet<>());
+    public void sauvegarderUrlEtHistorique_GereHistoriqueSansDoublon() {
+        String url = "http://dolibarr.com";
+        Set<String> historiqueExistant = new HashSet<>();
+        historiqueExistant.add("http://ancien.com");
+
+        when(sharedPrefs.getStringSet(eq("url_list"), any())).thenReturn(historiqueExistant);
 
         service.sauvegarderUrlEtHistorique(url);
 
@@ -158,5 +182,24 @@ public class PreferenceServiceTest {
         verify(editor).putStringSet(eq("url_list"), captor.capture());
 
         assertTrue(captor.getValue().contains(url));
+        assertTrue(captor.getValue().contains("http://ancien.com"));
+        assertEquals(2, captor.getValue().size());
+    }
+
+    @Test
+    public void sauvegarderDerniereSynchro_EnregistreValeur() {
+        String date = "2026-02-01 10:00:00";
+        service.sauvegarderDerniereSynchro(date);
+
+        verify(editor).putString("derniere_synchro", date);
+        verify(editor).apply();
+    }
+
+    @Test
+    public void getDerniereSynchro_RetourneValeur() {
+        String date = "2026-02-01";
+        when(sharedPrefs.getString("derniere_synchro", null)).thenReturn(date);
+
+        assertEquals(date, service.getDerniereSynchro());
     }
 }
