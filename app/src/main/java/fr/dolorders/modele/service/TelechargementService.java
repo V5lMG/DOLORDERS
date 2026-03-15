@@ -206,23 +206,34 @@ public class TelechargementService {
     private Client lireClient(JsonReader reader) throws Exception {
         Client c = new Client();
         reader.beginObject();
+
         while (reader.hasNext()) {
             String name = reader.nextName();
+
             if (reader.peek() == JsonToken.NULL) {
                 reader.skipValue();
                 continue;
             }
-            switch (name) {
-                case "id": c.setId(reader.nextString()); break;
-                case "name": c.setNom(reader.nextString().trim()); break;
-                case "address": c.setAdresse(reader.nextString()); break;
-                case "zip": c.setCodePostal(reader.nextString()); break;
-                case "town": c.setVille(reader.nextString()); break;
-                case "phone": c.setTelephone(reader.nextString()); break;
-                case "email": c.setMail(reader.nextString()); break;
-                default: reader.skipValue(); break;
+
+            if ("id".equals(name)) {
+                c.setId(reader.nextString());
+            } else if ("name".equals(name)) {
+                c.setNom(reader.nextString().trim());
+            } else if ("address".equals(name)) {
+                c.setAdresse(reader.nextString());
+            } else if ("zip".equals(name)) {
+                c.setCodePostal(reader.nextString());
+            } else if ("town".equals(name)) {
+                c.setVille(reader.nextString());
+            } else if ("phone".equals(name)) {
+                c.setTelephone(reader.nextString());
+            } else if ("email".equals(name)) {
+                c.setMail(reader.nextString());
+            } else {
+                reader.skipValue();
             }
         }
+
         reader.endObject();
         return c;
     }
@@ -270,21 +281,30 @@ public class TelechargementService {
     private Article lireArticle(JsonReader reader) throws Exception {
         Article a = new Article();
         reader.beginObject();
+
         while (reader.hasNext()) {
             String name = reader.nextName();
+
             if (reader.peek() == JsonToken.NULL) {
                 reader.skipValue();
                 continue;
             }
-            switch (name) {
-                case "id": a.setId(reader.nextString()); break;
-                case "ref": a.setRef(reader.nextString().trim()); break;
-                case "label": a.setLabel(reader.nextString().trim()); break;
-                case "price": a.setPrixHT(reader.nextString()); break;
-                case "tva_tx": a.setTvaTx(reader.nextString()); break;
-                default: reader.skipValue(); break;
+
+            if ("id".equals(name)) {
+                a.setId(reader.nextString());
+            } else if ("ref".equals(name)) {
+                a.setRef(reader.nextString().trim());
+            } else if ("label".equals(name)) {
+                a.setLabel(reader.nextString().trim());
+            } else if ("price".equals(name)) {
+                a.setPrixHT(reader.nextString());
+            } else if ("tva_tx".equals(name)) {
+                a.setTvaTx(reader.nextString());
+            } else {
+                reader.skipValue();
             }
         }
+
         reader.endObject();
         return a;
     }
@@ -298,13 +318,13 @@ public class TelechargementService {
      */
     private String buildClientsUrl(String baseUrl) {
         return Uri.parse(baseUrl).buildUpon()
-                .appendPath("thirdparties")
-                .appendQueryParameter("mode", "1")
-                .appendQueryParameter("fields", "id,name,address,zip,town,phone,email")
-                .appendQueryParameter("limit", "2500")
-                .appendQueryParameter("sortfield", "t.nom")
-                .appendQueryParameter("sortorder", "ASC")
-                .build().toString();
+                  .appendPath("thirdparties")
+                  .appendQueryParameter("mode", "1")
+                  .appendQueryParameter("fields", "id,name,address,zip,town,phone,email")
+                  .appendQueryParameter("limit", "2500")
+                  .appendQueryParameter("sortfield", "t.nom")
+                  .appendQueryParameter("sortorder", "ASC")
+                  .build().toString();
     }
 
     /**
@@ -316,11 +336,11 @@ public class TelechargementService {
      */
     private String buildArticlesUrl(String baseUrl) {
         return Uri.parse(baseUrl).buildUpon()
-                .appendPath("products")
-                .appendQueryParameter("fields", "id,ref,label,price,tva_tx")
-                .appendQueryParameter("limit", "2500")
-                .appendQueryParameter("sortfield", "t.ref")
-                .appendQueryParameter("sortorder", "ASC")
-                .build().toString();
+                  .appendPath("products")
+                  .appendQueryParameter("fields", "id,ref,label,price,tva_tx")
+                  .appendQueryParameter("limit", "2500")
+                  .appendQueryParameter("sortfield", "t.ref")
+                  .appendQueryParameter("sortorder", "ASC")
+                  .build().toString();
     }
 }

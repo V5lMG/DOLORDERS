@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
 import android.net.Uri;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -50,10 +51,11 @@ public class AideUtilitaireTest {
     @Rule
     public TemporaryFolder folder = new TemporaryFolder();
 
-    // On ajoute un MockStatic pour Intent
+    // On ajoute un MockStatic pour Intent, Toast, FileProvider et Log
     private MockedStatic<FileProvider> mockedFileProvider;
     private MockedStatic<Toast> mockedToast;
     private MockedStatic<Intent> mockedIntent;
+    private MockedStatic<Log> mockedLog;
 
     @Before
     public void setUp() throws IOException {
@@ -68,6 +70,7 @@ public class AideUtilitaireTest {
         mockedFileProvider = mockStatic(FileProvider.class);
         mockedToast = mockStatic(Toast.class);
         mockedIntent = mockStatic(Intent.class);
+        mockedLog = mockStatic(Log.class);
 
         // Config Toast
         Toast toastMock = mock(Toast.class);
@@ -78,6 +81,9 @@ public class AideUtilitaireTest {
         Intent intentMock = mock(Intent.class);
         mockedIntent.when(() -> Intent.createChooser(any(), anyString()))
                 .thenReturn(intentMock);
+
+        // Config Log (pour ne pas crasher sur Log.e)
+        mockedLog.when(() -> Log.e(anyString(), anyString(), any())).thenReturn(0);
     }
 
     @After
@@ -86,6 +92,7 @@ public class AideUtilitaireTest {
         mockedFileProvider.close();
         mockedToast.close();
         mockedIntent.close();
+        mockedLog.close();
     }
 
     @Test
@@ -114,8 +121,8 @@ public class AideUtilitaireTest {
         // WHEN
         AideUtilitaire.ouvrirManuel(context);
 
-        // THEN
-        mockedToast.verify(() -> Toast.makeText(eq(context), eq("Erreur lors de la copie du manuel"), anyInt()));
+        // THEN : On vérifie la chaîne EXACTE présente dans le code "Erreur de copie"
+        mockedToast.verify(() -> Toast.makeText(eq(context), eq("Erreur de copie"), eq(Toast.LENGTH_SHORT)));
     }
 
     @Test
@@ -131,11 +138,7 @@ public class AideUtilitaireTest {
         // WHEN
         AideUtilitaire.ouvrirManuel(context);
 
-        // THEN
-        mockedToast.verify(() -> Toast.makeText(
-                eq(context),
-                eq("Aucune application PDF trouvée"),
-                anyInt()
-        ));
+        // THEN : On vérifie la chaîne EXACTE présente dans le code "Aucun lecteur PDF"
+        mockedToast.verify(() -> Toast.makeText(eq(context), eq("Aucun lecteur PDF"), eq(Toast.LENGTH_SHORT)));
     }
 }

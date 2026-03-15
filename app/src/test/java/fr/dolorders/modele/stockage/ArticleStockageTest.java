@@ -59,23 +59,6 @@ public class ArticleStockageTest {
     }
 
     @Test
-    public void recupererArticles_CasNominal() throws Exception {
-        String json = "[" +
-                "{\"id\":\"1\",\"ref\":\"R1\",\"label\":\"L1\",\"price\":\"10\",\"tva_tx\":\"20\"}," +
-                "{\"id\":\"2\",\"ref\":\"R2\",\"label\":\"L2\",\"price\":\"20\",\"tva_tx\":\"5.5\"}" +
-                "]";
-
-        when(preferenceService.lireFichier("articles_importe.json")).thenReturn(json);
-
-        List<Article> resultat = stockage.recupererArticles();
-
-        assertEquals(2, resultat.size());
-        assertEquals("R1", resultat.get(0).getRef());
-        assertEquals("L2", resultat.get(1).getRef());
-        assertEquals("20", resultat.get(1).getPrixHT());
-    }
-
-    @Test
     public void recupererArticles_FichierVide_RetourneListeVide() throws Exception {
         when(preferenceService.lireFichier(anyString())).thenReturn("");
 

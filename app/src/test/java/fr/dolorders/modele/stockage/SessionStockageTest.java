@@ -8,7 +8,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -57,6 +56,10 @@ public class SessionStockageTest {
         // 3. Injection du Mock PreferenceService via Réflexion
         injecterChampPrive("preferenceService", preferenceService);
     }
+
+    // =========================================================================
+    // TESTS POUR URL ET HISTORIQUE
+    // =========================================================================
 
     @Test
     public void sauvegarderUrl_Valide_NettoieEtSauvegarde() {
@@ -119,6 +122,30 @@ public class SessionStockageTest {
     }
 
     @Test
+    public void recupererUrl_RetourneUrlNettoyee_SiValide() {
+        when(preferenceService.getUrlCourante()).thenReturn("  http://api.dolibarr.com  ");
+
+        String resultat = sessionStockage.recupererUrl();
+
+        assertEquals("http://api.dolibarr.com", resultat);
+    }
+
+    @Test
+    public void recupererUrl_RetourneNull_SiInvalideOuNull() {
+        // Cas null
+        when(preferenceService.getUrlCourante()).thenReturn(null);
+        assertNull(sessionStockage.recupererUrl());
+
+        // Cas chaîne vide ou avec espaces seuls
+        when(preferenceService.getUrlCourante()).thenReturn("   ");
+        assertNull(sessionStockage.recupererUrl());
+    }
+
+    // =========================================================================
+    // TESTS POUR LE TOKEN SÉCURISÉ
+    // =========================================================================
+
+    @Test
     public void sauvegarderToken_Valide_NettoieEtSauvegarde() {
         String tokenSale = "  TOKEN_SECRET_123  ";
         String tokenPropre = "TOKEN_SECRET_123";
@@ -157,6 +184,51 @@ public class SessionStockageTest {
         when(preferenceService.getToken()).thenReturn("   ");
         assertNull(sessionStockage.recupererTokenSecurise());
     }
+
+    // =========================================================================
+    // TESTS POUR LA DATE DE SYNCHRONISATION
+    // =========================================================================
+
+    @Test
+    public void enregistrerDateSynchronisation_Valide_NettoieEtSauvegarde() {
+        String dateSale = "  12/02/2026 10:30  ";
+        String datePropre = "12/02/2026 10:30";
+
+        sessionStockage.enregistrerDateSynchronisation(dateSale);
+
+        verify(preferenceService).sauvegarderDerniereSynchro(datePropre);
+    }
+
+    @Test
+    public void enregistrerDateSynchronisation_Invalide_NeFaitRien() {
+        sessionStockage.enregistrerDateSynchronisation(null);
+        sessionStockage.enregistrerDateSynchronisation("");
+        sessionStockage.enregistrerDateSynchronisation("   ");
+
+        verify(preferenceService, never()).sauvegarderDerniereSynchro(anyString());
+    }
+
+    @Test
+    public void recupererDateSynchronisation_RetourneDate_SiPresente() {
+        when(preferenceService.getDerniereSynchro()).thenReturn("12/02/2026 10:30");
+
+        String resultat = sessionStockage.recupererDateSynchronisation();
+
+        assertEquals("12/02/2026 10:30", resultat);
+    }
+
+    @Test
+    public void recupererDateSynchronisation_RetourneChaineVide_SiNull() {
+        when(preferenceService.getDerniereSynchro()).thenReturn(null);
+
+        String resultat = sessionStockage.recupererDateSynchronisation();
+
+        assertEquals("", resultat);
+    }
+
+    // =========================================================================
+    // UTILITAIRES DE TEST
+    // =========================================================================
 
     private void injecterChampPrive(String nomChamp, Object valeur) throws Exception {
         Field field = SessionStockage.class.getDeclaredField(nomChamp);

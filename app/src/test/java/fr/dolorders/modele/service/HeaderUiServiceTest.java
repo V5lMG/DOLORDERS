@@ -87,11 +87,10 @@ public class HeaderUiServiceTest {
 
     @Test
     public void appliquerNomUtilisateur_AfficheNomComplet_SiDonneesPresentes() {
-        // Préparation du Mock PreferenceService
-        when(preferenceService.getNom()).thenReturn("Wayne");
-        when(preferenceService.getPrenom()).thenReturn("Bruce");
+        // CORRECTION : On mocke la méthode réellement appelée par le service
+        when(preferenceService.getNomPrenomUtilisateur()).thenReturn("Wayne Bruce");
 
-        // Appel (Note : plus d'Activity en paramètre)
+        // Appel
         headerService.appliquerNomUtilisateur(nomUtilisateurView);
 
         // Vérification
@@ -100,10 +99,10 @@ public class HeaderUiServiceTest {
 
     @Test
     public void appliquerNomUtilisateur_AfficheDefaut_SiDonneesVides() {
-        // Préparation du Mock PreferenceService (Retourne vide)
-        when(preferenceService.getNom()).thenReturn("");
-        when(preferenceService.getPrenom()).thenReturn("");
+        // CORRECTION : On mocke la méthode réellement appelée par le service (retourne vide)
+        when(preferenceService.getNomPrenomUtilisateur()).thenReturn("");
 
+        // Appel
         headerService.appliquerNomUtilisateur(nomUtilisateurView);
 
         // Vérification que le texte par défaut (R.string...) est utilisé
