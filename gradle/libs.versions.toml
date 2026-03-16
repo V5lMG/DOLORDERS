@@ -1,5 +1,5 @@
 [versions]
-agp = "9.1.0"
+agp = "9.1.0-alpha08"
 coreVersion = "1.7.0"
 json = "20251224"
 junit = "4.13.2"
@@ -40,4 +40,3 @@ gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-

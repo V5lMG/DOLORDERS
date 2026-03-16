@@ -89,13 +89,9 @@ public class ApiService {
                 int code = error.networkResponse.statusCode;
 
                 if (code == 401) {
-                    resultat = "401 Unauthorized : Votre clé API est "
-                            + "introuvable ou incorrecte. Assurez-vous d'avoir "
-                            + "bien passé la clé dans l'en-tête (header) "
-                            + "HTTP DOLAPIKEY.";
+                    resultat = "" ;
                 } else if (code == 403) {
-                    resultat = "403 Forbidden : Votre clé API est correcte, "
-                            + "mais l'utilisateur lié à cette clé n'a pas les "
+                    resultat = "403 Forbidden : L'utilisateur n'a pas les "
                             + "droits suffisants dans Dolibarr pour créer un "
                             + "tiers. Vous devez vérifier les permissions du "
                             + "module \"Tiers\" pour cet utilisateur précis.";

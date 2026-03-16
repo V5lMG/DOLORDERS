@@ -19,6 +19,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,8 @@ import fr.dolorders.utilitaire.DateUtilitaire;
  * @author Valentin Munier-Génie
  */
 public class ClientTeleversementService {
+
+    private static final String TAG = "ClientTeleversement";
 
     /** Contexte de l'application. */
     private final Context appContext;
@@ -119,64 +122,100 @@ public class ClientTeleversementService {
 
             envoyerRequeteThirdparty(
                     client,
-                    idDolibarr -> executerEtape2(
-                            client, idDolibarr, liste,
-                            index, listener, erreurs
-                    ),
+                    idDolibarr -> {
+                        // ÉTAPE 1 SUCCÈS : On passe à l'étape 2 sans erreur native
+                        executerEtape2(client, idDolibarr, true, null, liste, index, listener, erreurs);
+                    },
                     error -> {
-                        String msg = "Erreur création tiers";
-                        String detail = apiService.messageLisibleVolley(
-                                msg, error
-                        );
-                        erreurs.add("Impossible de créer le client "
-                                + client.getNom() + ". Détail : " + detail);
+                        // ÉTAPE 1 ÉCHEC : On récupère juste le détail, on n'ajoute pas encore à la liste d'erreurs
+                        String msg = "Erreur sur le module client de l'ERP";
+                        String detailErrNative = apiService.messageLisibleVolley(msg, error);
+                        Log.e(TAG, "Échec Natif pour " + client.getNom() + " : " + detailErrNative);
 
-                        listener.onProgress(index + 1, liste.size());
-                        traiterProchainClient(
-                                liste, index + 1, listener, erreurs
-                        );
+                        // On lance l'étape 2 quand même (id 0, etape1Ok = false)
+                        executerEtape2(client, 0, false, detailErrNative, liste, index, listener, erreurs);
                     }
             );
         }
     }
 
     /**
-     * Execute l'etape 2 (DolOrders) et gere la suppression locale si succes.
+     * Execute l'etape 2 (DolCustomers) et finalise le traitement local du client.
      *
-     * @param client     Le client traite
-     * @param idDolibarr L'ID genere par Dolibarr a l'etape 1
-     * @param liste      Liste globale
-     * @param index      Index courant
-     * @param listener   Ecouteur
-     * @param erreurs    Accumulateur d'erreurs
+     * @param client          Le client traite
+     * @param idDolibarr      L'ID genere par Dolibarr a l'etape 1 (0 si echec)
+     * @param etape1Ok        True si l'API de l'ERP a reussi, False sinon
+     * @param detailErrNative Le détail de l'erreur si l'étape 1 a échoué (null sinon)
+     * @param liste           Liste globale
+     * @param index           Index courant
+     * @param listener        Ecouteur
+     * @param erreurs         Accumulateur d'erreurs
      */
     private void executerEtape2(
             Client client,
             int idDolibarr,
+            boolean etape1Ok,
+            String detailErrNative,
             List<Client> liste,
             int index,
             OnSyncListener listener,
             List<String> erreurs) {
 
-        envoyerRequeteDolOrders(client, idDolibarr,
+        envoyerRequeteDolOrders(client, idDolibarr, etape1Ok,
                 success -> {
-                    String idLocalASupprimer = client.getId();
-                    client.setId(String.valueOf(idDolibarr));
-                    basculerVersClientImporte(client);
-                    clientService.supprimerClientParId(idLocalASupprimer);
-                    listener.onProgress(index + 1, liste.size());
-                    traiterProchainClient(liste, index + 1, listener, erreurs);
+                    // ÉTAPE 2 SUCCÈS
+                    finaliserClientLocalement(client, idDolibarr, etape1Ok, true, detailErrNative, null, liste, index, listener, erreurs);
                 },
                 error -> {
-                    String msg = "Le module DolOrders";
-                    String detail = apiService.messageLisibleVolley(msg, error);
-                    erreurs.add("Erreur sur " + client.getNom()
-                            + " : " + detail);
+                    // ÉTAPE 2 ÉCHEC : On récupère le détail
+                    String msg = "Erreur sur le module DolCustomers";
+                    String detailErrCustom = apiService.messageLisibleVolley(msg, error);
+                    Log.e(TAG, "Échec Custom pour " + client.getNom() + " : " + detailErrCustom);
 
-                    listener.onProgress(index + 1, liste.size());
-                    traiterProchainClient(liste, index + 1, listener, erreurs);
+                    finaliserClientLocalement(client, idDolibarr, etape1Ok, false, detailErrNative, detailErrCustom, liste, index, listener, erreurs);
                 }
         );
+    }
+
+    /**
+     * Gère la création du message d'erreur approprié et la suppression locale en fonction des résultats.
+     */
+    private void finaliserClientLocalement(Client client, int idDolibarr, boolean etape1Ok, boolean etape2Ok,
+                                           String errNative, String errCustom,
+                                           List<Client> liste, int index, OnSyncListener listener, List<String> erreurs) {
+
+        if (!etape1Ok && !etape2Ok) {
+            // ÉCHEC TOTAL : On affiche un seul message global
+            String echecTotalMsg = "Impossible d'importer le client " + client.getNom() + " (Droits insuffisants sur le module de l'ERP ET sur DolCustomers). Le client est conservé localement.";
+            Log.e(TAG, echecTotalMsg);
+            erreurs.add(echecTotalMsg);
+            // => ON NE SUPPRIME PAS LE CLIENT EN LOCAL
+
+        } else {
+            // SUCCÈS PARTIEL OU TOTAL : Le client a été inséré quelque part
+            String idLocalASupprimer = client.getId();
+
+            // Gestion des avertissements pour les succès partiels
+            if (etape1Ok && !etape2Ok) {
+                erreurs.add("Avertissement : Le client " + client.getNom() + " a été inséré dans l'ERP mais l'import dans DolCustomers a échoué.");
+            } else if (!etape1Ok && etape2Ok) {
+                erreurs.add("Avertissement : Le client " + client.getNom() + " a été importé dans DolCustomers mais a échoué dans le module de l'ERP.");
+            }
+
+            // Si l'étape 1 a réussi, on lie l'ID ERP Dolibarr pour d'éventuelles futures commandes
+            if (etape1Ok) {
+                client.setId(String.valueOf(idDolibarr));
+                basculerVersClientImporte(client);
+            }
+
+            // Puisqu'il y a eu au moins une réussite, on supprime de la liste locale (téléphone)
+            clientService.supprimerClientParId(idLocalASupprimer);
+            Log.d(TAG, "Client " + client.getNom() + " traité (Client ERP: " + etape1Ok + " | DolCustomers: " + etape2Ok + "). Supprimé localement.");
+        }
+
+        // On passe au client suivant
+        listener.onProgress(index + 1, liste.size());
+        traiterProchainClient(liste, index + 1, listener, erreurs);
     }
 
     /**
@@ -202,12 +241,12 @@ public class ClientTeleversementService {
                 clientStockage.sauvegarderClientsImportes(importes);
             }
         } catch (IOException | JSONException e) {
-            Log.e("SYNC", "Impossible de basculer vers cache importé", e);
+            Log.e(TAG, "Impossible de basculer vers cache importé", e);
         }
     }
 
     /**
-     * Envoie la requete pour creer un tiers dans le module natif Dolibarr.
+     * Envoie la requete pour creer un tiers dans le module client de l'ERP (thirdparties).
      *
      * @param client Le client a creer
      * @param successListener Retour de l'ID en cas de succes
@@ -239,7 +278,7 @@ public class ClientTeleversementService {
 
             @Override
             public byte[] getBody() {
-                return body.toString().getBytes();
+                return body.toString().getBytes(StandardCharsets.UTF_8);
             }
 
             @Override
@@ -259,24 +298,24 @@ public class ClientTeleversementService {
     }
 
     /**
-     * Envoie la requete finale au module DolOrders.
+     * Envoie la requete finale au module DolCustomers.
      *
      * @param client          Le client concerne
-     * @param idDolibarr      Son ID distant
+     * @param idDolibarr      Son ID distant (0 si echec etape 1)
+     * @param etape1Ok        Si la creation dans l'ERP a reussi
      * @param successListener Retour de succes
      * @param errorListener   Retour d'erreur
      */
     private void envoyerRequeteDolOrders(
             Client client,
             int idDolibarr,
+            boolean etape1Ok,
             Response.Listener<JSONObject> successListener,
             Response.ErrorListener errorListener) {
 
         String baseUrl = preferenceService.getUrlCourante();
         String url = buildUrl(baseUrl, "dolcustomersapi/dol_clients");
-        JSONObject jsonBody = preparerJsonDolOrders(
-                client, idDolibarr
-        );
+        JSONObject jsonBody = preparerJsonDolOrders(client, idDolibarr, etape1Ok);
         final String requestBody = jsonBody.toString();
 
         StringRequest requete = new StringRequest(
@@ -289,13 +328,22 @@ public class ClientTeleversementService {
                         successListener.onResponse(new JSONObject());
                     }
                 },
-                errorListener) {
+                error -> {
+                    // Log détaillé en cas d'erreur 500 sur le module DolCustomers
+                    if (error.networkResponse != null && error.networkResponse.data != null) {
+                        try {
+                            String errorBody = new String(error.networkResponse.data, StandardCharsets.UTF_8);
+                            Log.e(TAG, "--- ERREUR DOLCUSTOMERS ---");
+                            Log.e(TAG, "Status: " + error.networkResponse.statusCode);
+                            Log.e(TAG, "Body: " + errorBody);
+                        } catch (Exception ignored) {}
+                    }
+                    errorListener.onErrorResponse(error);
+                }) {
 
             @Override
             public byte[] getBody() {
-                return requestBody.getBytes(
-                        java.nio.charset.StandardCharsets.UTF_8
-                );
+                return requestBody.getBytes(StandardCharsets.UTF_8);
             }
 
             @Override
@@ -306,8 +354,7 @@ public class ClientTeleversementService {
             @Override
             public Map<String, String> getHeaders() {
                 String token = preferenceService.getToken();
-                Map<String, String> headers = apiService
-                        .buildDolibarrHeaders(token);
+                Map<String, String> headers = apiService.buildDolibarrHeaders(token);
                 headers.put("Accept", "application/json");
                 return headers;
             }
@@ -331,7 +378,7 @@ public class ClientTeleversementService {
     }
 
     /**
-     * Prepare le JSON pour l'API Thirdparty native.
+     * Prepare le JSON pour l'API du module client de l'ERP.
      *
      * @param c Le client
      * @return Le payload JSON
@@ -356,23 +403,22 @@ public class ClientTeleversementService {
     }
 
     /**
-     * Prepare le JSON pour le module DolOrders.
+     * Prepare le JSON pour le module DolCustomers.
      *
      * @param c          Le client
      * @param idDolibarr L'ID retourne par la premiere etape
+     * @param etape1Ok   True si l'etape 1 a reussi
      * @return Le payload JSON
      */
-    private JSONObject preparerJsonDolOrders(
-            Client c, int idDolibarr) {
-
+    private JSONObject preparerJsonDolOrders(Client c, int idDolibarr, boolean etape1Ok) {
         JSONObject json = new JSONObject();
         try {
-            json.put("id_client", idDolibarr);
-            json.put("maj_effectue", 1);
+            // Si l'étape 1 échoue, on n'a pas d'ID, on envoie une chaîne vide
+            json.put("id_client", etape1Ok ? String.valueOf(idDolibarr) : "");
 
-            Object nomClient = (idDolibarr >= 0) ? idDolibarr : c.getNom();
-            json.put("nom_client", nomClient);
-
+            // maj_effectue passe à 0 si la création dans l'ERP a échouée
+            json.put("maj_effectue", etape1Ok ? 1 : 0);
+            json.put("nom_client", c.getNom());
             json.put("adresse", c.getAdresse());
             json.put("code_postal", c.getCodePostal());
             json.put("ville", c.getVille());

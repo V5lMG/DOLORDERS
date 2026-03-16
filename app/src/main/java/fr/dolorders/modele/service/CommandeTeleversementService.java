@@ -133,8 +133,9 @@ public class CommandeTeleversementService {
                                     "API Native", error
                             );
                             erreurs.put(commande, msg);
-                            listener.onProgress(index + 1, liste.size());
-                            actionSuivante.run();
+                            executerEtape2(commande, 0, liste, index, listener, erreurs);
+                            //listener.onProgress(index + 1, liste.size());
+                            //actionSuivante.run(); TODO
                         }
                     }
             );
@@ -159,13 +160,14 @@ public class CommandeTeleversementService {
             OnSyncListener listener,
             Map<Commande, String> erreurs) {
 
+        boolean etape1Ok = idCommandeErp != 0;
         List<LigneCommande> lignes = commande.getLignes();
         Runnable actionSuivante = () -> traiterProchaineCommande(
                 liste, index + 1, listener, erreurs
         );
 
         envoyerLignesVersModuleCustom(
-                commande, lignes, 0, idCommandeErp, true,
+                commande, lignes, 0, idCommandeErp, etape1Ok,
                 success -> {
                     commandeService.supprimerCommande(commande);
                     listener.onProgress(index + 1, liste.size());
@@ -229,39 +231,62 @@ public class CommandeTeleversementService {
             boolean etape1Ok,
             Response.Listener<Boolean> cb,
             Response.ErrorListener err) {
-
         if (idx >= lignes.size()) {
+            Log.d(TAG, "Toutes les lignes ont été envoyées avec succès.");
             cb.onResponse(true);
-        } else {
-            LigneCommande ligne = lignes.get(idx);
-            String baseUrl = preferenceService.getUrlCourante();
-            String url = buildUrl(baseUrl, "dolordersapi/dol_commandes");
-            JSONObject body = preparerJsonHistorique(
-                    cmd, ligne, idErp, etape1Ok
-            );
-
-            StringRequest req = new StringRequest(
-                    Request.Method.POST, url,
-                    resp -> envoyerLignesVersModuleCustom(
-                            cmd, lignes, idx + 1, idErp, etape1Ok, cb, err
-                    ),
-                    err) {
-                @Override
-                public byte[] getBody() {
-                    return body.toString().getBytes();
-                }
-                @Override
-                public String getBodyContentType() {
-                    return "application/json; charset=utf-8";
-                }
-                @Override
-                public Map<String, String> getHeaders() {
-                    String token = preferenceService.getToken();
-                    return apiService.buildDolibarrHeaders(token);
-                }
-            };
-            getFileRequete().add(req);
+            return;
         }
+        LigneCommande ligne = lignes.get(idx);
+        String url = buildUrl(preferenceService.getUrlCourante(), "dolordersapi/dol_commandes");
+        JSONObject body = preparerJsonHistorique(cmd, ligne, idErp, etape1Ok);
+
+        Log.d(TAG, "Envoi Ligne " + (idx + 1) + "/" + lignes.size() + " vers : " + url);
+
+        StringRequest req = new StringRequest(
+                Request.Method.POST,
+                url,
+                resp -> {
+                    Log.d(TAG, "Réponse serveur (Ligne " + idx + ") : " + resp);
+                    envoyerLignesVersModuleCustom(cmd, lignes, idx + 1, idErp, etape1Ok, cb, err);
+                },
+                volleyError -> {
+                    if (volleyError.networkResponse != null && volleyError.networkResponse.data != null) {
+                        try {
+                            String errorBody = new String(volleyError.networkResponse.data, StandardCharsets.UTF_8);
+                            Log.e(TAG, "---------- ERREUR SERVEUR (MODULE 2) ----------");
+                            Log.e(TAG, "STATUS CODE : " + volleyError.networkResponse.statusCode);
+                            Log.e(TAG, "BODY : " + errorBody);
+                            Log.e(TAG, "JSON ENVOYÉ : " + body.toString());
+                            Log.e(TAG, "------------------------------------------------");
+                        } catch (Exception e) {
+                            Log.e(TAG, "Erreur lors de la lecture du body d'erreur", e);
+                        }
+                    } else {
+                        Log.e(TAG, "Erreur réseau sans réponse serveur : " + volleyError.getMessage());
+                    }
+                    err.onErrorResponse(volleyError);
+                }
+        ) {
+            @Override
+            public byte[] getBody() {
+                return body.toString().getBytes(StandardCharsets.UTF_8);
+            }
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=utf-8";
+            }
+            @Override
+            public Map<String, String> getHeaders() {
+                String token = preferenceService.getToken();
+                return apiService.buildDolibarrHeaders(token);
+            }
+        };
+        req.setRetryPolicy(new com.android.volley.DefaultRetryPolicy(
+                10000,
+                0,
+                1.0f
+        ));
+        getFileRequete().add(req);
     }
 
     /**
@@ -415,8 +440,8 @@ public class CommandeTeleversementService {
         JSONObject json = new JSONObject();
         try {
             String socid = resoudreSocid(c);
-            boolean hasSocid = socid != null && !socid.isEmpty();
-            String nomAafficher = hasSocid ? socid : c.getNomClient();
+            //boolean hasSocid = socid != null && !socid.isEmpty();
+            //String nomAafficher = hasSocid ? socid : c.getNomClient();
             long ts = System.currentTimeMillis() / 1000;
 
             json.put("ref", "HIST-" + ts + "-" + idErp);
@@ -424,8 +449,7 @@ public class CommandeTeleversementService {
 
             String idCmdStr = idErp == 0 ? "" : String.valueOf(idErp);
             json.put("id_commande", idCmdStr);
-
-            json.put("nom_client", nomAafficher);
+            json.put("nom_client", c.getNomClient());
             json.put("date_commande", c.getDateCommande());
             json.put("code_article", l.getArticle().getId());
             json.put("product_ref", l.getArticle().getRef());
@@ -433,8 +457,8 @@ public class CommandeTeleversementService {
             json.put("quantite_commande", l.getQuantite());
             json.put("prix_unitaire", l.getPrixUnitaire());
             json.put("remise", l.getPourcentageRemise());
-            json.put("date_saisie", c.getTmsRemontee());
-            json.put("date_creation", l.getTmsSaisie());
+            json.put("date_saisie", l.getTmsSaisie());
+            json.put("date_creation", etape1Ok ? c.getTmsRemontee() : DateUtilitaire.getMaintenantDate());
             json.put("fk_user_saisie", c.getFkUserSaisie());
             json.put("maj_effectue", etape1Ok ? "1" : "0");
         } catch (JSONException e) {
