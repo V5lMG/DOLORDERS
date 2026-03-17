@@ -6,7 +6,6 @@ package fr.dolorders.modele.service;
 
 import android.content.Context;
 import android.util.Log;
-import android.widget.Toast;
 
 import com.android.volley.VolleyError;
 
@@ -84,13 +83,16 @@ public class ApiService {
 
         if (error != null) {
             if (error.networkResponse == null) {
-                resultat = messageErreurReseau();
+                resultat = appContext.getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
             } else {
                 int code = error.networkResponse.statusCode;
 
                 if (code == 401) {
-                    resultat = "" ;
-                } else if (code == 403) {
+                    resultat = appContext.getString(R.string.erreur_identifiant_ou_mdp);
+                } else if (code == 404) {
+                    resultat = appContext.getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
+                }
+                else if (code == 403) {
                     resultat = "403 Forbidden : L'utilisateur n'a pas les "
                             + "droits suffisants dans Dolibarr pour créer un "
                             + "tiers. Vous devez vérifier les permissions du "

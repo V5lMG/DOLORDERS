@@ -298,14 +298,17 @@
     <string name="login_btn_connexion">Se connecter</string>
     <string name="titre_connexion">Connexion</string>
     <string name="logo_dolibarr">Logo Dolibarr</string>
-    <string name="erreur_identifiant_ou_mdp">Erreur d\'identifiant ou de mot de passe</string>
+    <string name="erreur_identifiant_ou_mdp">Identifiant ou mot de passe incorrect</string>
+    <string name="erreur_serveur_injoignable_ou_url_incorrecte">Serveur injoignable ou URL incorrecte</string>
+    <string name="erreur_format_url_invalide">Format d\'URL invalide</string>
+    <string name="erreur_l_url_ne_pointe_pas_vers_api_valide">L\'URL ne pointe pas vers une API Dolibarr valide</string>
     <string name="besoin_aide">Besoin d\'aide ?</string>
     <string name="dolorders_mobile_v">DolOrders Mobile v1.0</string>
     <string name="descr_ic_fond_ecran_connexion">Fond bleu et blanc pour la page de connexion.</string>
 
     <string name="auth_utilisateur_non_trouve">Utilisateur introuvable.</string>
     <string name="auth_erreur_traitement_utilisateur">Erreur traitement utilisateur.</string>
-    <string name="auth_erreur_token">Impossible de récupérer le token.</string>
+    <string name="auth_erreur_token">L\'URL ne pointe pas vers une API Dolibarr valide</string>
 
     <string name="deconnexion_toast">Déconnexion … </string>
     <string name="synchronisation_des_donnees">Synchronisation des données</string>

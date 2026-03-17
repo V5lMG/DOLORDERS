@@ -30,7 +30,7 @@ public class ChoixArticleService {
     private final List<Article> articlesFiltres;
 
     /** Nombre d'articles affiches par page dans la liste. */
-    private final int ARTICLES_PAR_PAGE = 4;
+    private final int ARTICLES_PAR_PAGE = 5;
 
     /** Instance permettant l'acces au stockage des articles en local. */
     private final ArticleStockage articleStockage;

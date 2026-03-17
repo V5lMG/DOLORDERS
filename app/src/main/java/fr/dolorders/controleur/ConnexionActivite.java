@@ -6,7 +6,9 @@ package fr.dolorders.controleur;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.view.View;
+import android.webkit.URLUtil;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
@@ -170,10 +172,22 @@ public class ConnexionActivite extends AppCompatActivity {
 
         if (!champsOk) {
             afficherErreur(getString(R.string.msg_erreur_champs_obligatoires));
-        } else {
-            Toast.makeText(this, R.string.msg_connexion_en_cours, Toast.LENGTH_SHORT).show();
-            lancerConnexion(login, mdp, baseUrl);
+            return;
         }
+
+        if (!URLUtil.isValidUrl(baseUrl) && !Patterns.WEB_URL.matcher(baseUrl).matches() && !baseUrl.startsWith("http://") && !baseUrl.startsWith("https://")) {
+            afficherErreur(getString(R.string.erreur_format_url_invalide));
+            return;
+        }
+
+        if(!baseUrl.startsWith("http://") && !baseUrl.startsWith("https://")){
+             afficherErreur(getString(R.string.erreur_format_url_invalide));
+             return;
+        }
+
+        Toast.makeText(this, R.string.msg_connexion_en_cours, Toast.LENGTH_SHORT).show();
+        lancerConnexion(login, mdp, baseUrl);
+
     }
 
     /**
