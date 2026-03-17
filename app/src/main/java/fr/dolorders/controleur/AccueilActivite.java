@@ -378,7 +378,7 @@ public class AccueilActivite extends BaseActivite {
                     synchroniserFluxArticles();
                 },
                 err -> {
-                    String msgErreur = genererMessageErreurClair();
+                    String msgErreur = genererMessageErreurClair(err);
                     notificationService.setClientsTermine(false, msgErreur);
                     synchroniserFluxArticles();
                 }
@@ -422,7 +422,7 @@ public class AccueilActivite extends BaseActivite {
         telechargementService.synchroniserArticles(
                 msg -> notificationService.setArticlesTermine(true, msg),
                 err -> {
-                    String msgErreur = genererMessageErreurClair();
+                    String msgErreur = genererMessageErreurClair(err);
                     notificationService.setArticlesTermine(false, msgErreur);
                 }
         );
@@ -431,9 +431,19 @@ public class AccueilActivite extends BaseActivite {
     /**
      * Determine le texte d'erreur a presenter en fonction de la connectivite.
      *
+     * @param erreur L'erreur Volley recue
      * @return Le message formaté correspondant au probleme
      */
-    private String genererMessageErreurClair() {
+    private String genererMessageErreurClair(com.android.volley.VolleyError erreur) {
+        if (erreur != null && erreur.getMessage() != null) {
+            String msg = erreur.getMessage();
+            if (msg.equals(getString(R.string.tel_msg_erreur_401_clients)) || 
+                msg.equals(getString(R.string.tel_msg_erreur_403_clients)) ||
+                msg.equals(getString(R.string.tel_msg_erreur_401_articles)) ||
+                msg.equals(getString(R.string.tel_msg_erreur_403_articles))) {
+                return msg;
+            }
+        }
         String message = getString(R.string.tel_msg_erreur_serveur);
         if (!reseauService.estConnecte()) {
             message = getString(R.string.tel_msg_erreur_connexion);
@@ -665,7 +675,7 @@ public class AccueilActivite extends BaseActivite {
                 .collect(Collectors.joining("\n"));
 
         notificationService.afficherPopUpListeCommandes(
-                titre,
+             titre,
                 txt,
                 null,
                 getString(R.string.btn_continuer),

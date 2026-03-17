@@ -81,6 +81,10 @@
     <string name="tel_msg_erreur_internet">Vous devez être connecté à Internet (Wifi ou 4G) pour synchroniser les données avec Dolibarr.</string>
     <string name="tel_msg_erreur_url">Erreur : Non connecté ou URL invalide</string>
     <string name="tel_msg_erreur_ecriture">Erreur lors de l\'écriture des données.</string>
+    <string name="tel_msg_erreur_401_clients">Vous n\'avez pas les permissions pour accéder au module Tiers.</string>
+    <string name="tel_msg_erreur_401_articles">Vous n\'avez pas les permissions pour accéder au module Produits.</string>
+    <string name="tel_msg_erreur_403_clients">Vous n\'avez pas les permissions pour accéder au module Tiers.</string>
+    <string name="tel_msg_erreur_403_articles">Vous n\'avez pas les permissions pour accéder au module Produits.</string>
 
     <!--====================== ====================== ======================-->
     <!--====================== Page création client   ======================-->

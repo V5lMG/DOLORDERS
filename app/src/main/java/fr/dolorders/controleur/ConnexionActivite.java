@@ -223,8 +223,26 @@ public class ConnexionActivite extends AppCompatActivity {
      * @param erreur erreur Volley
      */
     private void onConnexionErreur(com.android.volley.VolleyError erreur) {
-        ApiService apiService = new ApiService(this);
-        String message = apiService.messageLisibleVolley(getString(R.string.msg_connexion_impossible), erreur);
+        String message = getString(R.string.msg_connexion_impossible);
+        
+        if (erreur != null) {
+             if (erreur.networkResponse == null) {
+                 message = getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
+             } else {
+                 int code = erreur.networkResponse.statusCode;
+                 if (code == 401 || code == 403) {
+                     message = getString(R.string.erreur_identifiant_ou_mdp);
+                 } else if (code == 404) {
+                     message = getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
+                 } else if (code == 200) {
+                     message = getString(R.string.erreur_l_url_ne_pointe_pas_vers_api_valide);
+                 } else {
+                     ApiService apiService = new ApiService(this);
+                     message = apiService.messageLisibleVolley(getString(R.string.msg_connexion_impossible), erreur);
+                 }
+             }
+        }
+
         afficherErreur(message);
     }
 

@@ -83,20 +83,16 @@ public class ApiService {
 
         if (error != null) {
             if (error.networkResponse == null) {
-                resultat = appContext.getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
+                resultat = messageErreurReseau();
             } else {
                 int code = error.networkResponse.statusCode;
 
                 if (code == 401) {
-                    resultat = appContext.getString(R.string.erreur_identifiant_ou_mdp);
-                } else if (code == 404) {
-                    resultat = appContext.getString(R.string.erreur_serveur_injoignable_ou_url_incorrecte);
-                }
-                else if (code == 403) {
-                    resultat = "403 Forbidden : L'utilisateur n'a pas les "
+                    resultat = ""; 
+                } else if (code == 403) {
+                    resultat = "Erreur 403 : L'utilisateur n'a pas les "
                             + "droits suffisants dans Dolibarr pour créer un "
-                            + "tiers. Vous devez vérifier les permissions du "
-                            + "module \"Tiers\" pour cet utilisateur précis.";
+                            + "tiers.";
                 } else if (code == 500) {
                     resultat = "Code 500 Internal Server Error.";
                 } else {

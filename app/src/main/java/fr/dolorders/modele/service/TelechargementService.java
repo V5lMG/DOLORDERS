@@ -56,6 +56,11 @@ public class TelechargementService {
     /** Service permettant d'afficher des pop-ups. */
     private final NotificationService notificationService;
 
+    /**
+     * Le contexte de l'application.
+     */
+    private final Context appContext;
+
     /** Gestionnaire pour renvoyer les resultats sur le thread principal UI. */
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
@@ -71,6 +76,7 @@ public class TelechargementService {
                                  ClientStockage clientStockage,
                                  ArticleStockage articleStockage,
                                  SessionStockage sessionStockage) {
+        this.appContext = context;
         this.apiService = new ApiService(context);
         this.notificationService = new NotificationService(context);
         this.clientStockage = clientStockage;
@@ -111,9 +117,22 @@ public class TelechargementService {
             } catch (Exception e) {
                 Log.e(TAG, "Erreur flux clients", e);
                 uiHandler.post(() -> {
-                    notificationService.afficherToast(R.string.tel_msg_erreur_ecriture);
-                    if (error != null) {
-                        error.onErrorResponse(new VolleyError(e.getMessage()));
+                    if (e.getMessage() != null && e.getMessage().contains("404")) {
+                        if (success != null) {
+                            success.onResponse("Succès : 0 clients.");
+                        }
+                    } else if (e.getMessage() != null && e.getMessage().contains("403")) {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(appContext.getString(R.string.tel_msg_erreur_403_clients)));
+                        }
+                    } else if (e.getMessage() != null && e.getMessage().contains("401")) {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(appContext.getString(R.string.tel_msg_erreur_401_clients)));
+                        }
+                    } else {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(e.getMessage()));
+                        }
                     }
                 });
             }
@@ -153,9 +172,23 @@ public class TelechargementService {
             } catch (Exception e) {
                 Log.e(TAG, "Erreur flux articles", e);
                 uiHandler.post(() -> {
-                    notificationService.afficherToast(R.string.tel_msg_erreur_ecriture);
-                    if (error != null) {
-                        error.onErrorResponse(new VolleyError(e.getMessage()));
+                    // Si l'erreur est un 404 (pas d'articles), on considère que c'est un succès avec 0 article.
+                    if (e.getMessage() != null && e.getMessage().contains("404")) {
+                        if (success != null) {
+                            success.onResponse("Succès : 0 articles.");
+                        }
+                    } else if (e.getMessage() != null && e.getMessage().contains("403")) {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(appContext.getString(R.string.tel_msg_erreur_403_articles)));
+                        }
+                    } else if (e.getMessage() != null && e.getMessage().contains("401")) {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(appContext.getString(R.string.tel_msg_erreur_401_articles)));
+                        }
+                    } else {
+                        if (error != null) {
+                            error.onErrorResponse(new VolleyError(e.getMessage()));
+                        }
                     }
                 });
             }
@@ -179,6 +212,15 @@ public class TelechargementService {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestProperty("DOLAPIKEY", token);
         conn.setRequestProperty("Accept", "application/json");
+        
+        int responseCode = conn.getResponseCode();
+        if (responseCode == 404) {
+             throw new Exception("404");
+        } else if (responseCode == 403) {
+             throw new Exception("403");
+        } else if (responseCode == 401) {
+             throw new Exception("401");
+        }
 
         try (InputStream in = conn.getInputStream();
              InputStreamReader isr = new InputStreamReader(in,
@@ -254,6 +296,15 @@ public class TelechargementService {
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestProperty("DOLAPIKEY", token);
         conn.setRequestProperty("Accept", "application/json");
+
+        int responseCode = conn.getResponseCode();
+        if (responseCode == 404) {
+             throw new Exception("404");
+        } else if (responseCode == 403) {
+             throw new Exception("403");
+        } else if (responseCode == 401) {
+             throw new Exception("401");
+        }
 
         try (InputStream in = conn.getInputStream();
              InputStreamReader isr = new InputStreamReader(in,
